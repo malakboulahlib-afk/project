@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | How was your session?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.13);
+            --border-mid:  rgba(74,112,67,0.22);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --radius:      18px;
+            --radius-lg:   26px;
+            --shadow-sm:   0 2px 14px rgba(26,37,24,0.06);
+            --shadow-md:   0 10px 36px rgba(26,37,24,0.10);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1.25rem 5rem;
+        }
+
+        /* ── Top nav ── */
+        .topnav {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .nav-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            width: 32px; height: 32px;
+            background: var(--green);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.85rem;
+        }
+
+        .nav-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem;
+            color: var(--green);
+            letter-spacing: -0.02em;
+        }
+
+        .skip-btn {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .skip-btn:hover { color: var(--green); }
+
+        /* ── Main card ── */
+        .feedback-card {
+            width: 100%;
+            max-width: 600px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ── Steps indicator ── */
+        .steps-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 1.25rem 0 0;
+        }
+
+        .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--border-mid);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            width: 22px;
+            border-radius: 10px;
+            background: var(--green);
+        }
+
+        .dot.done { background: var(--green-soft); }
+
+        /* ── Section base ── */
+        .feedback-section {
+            display: none;
+            padding: 1.75rem 2rem 2rem;
+            animation: fadeSlide 0.35s ease both;
+        }
+
+        .feedback-section.active { display: block; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateX(18px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ── Session recap pill ── */
+        .session-recap {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: var(--green-pale);
+            border-radius: var(--radius);
+            padding: 0.9rem 1.1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .recap-avatar {
+            width: 44px; height: 44px;
+            background: var(--green-soft);
+            border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1rem;
+            color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .recap-info h4 { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+        .recap-info p  { font-size: 0.73rem; color: var(--text-muted); margin-top: 1px; }
+
+        /* ── Section title ── */
+        .section-q {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem;
+            color: var(--text);
+            letter-spacing: -0.01em;
+            margin-bottom: 0.35rem;
+            line-height: 1.25;
+        }
+
+        .section-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1.75rem;
+        }
+
+        /* ── Stars ── */
+        .stars-row {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .star-btn {
+            background: none; border: none;
+            font-size: 2.4rem;
+            color: #dde8db;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            line-height: 1;
+            padding: 0.1rem;
+        }
+
+        .star-btn:hover         { transform: scale(1.15); }
+        .star-btn.filled        { color: var(--gold); }
+        .star-btn.filled:hover  { transform: scale(1.2); }
+
+        .star-label {
+            text-align: center;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            min-height: 1.2em;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        /* ── Option chips ── */
+        .chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .chip {
+            padding: 0.55rem 1.05rem;
+            background: white;
+            border: 1.5px solid var(--border-mid);
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-mid);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            user-select: none;
+        }
+
+        .chip:hover   { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .chip.selected {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+        }
+
+        /* ── Textarea ── */
+        .feedback-textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1.5px solid var(--border-mid);
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: white;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+            line-height: 1.65;
+            margin-bottom: 1.5rem;
+        }
+
+        .feedback-textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(74,112,67,0.09); }
+        .feedback-textarea::placeholder { color: var(--text-muted); font-size: 0.82rem; }
+
+        /* ── Public review toggle ── */
+        .public-toggle {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+            padding: 1rem 1.1rem;
+            background: var(--gold-pale);
+            border: 1px solid rgba(188,158,108,0.18);
+            border-radius: var(--radius);
+            margin-bottom: 1.75rem;
+            cursor: pointer;
+        }
+
+        .toggle-switch-wrap {
+            position: relative;
+            width: 40px; height: 22px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .toggle-input {
+            opacity: 0; width: 0; height: 0; position: absolute;
+        }
+
+        .toggle-slider-ui {
+            position: absolute; inset: 0;
+            background: #d1d5db;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+
+        .toggle-slider-ui::before {
+            content: '';
+            position: absolute;
+            width: 16px; height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 3px; left: 3px;
+            transition: transform 0.25s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .toggle-input:checked + .toggle-slider-ui { background: var(--green); }
+        .toggle-input:checked + .toggle-slider-ui::before { transform: translateX(18px); }
+
+        .toggle-text h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .toggle-text p  { font-size: 0.73rem; color: var(--text-muted); line-height: 1.45; }
+
+        /* ── Nav buttons ── */
+        .btn-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-mid);
+            padding: 0.8rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+
+        .btn-next {
+            flex: 1;
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 40px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.22s ease;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+
+        .btn-next:hover { background: var(--green-mid); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(74,112,67,0.2); }
+        .btn-next:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── Thank you section ── */
+        #sectionThankYou {
+            text-align: center;
+            padding: 2.5rem 2rem 2.5rem;
+        }
+
+        .thankyou-anim {
+            width: 76px; height: 76px;
+            background: var(--green-pale);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.25rem;
+            font-size: 2rem;
+            color: var(--green);
+            animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.6); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        #sectionThankYou h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        #sectionThankYou p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+            max-width: 360px;
+            margin: 0 auto 2rem;
+        }
+
+        .thankyou-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn-dashboard {
+            background: var(--green);
+            color: white; border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 40px;
+            font-size: 0.88rem; font-weight: 700;
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            text-decoration: none; display: block;
+            transition: all 0.2s;
+        }
+
+        .btn-dashboard:hover { background: var(--green-mid); transform: translateY(-2px); }
+
+        .btn-history {
+            background: transparent;
+            color: var(--text-mid);
+            border: 1.5px solid var(--border-mid);
+            padding: 0.85rem 2rem;
+            border-radius: 40px;
+            font-size: 0.84rem; font-weight: 500;
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            text-decoration: none; display: block;
+            transition: all 0.2s;
+        }
+
+        .btn-history:hover { background: var(--green-pale); border-color: var(--green); }
+
+        /* ── Review preview badge (shown on step 3) ── */
+        .review-preview {
+            background: var(--green-pale);
+            border-radius: var(--radius);
+            padding: 1rem 1.1rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .review-preview.show { display: block; }
+
+        .preview-label {
+            font-size: 0.7rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--green); margin-bottom: 0.5rem;
+        }
+
+        .preview-stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.35rem; }
+        .preview-text  { font-size: 0.8rem; color: var(--text-mid); font-style: italic; line-height: 1.5; }
+
+        @media (max-width: 580px) {
+            body { padding: 1.25rem 0.75rem 4rem; }
+            .feedback-section { padding: 1.5rem 1.25rem 1.75rem; }
+            .section-q { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<div class="topnav">
+    <a href="homepage.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="nav-logo-text">RAHA</span>
+    </a>
+    <a href="patientdashboard.html" class="skip-btn">Skip for now →</a>
+</div>
+
+<!-- ── Feedback card ── -->
+<div class="feedback-card">
+
+    <!-- Steps dots -->
+    <div class="steps-dots" id="stepsDots">
+        <div class="dot active" id="dot0"></div>
+        <div class="dot" id="dot1"></div>
+        <div class="dot" id="dot2"></div>
+    </div>
+
+    <!-- ── STEP 1: Star rating ── -->
+    <div class="feedback-section active" id="section0">
+        <div class="session-recap">
+            <div class="recap-avatar" id="recapAva">AB</div>
+            <div class="recap-info">
+                <h4 id="recapTherapist">Dr. Amina Benamar</h4>
+                <p id="recapMeta">Today · 2:00 PM · Video session · 50 min</p>
+            </div>
+        </div>
+
+        <p class="section-q">How was your session?</p>
+        <p class="section-sub">Your honest feedback helps us improve.</p>
+
+        <div class="stars-row" id="starsRow">
+            <button class="star-btn" data-v="1">★</button>
+            <button class="star-btn" data-v="2">★</button>
+            <button class="star-btn" data-v="3">★</button>
+            <button class="star-btn" data-v="4">★</button>
+            <button class="star-btn" data-v="5">★</button>
+        </div>
+        <div class="star-label" id="starLabel">Tap a star to rate</div>
+
+        <div class="btn-row">
+            <button class="btn-next" id="nextBtn0" onclick="goStep(1)" disabled>
+                Continue <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── STEP 2: Quick impressions ── -->
+    <div class="feedback-section" id="section1">
+        <p class="section-q">What stood out most?</p>
+        <p class="section-sub">Choose all that apply — this helps us match you better.</p>
+
+        <div class="chip-grid" id="impressionChips">
+            <div class="chip" data-v="felt-heard">I felt heard</div>
+            <div class="chip" data-v="practical-tools">Got practical tools</div>
+            <div class="chip" data-v="comfortable">Felt comfortable</div>
+            <div class="chip" data-v="made-progress">Made progress</div>
+            <div class="chip" data-v="needs-adjustment">Needs adjustment</div>
+            <div class="chip" data-v="too-short">Session felt short</div>
+            <div class="chip" data-v="recommend">Would recommend</div>
+            <div class="chip" data-v="great-connection">Great connection</div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-back" onclick="goStep(0)"><i class="fas fa-arrow-left"></i></button>
+            <button class="btn-next" onclick="goStep(2)">
+                Continue <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── STEP 3: Written review + share toggle ── -->
+    <div class="feedback-section" id="section2">
+        <p class="section-q">Anything you'd like to add?</p>
+        <p class="section-sub">Optional — but it means a lot to your therapist and future patients.</p>
+
+        <textarea class="feedback-textarea" id="reviewText" rows="4"
+            placeholder="Share your experience in a few words…"></textarea>
+
+        <!-- Public share toggle -->
+        <label class="public-toggle" for="publicToggle">
+            <div class="toggle-switch-wrap">
+                <input type="checkbox" id="publicToggle" class="toggle-input" checked>
+                <span class="toggle-slider-ui"></span>
+            </div>
+            <div class="toggle-text">
+                <h4>Share as a public review</h4>
+                <p>Your first name and rating may appear on the RAHA homepage and your therapist's profile. Your session details stay private.</p>
+            </div>
+        </label>
+
+        <!-- Preview of how it'll look -->
+        <div class="review-preview" id="reviewPreview">
+            <div class="preview-label">Preview · How it appears publicly</div>
+            <div class="preview-stars" id="previewStars">★★★★★</div>
+            <div class="preview-text" id="previewText">"Your review will appear here…"</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);margin-top:6px;" id="previewAuthor">— Mohammed A. · Patient</div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-back" onclick="goStep(1)"><i class="fas fa-arrow-left"></i></button>
+            <button class="btn-next" onclick="submitFeedback()">
+                <i class="fas fa-check"></i> Submit review
+            </button>
+        </div>
+    </div>
+
+    <!-- ── THANK YOU ── -->
+    <div class="feedback-section" id="sectionThankYou">
+        <div class="thankyou-anim">🌿</div>
+        <h2>Thank you!</h2>
+        <p id="thankYouMsg">
+            Your review has been shared. It helps other patients find the right therapist and encourages your therapist to keep doing great work.
+        </p>
+        <div class="thankyou-actions">
+            <a href="patientdashboard.html" class="btn-dashboard">
+                <i class="fas fa-home"></i> Back to my dashboard
+            </a>
+            <a href="patient-history.html" class="btn-history">
+                View my sessions
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let currentStep = 0;
+let starRating  = 0;
+let impressions = [];
+let reviewText  = '';
+let isPublic    = true;
+
+const starLabels = ['', 'Not what I hoped for', 'Decent, could be better', 'It was a good session', 'Really helpful session', 'Absolutely excellent!'];
+
+/* ═══════════════════════════════════════════
+   SESSION DATA (from localStorage or defaults)
+═══════════════════════════════════════════ */
+const sessionData = JSON.parse(localStorage.getItem('currentCall') || '{}');
+const therapistName  = sessionData.therapistName  || 'Dr. Amina Benamar';
+const therapistInits = sessionData.therapistInitials || 'AB';
+const sessionTime    = sessionData.time ? fmtTime(sessionData.time) : '2:00 PM';
+const sessionType    = sessionData.type === 'audio' ? 'Audio' : 'Video';
+
+/* Patient name from stored data */
+const patientData = JSON.parse(localStorage.getItem('patientData') || '{}');
+const patientFirstName = (patientData.fullName || 'Mohammed Amrani').split(' ')[0];
+const patientInitial   = patientFirstName[0];
+
+function fmtTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+/* Populate recap */
+document.getElementById('recapAva').textContent        = therapistInits;
+document.getElementById('recapTherapist').textContent  = therapistName;
+document.getElementById('recapMeta').textContent       = `Today · ${sessionTime} · ${sessionType} session · 50 min`;
+document.getElementById('previewAuthor').textContent   = `— ${patientFirstName} ${patientInitial}. · Patient`;
+
+/* ═══════════════════════════════════════════
+   STAR RATING
+═══════════════════════════════════════════ */
+document.querySelectorAll('.star-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        starRating = parseInt(btn.dataset.v);
+        renderStars(starRating);
+        document.getElementById('starLabel').textContent = starLabels[starRating];
+        document.getElementById('nextBtn0').disabled = false;
+        updatePreview();
+    });
+
+    btn.addEventListener('mouseover', () => {
+        renderStars(parseInt(btn.dataset.v));
+        document.getElementById('starLabel').textContent = starLabels[parseInt(btn.dataset.v)];
+    });
+
+    btn.addEventListener('mouseout', () => {
+        renderStars(starRating);
+        document.getElementById('starLabel').textContent = starRating ? starLabels[starRating] : 'Tap a star to rate';
+    });
+});
+
+function renderStars(n) {
+    document.querySelectorAll('.star-btn').forEach((btn, i) => {
+        btn.classList.toggle('filled', i < n);
+    });
+}
+
+/* ═══════════════════════════════════════════
+   IMPRESSION CHIPS
+═══════════════════════════════════════════ */
+document.querySelectorAll('#impressionChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+        const v = chip.dataset.v;
+        if (chip.classList.contains('selected')) {
+            impressions.push(v);
+        } else {
+            impressions = impressions.filter(x => x !== v);
+        }
+    });
+});
+
+/* ═══════════════════════════════════════════
+   REVIEW TEXT + PREVIEW
+═══════════════════════════════════════════ */
+document.getElementById('reviewText').addEventListener('input', e => {
+    reviewText = e.target.value;
+    updatePreview();
+});
+
+document.getElementById('publicToggle').addEventListener('change', e => {
+    isPublic = e.target.checked;
+    updatePreview();
+});
+
+function updatePreview() {
+    const preview = document.getElementById('reviewPreview');
+    const txt = reviewText.trim();
+    const toggle = document.getElementById('publicToggle').checked;
+
+    if (toggle && (txt.length > 0 || starRating > 0)) {
+        preview.classList.add('show');
+        // stars
+        const stars = '★'.repeat(starRating) + '☆'.repeat(5 - starRating);
+        document.getElementById('previewStars').textContent = stars;
+        // text
+        document.getElementById('previewText').textContent =
+            txt ? `"${txt}"` : `"${starLabels[starRating] || ''}"`;
+    } else {
+        preview.classList.remove('show');
+    }
+}
+
+/* ═══════════════════════════════════════════
+   STEP NAVIGATION
+═══════════════════════════════════════════ */
+function goStep(n) {
+    // hide current
+    document.getElementById(`section${currentStep}`).classList.remove('active');
+    // update dot
+    document.getElementById(`dot${currentStep}`)?.classList.remove('active');
+    document.getElementById(`dot${currentStep}`)?.classList.add('done');
+
+    currentStep = n;
+
+    document.getElementById(`section${currentStep}`)?.classList.add('active');
+    document.getElementById(`dot${currentStep}`)?.classList.remove('done');
+    document.getElementById(`dot${currentStep}`)?.classList.add('active');
+
+    if (n === 2) updatePreview();
+}
+
+/* ═══════════════════════════════════════════
+   SUBMIT
+═══════════════════════════════════════════ */
+function submitFeedback() {
+    reviewText = document.getElementById('reviewText').value.trim();
+    isPublic   = document.getElementById('publicToggle').checked;
+
+    const review = {
+        id:           Date.now(),
+        therapistName,
+        therapistInitials: therapistInits,
+        patientName:  patientFirstName + ' ' + patientInitial + '.',
+        rating:       starRating,
+        impressions,
+        text:         reviewText || starLabels[starRating] || 'Great session!',
+        isPublic,
+        date:         new Date().toISOString(),
+        condition:    sessionData.condition || 'Therapy',
+        sessionType
+    };
+
+    /* ── Save to localStorage ── */
+
+    /* 1. All reviews (used by homepage testimonials) */
+    const allReviews = JSON.parse(localStorage.getItem('rahaPublicReviews') || '[]');
+    if (isPublic && starRating >= 3) {
+        allReviews.unshift(review);          // newest first
+        // Keep max 20 public reviews
+        if (allReviews.length > 20) allReviews.pop();
+        localStorage.setItem('rahaPublicReviews', JSON.stringify(allReviews));
+    }
+
+    /* 2. Per-therapist reviews (used by therapist-patients.html) */
+    const therapistKey = `therapistReviews_${therapistInits}`;
+    const therapistReviews = JSON.parse(localStorage.getItem(therapistKey) || '[]');
+    therapistReviews.unshift(review);
+    localStorage.setItem(therapistKey, JSON.stringify(therapistReviews));
+
+    /* 3. Patient's own feedback log */
+    const myFeedback = JSON.parse(localStorage.getItem('myFeedbackHistory') || '[]');
+    myFeedback.unshift(review);
+    localStorage.setItem('myFeedbackHistory', JSON.stringify(myFeedback));
+
+    /* ── Show thank-you ── */
+    document.getElementById(`section${currentStep}`).classList.remove('active');
+    document.querySelectorAll('.dot').forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+    document.getElementById('steps-dots');
+
+    const ty = document.getElementById('sectionThankYou');
+    ty.style.display = 'block';
+    ty.classList.add('active');
+
+    if (!isPublic || starRating < 3) {
+        document.getElementById('thankYouMsg').textContent =
+            'Your private feedback has been saved. It helps us understand your needs better.';
+    }
+}
+</script>
+</body>
+</html>

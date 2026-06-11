@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Support Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* ═══════════════════════
+           SIDEBAR
+        ═══════════════════════ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0; z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.4rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+
+        .sidebar-brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.45rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-tag {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--green-pale);
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        /* Admin identity */
+        .admin-pill {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .admin-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .admin-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .admin-status {
+            margin-left: auto;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+        }
+
+        /* Nav groups */
+        .nav-group { padding: 0.9rem 1rem 0; }
+
+        .nav-group-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.58rem 0.85rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s ease; margin-bottom: 1px;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.88rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 10px;
+            background: #ef4444; color: white;
+            min-width: 17px; text-align: center;
+        }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        /* Alert badge (amber) */
+        .nav-badge-amber { background: var(--gold); }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 0.75rem 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        /* ── Main layout ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* ── Topbar ── */
+        .topbar {
+            padding: 1.75rem 2rem 0;
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 1.5rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em;
+        }
+
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* ── Stat strip ── */
+        .stat-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; padding: 0 2rem; margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.1rem 1.3rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+
+        .stat-icon {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+        }
+
+        .icon-red    { background: #fdecea; color: #c0392b; }
+        .icon-amber  { background: #fef3c7; color: #d97706; }
+        .icon-green  { background: var(--green-pale); color: var(--green); }
+        .icon-blue   { background: #e8f4fd; color: #2563eb; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif; font-size: 1.8rem;
+            color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px;
+        }
+
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* ── Three-column workspace ── */
+        .workspace {
+            flex: 1; display: grid;
+            grid-template-columns: 300px 1fr 380px;
+            min-height: 0; border-top: 1px solid var(--border);
+        }
+
+        /* ── Left: ticket list ── */
+        .ticket-panel {
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            background: var(--bg-card); overflow: hidden;
+        }
+
+        .tp-controls {
+            padding: 1rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; flex-direction: column; gap: 8px;
+        }
+
+        .tp-search {
+            display: flex; align-items: center; gap: 7px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 30px; padding: 0 10px;
+            transition: border-color 0.2s;
+        }
+
+        .tp-search:focus-within { border-color: var(--green-light); }
+        .tp-search i { color: var(--text-muted); font-size: 0.75rem; }
+        .tp-search input {
+            border: none; background: none; outline: none;
+            padding: 0.5rem 0; font-size: 0.78rem; color: var(--text);
+            font-family: inherit; width: 100%;
+        }
+
+        .tp-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+
+        .tp-filter {
+            padding: 4px 12px; border-radius: 20px; font-size: 0.68rem;
+            font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text-muted); font-family: inherit;
+            transition: all 0.15s; white-space: nowrap;
+        }
+
+        .tp-filter:hover { border-color: var(--green); color: var(--green); }
+        .tp-filter.active { background: var(--green); color: white; border-color: var(--green); }
+
+        .ticket-list { flex: 1; overflow-y: auto; }
+
+        .ticket-item {
+            padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--border);
+            cursor: pointer; transition: background 0.15s; position: relative;
+        }
+
+        .ticket-item:hover { background: var(--green-pale); }
+        .ticket-item.selected { background: var(--green-pale); border-left: 3px solid var(--green); }
+        .ticket-item.unread::after {
+            content: ''; position: absolute; right: 1rem; top: 50%;
+            transform: translateY(-50%);
+            width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+        }
+
+        .ti-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .ti-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+        .ti-time { font-size: 0.65rem; color: var(--text-muted); }
+
+        .ti-subject {
+            font-size: 0.77rem; color: var(--text-mid); margin-bottom: 5px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .ti-meta { display: flex; gap: 5px; align-items: center; }
+
+        .ti-cat {
+            font-size: 0.62rem; font-weight: 700;
+            padding: 2px 7px; border-radius: 10px;
+        }
+
+        .cat-billing     { background: var(--gold-pale); color: #8a6030; }
+        .cat-technical   { background: #e8f4fd; color: #1d4ed8; }
+        .cat-account     { background: var(--green-pale); color: var(--green); }
+        .cat-session     { background: #f3e8ff; color: #7c3aed; }
+        .cat-therapist   { background: #fef3c7; color: #d97706; }
+        .cat-other       { background: #f3f4f6; color: #6b7280; }
+
+        .pri-pill {
+            font-size: 0.6rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 8px;
+        }
+
+        .pri-urgent { background: #fdecea; color: #c0392b; }
+        .pri-high   { background: #fef3c7; color: #d97706; }
+        .pri-normal { background: var(--green-pale); color: var(--green); }
+        .pri-low    { background: #f3f4f6; color: #9ca3af; }
+
+        .st-pill {
+            font-size: 0.6rem; font-weight: 700;
+            padding: 2px 7px; border-radius: 10px; margin-left: auto;
+        }
+
+        .st-open     { background: #e8f4fd; color: #1d4ed8; }
+        .st-progress { background: #fef3c7; color: #d97706; }
+        .st-resolved { background: var(--green-pale); color: var(--green); }
+        .st-closed   { background: #f3f4f6; color: #9ca3af; }
+
+        /* ── Center: conversation ── */
+        .convo-panel {
+            display: flex; flex-direction: column;
+            background: var(--bg); overflow: hidden;
+        }
+
+        .convo-empty {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .convo-empty-icon {
+            width: 56px; height: 56px; background: var(--green-pale);
+            border-radius: 18px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.4rem; color: var(--green);
+            opacity: 0.5; margin-bottom: 1rem;
+        }
+
+        .convo-empty h3 { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .convo-empty p  { font-size: 0.78rem; }
+
+        .convo-header {
+            padding: 1rem 1.4rem; border-bottom: 1px solid var(--border);
+            background: var(--bg-card); display: flex; align-items: center; gap: 1rem;
+        }
+
+        .ch-info { flex: 1; min-width: 0; }
+        .ch-subject { font-size: 0.9rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ch-meta    { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+        .ch-actions { display: flex; gap: 5px; }
+
+        .ch-btn {
+            padding: 6px 13px; border-radius: 8px; font-size: 0.72rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .ch-resolve { background: var(--green-pale); color: var(--green); }
+        .ch-resolve:hover { background: var(--green); color: white; }
+        .ch-close   { background: #fdecea; color: #c0392b; }
+        .ch-close:hover { background: #c0392b; color: white; }
+
+        /* Message thread */
+        .message-thread {
+            flex: 1; overflow-y: auto; padding: 1.25rem 1.4rem;
+            display: flex; flex-direction: column; gap: 1rem;
+        }
+
+        .msg-wrap { display: flex; gap: 9px; max-width: 86%; }
+        .msg-wrap.admin { align-self: flex-end; flex-direction: row-reverse; }
+
+        .msg-avatar {
+            width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif; font-size: 0.72rem;
+        }
+
+        .msg-avatar.user-ava  { background: var(--green-soft); color: var(--green); }
+        .msg-avatar.admin-ava { background: var(--green); color: white; }
+
+        .msg-bubble {
+            padding: 0.7rem 0.9rem; border-radius: 16px;
+            font-size: 0.82rem; line-height: 1.55; margin-bottom: 3px;
+        }
+
+        .msg-wrap:not(.admin) .msg-bubble {
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-mid); border-top-left-radius: 4px;
+        }
+
+        .msg-wrap.admin .msg-bubble {
+            background: var(--green); color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .msg-time { font-size: 0.62rem; color: var(--text-muted); }
+        .msg-wrap.admin .msg-time { text-align: right; }
+
+        /* Reply box */
+        .reply-box {
+            padding: 1rem 1.4rem; border-top: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .reply-textarea {
+            width: 100%; border: 1.5px solid var(--border);
+            border-radius: 16px; padding: 0.75rem 0.9rem;
+            font-family: inherit; font-size: 0.82rem; color: var(--text);
+            resize: none; outline: none; transition: border-color 0.2s;
+            min-height: 72px; background: var(--bg);
+        }
+
+        .reply-textarea:focus { border-color: var(--green); background: white; }
+        .reply-textarea::placeholder { color: var(--text-muted); }
+
+        .reply-footer {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-top: 8px;
+        }
+
+        .reply-templates { display: flex; gap: 5px; flex-wrap: wrap; }
+
+        .tmpl-btn {
+            padding: 4px 10px; border-radius: 8px; font-size: 0.68rem;
+            font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text-muted); font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .tmpl-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+
+        .send-btn {
+            display: flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 10px; font-size: 0.78rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            background: var(--green); color: white; transition: all 0.2s;
+        }
+
+        .send-btn:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+        /* ── Right: ticket details ── */
+        .detail-panel {
+            border-left: 1px solid var(--border);
+            background: var(--bg-card); overflow-y: auto;
+            display: none;
+        }
+
+        .detail-panel.visible { display: block; }
+
+        .dp-section {
+            padding: 1.1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dp-section:last-child { border-bottom: none; }
+
+        .dp-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem;
+        }
+
+        .dp-row {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; padding: 0.45rem 0;
+            border-bottom: 1px solid var(--border); font-size: 0.78rem;
+        }
+
+        .dp-row:last-child { border-bottom: none; }
+        .dp-row-lbl { color: var(--text-muted); }
+        .dp-row-val { font-weight: 500; color: var(--text); text-align: right; max-width: 180px; line-height: 1.4; }
+
+        /* Assign dropdown */
+        .assign-select {
+            width: 100%; padding: 7px 10px; border: 1.5px solid var(--border);
+            border-radius: 10px; background: var(--bg); font-family: inherit;
+            font-size: 0.78rem; color: var(--text); outline: none;
+            cursor: pointer; transition: border-color 0.2s;
+        }
+
+        .assign-select:focus { border-color: var(--green); }
+
+        /* Status change */
+        .status-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+        .st-change-btn {
+            padding: 7px 0; border-radius: 9px; font-size: 0.72rem;
+            font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+            background: var(--bg); color: var(--text-muted); font-family: inherit;
+            transition: all 0.15s; text-align: center;
+        }
+
+        .st-change-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .st-change-btn.curr  { background: var(--green); color: white; border-color: var(--green); }
+
+        /* Internal note */
+        .note-textarea {
+            width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+            padding: 0.6rem 0.75rem; font-family: inherit; font-size: 0.78rem;
+            color: var(--text); resize: none; outline: none;
+            transition: border-color 0.2s; min-height: 70px; background: var(--bg);
+        }
+
+        .note-textarea:focus { border-color: var(--green); background: white; }
+
+        .note-save-btn {
+            margin-top: 7px; padding: 6px 14px; border-radius: 9px;
+            font-size: 0.72rem; font-weight: 600; cursor: pointer;
+            border: none; font-family: inherit;
+            background: var(--gold-pale); color: #8a6030; transition: all 0.15s;
+        }
+
+        .note-save-btn:hover { background: var(--gold); color: white; }
+
+        /* Ticket timeline */
+        .tl-item { display: flex; gap: 9px; padding: 0.5rem 0; }
+        .tl-dot  { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .dot-g   { background: var(--green); }
+        .dot-b   { background: #3b82f6; }
+        .dot-a   { background: #d97706; }
+        .dot-r   { background: #6b7280; }
+        .tl-txt  { font-size: 0.75rem; color: var(--text-mid); line-height: 1.45; flex: 1; }
+        .tl-time { font-size: 0.65rem; color: var(--text-muted); white-space: nowrap; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px; font-size: 0.82rem;
+            font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.is-error i { color: #f87171; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1200px) {
+            .workspace { grid-template-columns: 280px 1fr; }
+            .detail-panel { display: none !important; }
+        }
+
+        @media (max-width: 1050px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .mobile-menu-btn { display: block; }
+            .workspace { grid-template-columns: 1fr; }
+            .ticket-panel { max-height: 45vh; }
+            .stat-strip { padding: 0 1rem; }
+            .topbar { padding: 1.25rem 1rem 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+    <a href="homepage.html" class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <span class="sidebar-brand-text">RAHA</span>
+        <span class="sidebar-brand-tag">Admin</span>
+    </a>
+
+    <div class="admin-pill">
+        <div class="admin-avatar"></div>
+        <div class="admin-info">
+            <h4></h4>
+            <span>Admin</span>
+        </div>
+        <div class="admin-status" title="Online"></div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">Platform</div>
+        <a href="admindashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="admin-verifications.html" class="nav-item">
+            <i class="fas fa-user-check"></i> Verifications
+            <span class="nav-badge" id="navVerifBadge">12</span>
+        </a>
+        <a href="admin-users.html" class="nav-item">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <a href="admin-payments.html" class="nav-item">
+            <i class="fas fa-dollar-sign"></i> Payments
+            <span class="nav-badge nav-badge-amber">7</span>
+        </a>
+        <a href="admin-support.html" class="nav-item active">
+            <i class="fas fa-envelope"></i> Support
+            <span class="nav-badge">8</span>
+        </a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <a href="admin-settings.html" class="nav-item">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+
+</aside>
+
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>Support Center</h1>
+                <p>Manage user tickets and platform issues</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="stat-strip">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-red"><i class="fas fa-circle-exclamation"></i></div>
+            </div>
+            <div class="stat-value" id="statOpen">8</div>
+            <div class="stat-label">Open tickets</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-amber"><i class="fas fa-spinner"></i></div>
+            </div>
+            <div class="stat-value" id="statProgress">5</div>
+            <div class="stat-label">In progress</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-circle-check"></i></div>
+            </div>
+            <div class="stat-value" id="statResolved">34</div>
+            <div class="stat-label">Resolved this month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-blue"><i class="fas fa-clock"></i></div>
+            </div>
+            <div class="stat-value">3.2h</div>
+            <div class="stat-label">Avg. response time</div>
+        </div>
+    </div>
+
+    <!-- Three-column workspace -->
+    <div class="workspace">
+
+        <!-- LEFT: ticket list -->
+        <div class="ticket-panel">
+            <div class="tp-controls">
+                <div class="tp-search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search tickets…">
+                </div>
+                <div class="tp-filters" id="filterBtns">
+                    <button class="tp-filter active" data-filter="all">All</button>
+                    <button class="tp-filter" data-filter="open">Open</button>
+                    <button class="tp-filter" data-filter="in-progress">In Progress</button>
+                    <button class="tp-filter" data-filter="resolved">Resolved</button>
+                    <button class="tp-filter" data-filter="closed">Closed</button>
+                </div>
+            </div>
+            <div class="ticket-list" id="ticketList"></div>
+        </div>
+
+        <!-- CENTER: conversation -->
+        <div class="convo-panel" id="convoPanel">
+            <div class="convo-empty" id="convoEmpty">
+                <div class="convo-empty-icon"><i class="fas fa-inbox"></i></div>
+                <h3>Select a ticket</h3>
+                <p>Choose a support ticket to view the conversation.</p>
+            </div>
+
+            <div id="convoMain" style="display:none; flex:1; display:none; flex-direction:column; overflow:hidden;">
+                <div class="convo-header" id="convoHeader"></div>
+                <div class="message-thread" id="messageThread"></div>
+                <div class="reply-box" id="replyBox">
+                    <textarea class="reply-textarea" id="replyInput" placeholder="Type your reply…" rows="3"></textarea>
+                    <div class="reply-footer">
+                        <div class="reply-templates">
+                            <button class="tmpl-btn" onclick="insertTemplate('thanks')">Thank user</button>
+                            <button class="tmpl-btn" onclick="insertTemplate('investigating')">Investigating</button>
+                            <button class="tmpl-btn" onclick="insertTemplate('resolved')">Issue resolved</button>
+                            <button class="tmpl-btn" onclick="insertTemplate('escalate')">Escalate info</button>
+                        </div>
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane" style="font-size:.7rem;"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: ticket details -->
+        <div class="detail-panel" id="detailPanel">
+            <div class="dp-section">
+                <div class="dp-label">Ticket info</div>
+                <div id="dpInfo"></div>
+            </div>
+            <div class="dp-section">
+                <div class="dp-label">Assign to</div>
+                <select class="assign-select" id="assignSelect" onchange="assignTicket(this.value)">
+                    <option value="">Unassigned</option>
+                    <option value="SA">Samir Abbas (You)</option>
+                    <option value="NB">Nadia Benali</option>
+                    <option value="KM">Karim Mourad</option>
+                    <option value="LH">Lina Hamdi</option>
+                </select>
+            </div>
+            <div class="dp-section">
+                <div class="dp-label">Change status</div>
+                <div class="status-btns" id="statusBtns"></div>
+            </div>
+            <div class="dp-section">
+                <div class="dp-label">Internal note</div>
+                <textarea class="note-textarea" id="internalNote" placeholder="Add a private note visible only to admins…"></textarea>
+                <button class="note-save-btn" onclick="saveNote()">Save note</button>
+            </div>
+            <div class="dp-section">
+                <div class="dp-label">Activity log</div>
+                <div id="activityLog"></div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+
+const TEMPLATES = {
+    thanks:       'Thank you for reaching out to RAHA Support. We appreciate your patience and will look into this right away.',
+    investigating:'We have received your report and our team is currently investigating the issue. We will update you as soon as we have more information.',
+    resolved:     'We are pleased to inform you that the issue you reported has been resolved. Please let us know if you experience any further problems.',
+    escalate:     'Your case has been escalated to our senior support team for further review. You can expect a detailed response within 24 hours.',
+};
+
+let TICKETS = [
+    {
+        id:'TK-1001', status:'open', priority:'urgent', category:'billing',
+        subject:'Payment deducted but session not booked',
+        user:'Mohammed Amrani', userRole:'patient', userEmail:'m.amrani@email.com',
+        assigned:'', createdAt:'2026-05-21T09:14:00', lastUpdate:'2026-05-21T09:14:00',
+        unread: true,
+        messages:[
+            { from:'user', name:'Mohammed A.', text:'Hello, I paid 3,500 DZD for a session with Dr. Amina but the booking never confirmed. The money was deducted from my account. Please help.', time:'09:14' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created by Mohammed Amrani', time:'09:14' } ],
+        note:'',
+    },
+    {
+        id:'TK-1002', status:'open', priority:'high', category:'technical',
+        subject:'Video call keeps disconnecting during sessions',
+        user:'Leila Khelifa', userRole:'patient', userEmail:'l.khelifa@email.com',
+        assigned:'SA', createdAt:'2026-05-21T08:02:00', lastUpdate:'2026-05-21T08:45:00',
+        unread: true,
+        messages:[
+            { from:'user',  name:'Leila K.',  text:'The video keeps cutting out after about 5 minutes into the session. This has happened three times now. Very frustrating.', time:'08:02' },
+            { from:'admin', name:'Samir A.',  text:'Hello Leila, I am sorry to hear this. Could you please tell me which browser you are using and your internet speed?', time:'08:45' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created', time:'08:02' }, { dot:'dot-g', text:'Assigned to Samir Abbas', time:'08:44' } ],
+        note:'Possible ISP issue. Ask for browser + speed test results.',
+    },
+    {
+        id:'TK-1003', status:'in-progress', priority:'normal', category:'account',
+        subject:'Cannot reset my password — no email received',
+        user:'Sarah Moussaoui', userRole:'patient', userEmail:'s.moussaoui@email.com',
+        assigned:'NB', createdAt:'2026-05-20T16:30:00', lastUpdate:'2026-05-20T17:15:00',
+        unread: false,
+        messages:[
+            { from:'user',  name:'Sarah M.', text:'I requested a password reset but I have not received any email. I checked spam too.', time:'16:30' },
+            { from:'admin', name:'Nadia B.',  text:'Hello Sarah! We are looking into this. Sometimes there can be a delay. Please allow up to 10 minutes and check your spam folder.', time:'17:15' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created', time:'16:30' }, { dot:'dot-a', text:'Status changed to In Progress', time:'17:14' }, { dot:'dot-g', text:'Assigned to Nadia Benali', time:'17:14' } ],
+        note:'',
+    },
+    {
+        id:'TK-1004', status:'open', priority:'urgent', category:'therapist',
+        subject:'Therapist did not show up for scheduled session',
+        user:'Youssef Djebbari', userRole:'patient', userEmail:'y.djebbari@email.com',
+        assigned:'', createdAt:'2026-05-20T14:05:00', lastUpdate:'2026-05-20T14:05:00',
+        unread: true,
+        messages:[
+            { from:'user', name:'Youssef D.', text:'I had a session booked with Dr. Karim Meziane at 14:00 today. I waited 25 minutes and no one joined. I lost a full session fee.', time:'14:05' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created by Youssef Djebbari', time:'14:05' } ],
+        note:'Follow up with Dr. Karim. Issue refund if confirmed.',
+    },
+    {
+        id:'TK-1005', status:'in-progress', priority:'normal', category:'billing',
+        subject:'Request for invoice for tax purposes',
+        user:'Dr. Amina Benamar', userRole:'therapist', userEmail:'dr.benamar@raha.dz',
+        assigned:'KM', createdAt:'2026-05-20T10:22:00', lastUpdate:'2026-05-20T11:00:00',
+        unread: false,
+        messages:[
+            { from:'user',  name:'Dr. Amina B.', text:'Hello, could you please send me an official invoice for my April earnings? I need it for my tax declaration.', time:'10:22' },
+            { from:'admin', name:'Karim M.',      text:'Hello Dr. Benamar, absolutely! I will generate your April earnings statement and send it to your registered email within the hour.', time:'11:00' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created', time:'10:22' }, { dot:'dot-g', text:'Assigned to Karim Mourad', time:'10:58' }, { dot:'dot-a', text:'Status set to In Progress', time:'10:58' } ],
+        note:'Generate invoice from revenue module.',
+    },
+    {
+        id:'TK-1006', status:'resolved', priority:'low', category:'account',
+        subject:'How do I update my profile photo?',
+        user:'Amina Lounis', userRole:'patient', userEmail:'a.lounis@email.com',
+        assigned:'LH', createdAt:'2026-05-19T13:00:00', lastUpdate:'2026-05-19T13:30:00',
+        unread: false,
+        messages:[
+            { from:'user',  name:'Amina L.',  text:'Hello, I cannot find where to change my profile picture. Can you guide me please?', time:'13:00' },
+            { from:'admin', name:'Lina H.',   text:'Hi Amina! Go to your dashboard, click on your avatar in the top right, then select "Edit Profile". You will find the photo option there.', time:'13:25' },
+            { from:'user',  name:'Amina L.',  text:'Thank you so much! Found it.', time:'13:30' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created', time:'13:00' }, { dot:'dot-g', text:'Resolved by Lina Hamdi', time:'13:35' } ],
+        note:'',
+    },
+    {
+        id:'TK-1007', status:'open', priority:'high', category:'technical',
+        subject:'AI assistant not working on mobile browser',
+        user:'Karim Benaissa', userRole:'patient', userEmail:'k.benaissa@email.com',
+        assigned:'', createdAt:'2026-05-19T09:45:00', lastUpdate:'2026-05-19T09:45:00',
+        unread: true,
+        messages:[
+            { from:'user', name:'Karim B.', text:'When I try to use the AI voice assistant on my phone it just shows a blank screen. Works on desktop. Using Chrome on Android.', time:'09:45' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created by Karim Benaissa', time:'09:45' } ],
+        note:'Check mobile mic permissions. Reproduce on Android Chrome.',
+    },
+    {
+        id:'TK-1008', status:'closed', priority:'normal', category:'other',
+        subject:'Suggestion: add Arabic UI language option',
+        user:'Rachid Belkacem', userRole:'patient', userEmail:'r.belkacem@email.com',
+        assigned:'SA', createdAt:'2026-05-18T15:20:00', lastUpdate:'2026-05-19T08:00:00',
+        unread: false,
+        messages:[
+            { from:'user',  name:'Rachid B.', text:'I love the platform but many of my family members would use it if there was a full Arabic interface. Please consider adding this.', time:'15:20' },
+            { from:'admin', name:'Samir A.',   text:'Thank you for this great suggestion Rachid! Arabic localization is on our roadmap for Q3 2026. We will notify you when it launches.', time:'08:00' },
+        ],
+        log:[ { dot:'dot-b', text:'Ticket created', time:'15:20' }, { dot:'dot-r', text:'Ticket closed — feature request logged', time:'08:00' } ],
+        note:'Add to product roadmap Q3 2026.',
+    },
+];
+
+const CAT_CLASSES = {
+    billing:'cat-billing', technical:'cat-technical', account:'cat-account',
+    session:'cat-session', therapist:'cat-therapist', other:'cat-other'
+};
+
+const PRI_CLASSES = { urgent:'pri-urgent', high:'pri-high', normal:'pri-normal', low:'pri-low' };
+const ST_CLASSES  = { open:'st-open', 'in-progress':'st-progress', resolved:'st-resolved', closed:'st-closed' };
+
+const STATUS_LABELS   = { open:'Open', 'in-progress':'In Progress', resolved:'Resolved', closed:'Closed' };
+const PRIORITY_LABELS = { urgent:'Urgent', high:'High', normal:'Normal', low:'Low' };
+const CAT_LABELS      = { billing:'Billing', technical:'Technical', account:'Account', session:'Session', therapist:'Therapist', other:'Other' };
+
+/* ─────────────────────────────────
+   STATE
+───────────────────────────────── */
+let filterStatus  = 'all';
+let searchQuery   = '';
+let selectedId    = null;
+
+/* ─────────────────────────────────
+   COUNTS
+───────────────────────────────── */
+function updateStats() {
+    const open     = TICKETS.filter(t => t.status === 'open').length;
+    const progress = TICKETS.filter(t => t.status === 'in-progress').length;
+    const resolved = TICKETS.filter(t => t.status === 'resolved').length;
+    document.getElementById('statOpen').textContent    = open;
+    document.getElementById('statProgress').textContent = progress;
+    document.getElementById('statResolved').textContent = resolved;
+    document.getElementById('sideNavBadge').textContent = open + progress;
+}
+
+/* ─────────────────────────────────
+   TICKET LIST
+───────────────────────────────── */
+function timeAgo(iso) {
+    const diff = (Date.now() - new Date(iso)) / 1000;
+    if (diff < 60)    return 'just now';
+    if (diff < 3600)  return Math.floor(diff/60)   + 'm ago';
+    if (diff < 86400) return Math.floor(diff/3600)  + 'h ago';
+    return Math.floor(diff/86400) + 'd ago';
+}
+
+function renderList() {
+    const q = searchQuery.toLowerCase();
+    const filtered = TICKETS.filter(t => {
+        const matchSt = filterStatus === 'all' || t.status === filterStatus;
+        const matchQ  = t.subject.toLowerCase().includes(q) || t.user.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
+        return matchSt && matchQ;
+    });
+
+    const list = document.getElementById('ticketList');
+
+    if (filtered.length === 0) {
+        list.innerHTML = `<div style="padding:2.5rem;text-align:center;font-size:.78rem;color:var(--text-muted);">No tickets found</div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(t => {
+        const sel = selectedId === t.id ? ' selected' : '';
+        const unr = t.unread ? ' unread' : '';
+        return `
+        <div class="ticket-item${sel}${unr}" onclick="openTicket('${t.id}')">
+            <div class="ti-top">
+                <span class="ti-name">${t.user}</span>
+                <span class="ti-time">${timeAgo(t.lastUpdate)}</span>
+            </div>
+            <div class="ti-subject">${t.subject}</div>
+            <div class="ti-meta">
+                <span class="ti-cat ${CAT_CLASSES[t.category]}">${CAT_LABELS[t.category]}</span>
+                <span class="pri-pill ${PRI_CLASSES[t.priority]}">${PRIORITY_LABELS[t.priority]}</span>
+                <span class="st-pill ${ST_CLASSES[t.status]}" style="margin-left:auto;">${STATUS_LABELS[t.status]}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ─────────────────────────────────
+   OPEN TICKET
+───────────────────────────────── */
+function openTicket(id) {
+    selectedId = id;
+    const t = TICKETS.find(x => x.id === id);
+    if (!t) return;
+    t.unread = false;
+    renderList();
+    buildConvo(t);
+    buildDetail(t);
+}
+
+function buildConvo(t) {
+    document.getElementById('convoEmpty').style.display = 'none';
+    const main = document.getElementById('convoMain');
+    main.style.display = 'flex';
+
+    /* Header */
+    document.getElementById('convoHeader').innerHTML = `
+        <div class="ch-info">
+            <div class="ch-subject">${t.subject}</div>
+            <div class="ch-meta">${t.id} · ${t.user} (${t.userRole}) · ${CAT_LABELS[t.category]}</div>
+        </div>
+        <div class="ch-actions">
+            ${t.status !== 'resolved' && t.status !== 'closed'
+                ? `<button class="ch-btn ch-resolve" onclick="changeStatus('${t.id}','resolved')">
+                       <i class="fas fa-check" style="font-size:.65rem;"></i> Resolve
+                   </button>
+                   <button class="ch-btn ch-close" onclick="changeStatus('${t.id}','closed')">
+                       <i class="fas fa-times" style="font-size:.65rem;"></i> Close
+                   </button>`
+                : `<span style="font-size:.72rem;color:var(--text-muted);padding:.4rem .6rem;">
+                       ${STATUS_LABELS[t.status]}
+                   </span>`
+            }
+        </div>`;
+
+    /* Messages */
+    renderMessages(t);
+
+    /* Reply box visibility */
+    document.getElementById('replyBox').style.display = (t.status === 'closed') ? 'none' : 'block';
+    document.getElementById('replyInput').value = '';
+}
+
+function renderMessages(t) {
+    document.getElementById('messageThread').innerHTML = t.messages.map(m => `
+        <div class="msg-wrap${m.from === 'admin' ? ' admin' : ''}">
+            <div class="msg-avatar ${m.from === 'admin' ? 'admin-ava' : 'user-ava'}">
+                ${m.name.split(' ').map(w => w[0]).slice(0,2).join('')}
+            </div>
+            <div class="msg-body">
+                <div class="msg-bubble">${m.text}</div>
+                <div class="msg-time">${m.name} · ${m.time}</div>
+            </div>
+        </div>`).join('');
+
+    const thread = document.getElementById('messageThread');
+    thread.scrollTop = thread.scrollHeight;
+}
+
+function buildDetail(t) {
+    const dp = document.getElementById('detailPanel');
+    dp.classList.add('visible');
+
+    /* Ticket info */
+    document.getElementById('dpInfo').innerHTML = `
+        <div class="dp-row"><span class="dp-row-lbl">ID</span><span class="dp-row-val" style="font-family:monospace;font-size:.72rem;">${t.id}</span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Status</span><span class="dp-row-val"><span class="st-pill ${ST_CLASSES[t.status]}">${STATUS_LABELS[t.status]}</span></span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Priority</span><span class="dp-row-val"><span class="pri-pill ${PRI_CLASSES[t.priority]}">${PRIORITY_LABELS[t.priority]}</span></span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Category</span><span class="dp-row-val">${CAT_LABELS[t.category]}</span></div>
+        <div class="dp-row"><span class="dp-row-lbl">User</span><span class="dp-row-val">${t.user}</span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Role</span><span class="dp-row-val">${t.userRole}</span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Email</span><span class="dp-row-val" style="font-size:.7rem;">${t.userEmail}</span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Created</span><span class="dp-row-val">${timeAgo(t.createdAt)}</span></div>
+        <div class="dp-row"><span class="dp-row-lbl">Last update</span><span class="dp-row-val">${timeAgo(t.lastUpdate)}</span></div>`;
+
+    /* Assign */
+    document.getElementById('assignSelect').value = t.assigned || '';
+
+    /* Status buttons */
+    const statuses = ['open','in-progress','resolved','closed'];
+    document.getElementById('statusBtns').innerHTML = statuses.map(s => `
+        <button class="st-change-btn${t.status === s ? ' curr' : ''}" onclick="changeStatus('${t.id}','${s}')">
+            ${STATUS_LABELS[s]}
+        </button>`).join('');
+
+    /* Note */
+    document.getElementById('internalNote').value = t.note || '';
+
+    /* Activity log */
+    document.getElementById('activityLog').innerHTML = t.log.map(l => `
+        <div class="tl-item">
+            <div class="tl-dot ${l.dot}"></div>
+            <div class="tl-txt">${l.text}</div>
+            <div class="tl-time">${l.time}</div>
+        </div>`).join('');
+}
+
+
+function changeStatus(id, newStatus) {
+    const t = TICKETS.find(x => x.id === id);
+    if (!t) return;
+    const old = t.status;
+    t.status = newStatus;
+    t.lastUpdate = new Date().toISOString();
+    t.log.push({ dot: 'dot-g', text: `Status changed from ${STATUS_LABELS[old]} to ${STATUS_LABELS[newStatus]}`, time: new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) });
+    updateStats();
+    renderList();
+    if (selectedId === id) { buildConvo(t); buildDetail(t); }
+    showToast(`Ticket ${id} marked as ${STATUS_LABELS[newStatus]}.`);
+}
+
+function assignTicket(agent) {
+    const t = TICKETS.find(x => x.id === selectedId);
+    if (!t) return;
+    t.assigned = agent;
+    t.lastUpdate = new Date().toISOString();
+    const names = { SA:'Samir Abbas', NB:'Nadia Benali', KM:'Karim Mourad', LH:'Lina Hamdi' };
+    const label  = agent ? names[agent] : 'Unassigned';
+    t.log.push({ dot:'dot-a', text:`Assigned to ${label}`, time: new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) });
+    renderList();
+    buildDetail(t);
+    showToast(agent ? `Ticket assigned to ${label}.` : 'Ticket unassigned.');
+}
+
+function saveNote() {
+    const t = TICKETS.find(x => x.id === selectedId);
+    if (!t) return;
+    t.note = document.getElementById('internalNote').value.trim();
+    showToast('Internal note saved.');
+}
+
+
+document.getElementById('sendBtn').addEventListener('click', sendReply);
+
+document.getElementById('replyInput').addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') sendReply();
+});
+
+function sendReply() {
+    const t = TICKETS.find(x => x.id === selectedId);
+    if (!t) return;
+    const text = document.getElementById('replyInput').value.trim();
+    if (!text) return;
+
+    const now = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    t.messages.push({ from:'admin', name:'Samir A.', text, time: now });
+    t.lastUpdate = new Date().toISOString();
+    t.log.push({ dot:'dot-g', text:'Admin replied', time: now });
+    document.getElementById('replyInput').value = '';
+    renderMessages(t);
+    renderList();
+    showToast('Reply sent.');
+}
+
+function insertTemplate(key) {
+    document.getElementById('replyInput').value = TEMPLATES[key] || '';
+    document.getElementById('replyInput').focus();
+}
+
+
+document.getElementById('filterBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.tp-filter');
+    if (!btn) return;
+    document.querySelectorAll('.tp-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterStatus = btn.dataset.filter;
+    renderList();
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    renderList();
+});
+
+
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('i').className = isError ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('is-error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+
+updateStats();
+renderList();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

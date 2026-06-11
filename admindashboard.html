@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #F6F3EC;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --red:         #c0392b;
+            --red-pale:    #fdecea;
+            --blue-pale:   #e8f4fd;
+            --blue:        #2563eb;
+            --sidebar-w:   264px;
+            --radius:      16px;
+            --radius-lg:   22px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.10);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════════
+           SIDEBAR
+        ═══════════════════════ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0; z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.4rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+
+        .sidebar-brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.45rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-tag {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--green-pale);
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        /* Admin identity */
+        .admin-pill {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .admin-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .admin-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .admin-status {
+            margin-left: auto;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+        }
+
+        /* Nav groups */
+        .nav-group { padding: 0.9rem 1rem 0; }
+
+        .nav-group-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.58rem 0.85rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s ease; margin-bottom: 1px;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.88rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 10px;
+            background: #ef4444; color: white;
+            min-width: 17px; text-align: center;
+        }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        /* Alert badge (amber) */
+        .nav-badge-amber { background: var(--gold); }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 0.75rem 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════════════
+           MAIN
+        ═══════════════════════ */
+        .main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+
+        /* ═══════════════════════
+           TOPBAR
+        ═══════════════════════ */
+        .topbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+            display: flex; align-items: center; gap: 1rem;
+            position: sticky; top: 0; z-index: 50;
+        }
+
+        .mobile-btn {
+            display: none; background: none; border: none;
+            font-size: 1.1rem; color: var(--text); cursor: pointer;
+        }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.25rem; color: var(--text); letter-spacing: -0.02em;
+        }
+
+        .topbar-title p { font-size: 0.73rem; color: var(--text-muted); margin-top: 1px; }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+
+        .topbar-date {
+            font-size: 0.72rem; color: var(--text-muted);
+            background: var(--bg); border: 1px solid var(--border);
+            padding: 0.38rem 0.8rem; border-radius: 20px;
+        }
+
+        .topbar-icon-btn {
+            width: 34px; height: 34px; border-radius: 9px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.82rem; color: var(--text-muted); cursor: pointer;
+            transition: all 0.18s; position: relative;
+        }
+
+        .topbar-icon-btn:hover { background: var(--green-pale); color: var(--green); border-color: var(--border-mid); }
+
+        .topbar-notif-dot {
+            position: absolute; top: -2px; right: -2px;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #ef4444; border: 2px solid var(--bg-card);
+        }
+
+        /* Period toggle */
+        .period-toggle {
+            display: flex; gap: 2px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 22px; padding: 3px;
+        }
+
+        .period-btn {
+            padding: 4px 12px; border-radius: 18px; font-size: 0.72rem;
+            font-weight: 500; cursor: pointer; border: none;
+            background: none; color: var(--text-muted); font-family: inherit;
+            transition: all 0.18s;
+        }
+
+        .period-btn.active { background: var(--green); color: white; }
+        .period-btn:not(.active):hover { background: var(--green-pale); color: var(--green); }
+
+        /* ═══════════════════════
+           PAGE BODY
+        ═══════════════════════ */
+        .content {
+            padding: 1.75rem 2rem 4rem;
+            flex: 1;
+        }
+
+        /* ═══════════════════════
+           WELCOME HERO STRIP
+        ═══════════════════════ */
+        .welcome-strip {
+            background: var(--green);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            display: flex; align-items: center;
+            justify-content: space-between; gap: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+
+        .ws-deco {
+            position: absolute; border-radius: 50%;
+            background: rgba(255,255,255,0.06); pointer-events: none;
+        }
+
+        .ws-deco-1 { width: 220px; height: 220px; right: -60px; top: -80px; }
+        .ws-deco-2 { width: 100px; height: 100px; right: 160px; bottom: -40px; }
+        .ws-deco-3 { width: 60px; height: 60px; right: 240px; top: -10px; background: rgba(255,255,255,0.04); }
+
+        .ws-left { position: relative; z-index: 1; }
+
+        .ws-greeting {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem; color: white; margin-bottom: 3px;
+        }
+
+        .ws-sub { font-size: 0.8rem; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+        .ws-alerts {
+            display: flex; gap: 10px;
+            position: relative; z-index: 1;
+        }
+
+        .ws-alert {
+            background: rgba(255,255,255,0.13);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 14px; padding: 0.75rem 1.1rem;
+            text-align: center; min-width: 88px;
+            cursor: pointer; text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .ws-alert:hover { background: rgba(255,255,255,0.2); }
+
+        .ws-alert-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem; color: white; line-height: 1; display: block;
+        }
+
+        .ws-alert-lbl { font-size: 0.62rem; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+        .ws-alert.urgent .ws-alert-val { color: #fde68a; }
+
+        /* ═══════════════════════
+           STAT GRID
+        ═══════════════════════ */
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.2rem 1.4rem;
+            transition: all 0.22s ease; cursor: default;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+
+        .stat-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+
+        .si-green  { background: var(--green-pale); color: var(--green); }
+        .si-gold   { background: var(--gold-pale);  color: var(--gold);  }
+        .si-blue   { background: var(--blue-pale);  color: var(--blue);  }
+        .si-red    { background: var(--red-pale);   color: var(--red);   }
+
+        .stat-trend {
+            font-size: 0.68rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 20px;
+        }
+
+        .trend-up   { background: #eaf5e8; color: #3a7a35; }
+        .trend-down { background: var(--red-pale); color: var(--red); }
+        .trend-flat { background: var(--gold-pale); color: #8a6a30; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.9rem; color: var(--text);
+            letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px;
+        }
+
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* ═══════════════════════
+           LAYOUT GRIDS
+        ═══════════════════════ */
+        .row-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+        .row-2-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+
+        /* ═══════════════════════
+           CARD BASE
+        ═══════════════════════ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .card-title { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+
+        .card-link {
+            font-size: 0.73rem; color: var(--green); font-weight: 500;
+            text-decoration: none; cursor: pointer;
+            background: none; border: none; font-family: inherit;
+        }
+
+        .card-link:hover { text-decoration: underline; }
+
+        .card-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.62rem; font-weight: 700;
+            padding: 2px 8px; border-radius: 10px;
+            background: #ef4444; color: white;
+        }
+
+        /* ═══════════════════════
+           CHART CARDS
+        ═══════════════════════ */
+        .chart-body { padding: 1.25rem 1.4rem; }
+        .chart-wrap { position: relative; height: 200px; }
+
+        /* ═══════════════════════
+           VERIFICATION QUEUE
+        ═══════════════════════ */
+        .verif-list { padding: 0.5rem 0.75rem 0.75rem; }
+
+        .verif-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 0.75rem 0.75rem; border-radius: var(--radius);
+            transition: background 0.15s; margin-bottom: 3px;
+            cursor: pointer;
+        }
+
+        .verif-item:hover { background: var(--green-pale); }
+
+        .verif-avatar {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.85rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .verif-info { flex: 1; min-width: 0; }
+        .verif-name { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .verif-meta { font-size: 0.68rem; color: var(--text-muted); }
+
+        .verif-actions { display: flex; gap: 4px; }
+
+        .v-btn {
+            width: 28px; height: 28px; border-radius: 7px; border: none;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; transition: all 0.15s;
+        }
+
+        .v-approve { background: var(--green-pale); color: var(--green); }
+        .v-approve:hover { background: var(--green); color: white; }
+        .v-reject  { background: var(--red-pale); color: var(--red); }
+        .v-reject:hover  { background: var(--red); color: white; }
+        .v-view    { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+        .v-view:hover { background: var(--green-pale); color: var(--green); }
+
+        /* ═══════════════════════
+           ACTIVITY FEED
+        ═══════════════════════ */
+        .activity-list { padding: 0.5rem 1.25rem 1rem; }
+
+        .act-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 0.65rem 0; border-bottom: 1px solid var(--border);
+        }
+
+        .act-item:last-child { border-bottom: none; }
+
+        .act-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            margin-top: 5px; flex-shrink: 0;
+        }
+
+        .dot-green { background: var(--green); }
+        .dot-gold  { background: var(--gold); }
+        .dot-blue  { background: var(--blue); }
+        .dot-red   { background: var(--red); }
+        .dot-gray  { background: var(--text-muted); }
+
+        .act-text { font-size: 0.78rem; color: var(--text-mid); line-height: 1.45; flex: 1; }
+        .act-text strong { font-weight: 600; color: var(--text); }
+        .act-time { font-size: 0.65rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+
+        /* ═══════════════════════
+           SUPPORT TICKETS
+        ═══════════════════════ */
+        .ticket-list { padding: 0.5rem 0.75rem 0.75rem; }
+
+        .ticket-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 0.7rem 0.75rem; border-radius: var(--radius);
+            cursor: pointer; transition: background 0.15s;
+            margin-bottom: 3px;
+        }
+
+        .ticket-item:hover { background: var(--green-pale); }
+
+        .ticket-priority {
+            width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+        }
+
+        .prio-urgent { background: var(--red); }
+        .prio-high   { background: var(--gold); }
+        .prio-normal { background: var(--green); }
+
+        .ticket-info { flex: 1; min-width: 0; }
+        .ticket-subject { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ticket-meta { font-size: 0.68rem; color: var(--text-muted); }
+
+        .ticket-cat {
+            font-size: 0.62rem; font-weight: 700; padding: 2px 7px;
+            border-radius: 10px; white-space: nowrap; flex-shrink: 0;
+        }
+
+        .cat-billing   { background: var(--gold-pale); color: #8a6030; }
+        .cat-technical { background: var(--blue-pale);  color: var(--blue); }
+        .cat-account   { background: var(--green-pale); color: var(--green); }
+
+        /* ═══════════════════════
+           TRANSACTIONS
+        ═══════════════════════ */
+        .tx-list { padding: 0.5rem 0.9rem 0.75rem; }
+
+        .tx-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.65rem 0.5rem; border-radius: var(--radius);
+            transition: background 0.15s; cursor: pointer;
+            margin-bottom: 2px;
+        }
+
+        .tx-item:hover { background: var(--green-pale); }
+
+        .tx-icon {
+            width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 0.78rem;
+        }
+
+        .tx-info { flex: 1; min-width: 0; }
+        .tx-name { font-size: 0.78rem; font-weight: 600; color: var(--text); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-date { font-size: 0.65rem; color: var(--text-muted); }
+
+        .tx-pill {
+            font-size: 0.6rem; font-weight: 700;
+            padding: 2px 7px; border-radius: 10px; white-space: nowrap;
+        }
+
+        .s-paid    { background: #eaf5e8; color: #3a7a35; }
+        .s-pending { background: var(--gold-pale); color: #8a6a30; }
+        .s-refund  { background: var(--red-pale); color: var(--red); }
+
+        .tx-amount { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+        .tx-pos { color: var(--green); }
+        .tx-neg { color: var(--red); }
+
+        /* ═══════════════════════
+           TOP THERAPISTS
+        ═══════════════════════ */
+        .therapist-list { padding: 0.5rem 0.75rem 0.75rem; }
+
+        .therapist-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.65rem 0.6rem; border-radius: var(--radius);
+            transition: background 0.15s; cursor: pointer;
+            margin-bottom: 2px;
+        }
+
+        .therapist-row:hover { background: var(--green-pale); }
+
+        .t-rank {
+            width: 20px; font-family: 'DM Serif Display', serif;
+            font-size: 0.95rem; color: var(--text-muted); text-align: center; flex-shrink: 0;
+        }
+
+        .t-rank.gold   { color: var(--gold); }
+        .t-rank.silver { color: #94a3b8; }
+        .t-rank.bronze { color: #b07d56; }
+
+        .t-ava {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.82rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .t-info { flex: 1; min-width: 0; }
+        .t-name { font-size: 0.8rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .t-spec { font-size: 0.65rem; color: var(--text-muted); }
+
+        .t-stats { text-align: right; flex-shrink: 0; }
+        .t-sessions { font-size: 0.72rem; font-weight: 600; color: var(--text-mid); }
+        .t-rating   { font-size: 0.65rem; color: var(--gold); }
+
+        /* ═══════════════════════
+           PLATFORM HEALTH
+        ═══════════════════════ */
+        .health-list { padding: 0.75rem 1.25rem 1rem; display: flex; flex-direction: column; gap: 8px; }
+
+        .health-item {
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .health-dot {
+            width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+        }
+
+        .hdot-ok   { background: #4ade80; animation: pulse-dot 2s infinite; }
+        .hdot-warn { background: var(--gold); }
+        .hdot-err  { background: var(--red); }
+
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(74,222,128,0); }
+        }
+
+        .health-name { font-size: 0.8rem; color: var(--text-mid); flex: 1; }
+        .health-status { font-size: 0.7rem; font-weight: 600; }
+        .hs-ok   { color: #3a7a35; }
+        .hs-warn { color: #d97706; }
+        .hs-err  { color: var(--red); }
+
+        /* ═══════════════════════
+           QUICK ACTIONS
+        ═══════════════════════ */
+        .quick-grid {
+            padding: 0.75rem 1rem 1rem;
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .quick-btn {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0.65rem 0.9rem; border-radius: 11px;
+            border: 1px solid var(--border); background: var(--bg);
+            cursor: pointer; text-decoration: none;
+            color: var(--text-mid); font-size: 0.78rem; font-weight: 500;
+            font-family: inherit; transition: all 0.18s;
+        }
+
+        .quick-btn:hover { background: var(--green-pale); border-color: var(--border-mid); color: var(--green); }
+        .quick-btn i { color: var(--green); font-size: 0.82rem; }
+
+        /* ═══════════════════════
+           PAYOUT QUEUE
+        ═══════════════════════ */
+        .payout-list { padding: 0.5rem 0.75rem 0.75rem; }
+
+        .payout-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.7rem 0.75rem; border-radius: var(--radius);
+            transition: background 0.15s; margin-bottom: 3px;
+        }
+
+        .payout-item:hover { background: var(--green-pale); }
+
+        .payout-ava {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--gold-pale); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.85rem; color: var(--gold); flex-shrink: 0;
+        }
+
+        .payout-info { flex: 1; min-width: 0; }
+        .payout-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        .payout-meta { font-size: 0.65rem; color: var(--text-muted); }
+
+        .payout-amount { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+        .payout-amount small { font-size: 0.6rem; color: var(--text-muted); display: block; text-align: right; }
+
+        .payout-approve-btn {
+            padding: 4px 10px; border-radius: 7px; border: none;
+            background: var(--green-pale); color: var(--green);
+            font-size: 0.68rem; font-weight: 700; cursor: pointer;
+            transition: all 0.15s; flex-shrink: 0; font-family: inherit;
+        }
+
+        .payout-approve-btn:hover { background: var(--green); color: white; }
+
+        /* ═══════════════════════
+           FLAGGED CONTENT
+        ═══════════════════════ */
+        .flag-list { padding: 0.5rem 0.75rem 0.75rem; }
+
+        .flag-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 0.75rem 0.75rem; border-radius: var(--radius);
+            border: 1px solid var(--border); margin-bottom: 6px;
+            background: var(--bg); transition: border-color 0.15s;
+        }
+
+        .flag-item:hover { border-color: var(--border-mid); }
+
+        .flag-icon {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            background: var(--red-pale); color: var(--red);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; margin-top: 1px;
+        }
+
+        .flag-text { flex: 1; font-size: 0.78rem; color: var(--text-mid); line-height: 1.5; }
+        .flag-text strong { color: var(--text); font-weight: 600; }
+        .flag-time { font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
+
+        .flag-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+        .flag-btn {
+            padding: 4px 9px; border-radius: 7px; border: none;
+            font-size: 0.65rem; font-weight: 600; cursor: pointer;
+            font-family: inherit; transition: all 0.15s;
+        }
+
+        .flag-btn-review { background: var(--gold-pale); color: #8a6030; }
+        .flag-btn-review:hover { background: var(--gold); color: white; }
+        .flag-btn-dismiss { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); }
+        .flag-btn-dismiss:hover { background: var(--red-pale); color: var(--red); }
+
+        /* ═══════════════════════
+           CHART LEGEND
+        ═══════════════════════ */
+        .chart-legend {
+            display: flex; gap: 16px; margin-bottom: 1rem;
+        }
+
+        .chart-legend-item {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 0.7rem; color: var(--text-muted);
+        }
+
+        .legend-line {
+            width: 12px; height: 2px; border-radius: 2px;
+        }
+
+        /* ═══════════════════════
+           MINI STAT BAND
+        ═══════════════════════ */
+        .mini-stat-band {
+            display: flex; gap: 0;
+        }
+
+        .mini-stat {
+            flex: 1; padding: 0.9rem 1rem; text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .mini-stat:last-child { border-right: none; }
+
+        .mini-stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem; color: var(--text); line-height: 1; margin-bottom: 2px;
+        }
+
+        .mini-stat-lbl { font-size: 0.62rem; color: var(--text-muted); }
+
+        /* ═══════════════════════
+           TOAST
+        ═══════════════════════ */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 10px 20px; border-radius: 40px;
+            font-size: 0.78rem; font-weight: 500; z-index: 999;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 7px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.err i { color: #f87171; }
+
+        /* ═══════════════════════
+           SCROLLBAR
+        ═══════════════════════ */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ═══════════════════════
+           RESPONSIVE
+        ═══════════════════════ */
+        @media (max-width: 1300px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 1100px) { .row-3 { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 960px)  { .row-2, .row-2-equal { grid-template-columns: 1fr; } }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .mobile-btn { display: block; }
+            .topbar { padding: 0.75rem 1rem; }
+            .content { padding: 1.25rem 1rem 4rem; }
+            .ws-alerts { display: none; }
+            .row-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+    <a href="homepage.html" class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <span class="sidebar-brand-text">RAHA</span>
+        <span class="sidebar-brand-tag">Admin</span>
+    </a>
+
+    <div class="admin-pill">
+        <div class="admin-avatar"></div>
+        <div class="admin-info">
+            <h4></h4>
+            <span>Admin</span>
+        </div>
+        <div class="admin-status" title="Online"></div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">Platform</div>
+        <a href="admindashboard.html" class="nav-item active">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="admin-verifications.html" class="nav-item">
+            <i class="fas fa-user-check"></i> Verifications
+            <span class="nav-badge" id="navVerifBadge">12</span>
+        </a>
+        <a href="admin-users.html" class="nav-item">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <a href="admin-payments.html" class="nav-item">
+            <i class="fas fa-dollar-sign"></i> Payments
+            <span class="nav-badge nav-badge-amber">7</span>
+        </a>
+        <a href="admin-support.html" class="nav-item">
+            <i class="fas fa-envelope"></i> Support
+            <span class="nav-badge">8</span>
+        </a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <a href="admin-settings.html" class="nav-item">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- ════════════════════════════════
+     MAIN
+════════════════════════════════ -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <button class="mobile-btn" id="mobileBtn"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title">
+            <h1>Dashboard</h1>
+            <p>Platform overview</p>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-date" id="dateDisplay">Loading…</span>
+
+            <div class="period-toggle" id="periodToggle">
+                <button class="period-btn" data-p="week">Week</button>
+                <button class="period-btn active" data-p="month">Month</button>
+                <button class="period-btn" data-p="year">Year</button>
+            </div>
+
+            <!-- Notifications -->
+            <div class="topbar-icon-btn" title="Notifications" onclick="showToast('No new system notifications.')">
+                <i class="fas fa-bell"></i>
+                <div class="topbar-notif-dot"></div>
+            </div>
+
+            <!-- Settings -->
+            <a href="admin-settings.html" class="topbar-icon-btn" title="Settings">
+                <i class="fas fa-cog"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- ── Welcome Strip ── -->
+        <div class="welcome-strip">
+            <div class="ws-deco ws-deco-1"></div>
+            <div class="ws-deco ws-deco-2"></div>
+            <div class="ws-deco ws-deco-3"></div>
+            <div class="ws-left">
+                <div class="ws-greeting" id="wsGreeting">Good morning… 👋</div>
+                <div class="ws-sub">You have pending actions requiring attention today. Platform is operating normally.</div>
+            </div>
+            <div class="ws-alerts">
+                <a href="admin-verifications.html" class="ws-alert urgent">
+                    <span class="ws-alert-val">12</span>
+                    <div class="ws-alert-lbl">Verifications</div>
+                </a>
+                <a href="admin-support.html" class="ws-alert">
+                    <span class="ws-alert-val">8</span>
+                    <div class="ws-alert-lbl">Tickets</div>
+                </a>
+                <a href="admin-payments.html" class="ws-alert">
+                    <span class="ws-alert-val">7</span>
+                    <div class="ws-alert-lbl">Payouts</div>
+                </a>
+                <a href="#flags" class="ws-alert urgent">
+                    <span class="ws-alert-val">3</span>
+                    <div class="ws-alert-lbl">Flags</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ── KPI STAT CARDS ── -->
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon si-green"><i class="fas fa-user-md"></i></div>
+                    <span class="stat-trend trend-up" id="trendTherapists">+12</span>
+                </div>
+                <div class="stat-value" id="valTherapists">142</div>
+                <div class="stat-label">Verified therapists</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon si-blue"><i class="fas fa-users"></i></div>
+                    <span class="stat-trend trend-up" id="trendPatients">+342</span>
+                </div>
+                <div class="stat-value" id="valPatients">2,847</div>
+                <div class="stat-label">Active patients</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon si-gold"><i class="fas fa-calendar-check"></i></div>
+                    <span class="stat-trend trend-up" id="trendSessions">+487</span>
+                </div>
+                <div class="stat-value" id="valSessions">5,234</div>
+                <div class="stat-label">Total sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon si-green"><i class="fas fa-coins"></i></div>
+                    <span class="stat-trend trend-up" id="trendRevenue">+18%</span>
+                </div>
+                <div class="stat-value" id="valRevenue">845K</div>
+                <div class="stat-label">Revenue (DZD)</div>
+            </div>
+        </div>
+
+        <!-- ── ROW: Growth Chart + Activity ── -->
+        <div class="row-2">
+
+            <!-- Growth Chart -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Platform Growth</div>
+                    <div class="chart-legend">
+                        <div class="chart-legend-item">
+                            <div class="legend-line" style="background:var(--green);"></div> Patients
+                        </div>
+                        <div class="chart-legend-item">
+                            <div class="legend-line" style="background:var(--gold);"></div> Therapists
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-wrap">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Recent Activity</div>
+                    <button class="card-link" onclick="showToast('Showing all activity.')">View all</button>
+                </div>
+                <div class="activity-list" id="activityFeed"></div>
+            </div>
+
+        </div>
+
+        <!-- ── ROW: Revenue Chart + Verifications + Quick Actions ── -->
+        <div class="row-3">
+
+            <!-- Revenue chart -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Revenue (DZD)</div>
+                    <a href="admin-payments.html" class="card-link">Details →</a>
+                </div>
+                <div class="mini-stat-band" style="border-bottom: 1px solid var(--border);">
+                    <div class="mini-stat">
+                        <div class="mini-stat-val" id="miniRevenue">845K</div>
+                        <div class="mini-stat-lbl">Total</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-val" id="miniCommission">84.5K</div>
+                        <div class="mini-stat-lbl">Commission</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-val" id="miniPending">62K</div>
+                        <div class="mini-stat-lbl">Pending</div>
+                    </div>
+                </div>
+                <div class="chart-body" style="padding: 1rem 1.25rem;">
+                    <div class="chart-wrap" style="height:140px;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending verifications -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Pending Verifications</div>
+                    <a href="admin-verifications.html" class="card-link">
+                        All (12) →
+                    </a>
+                </div>
+                <div class="verif-list" id="verifList"></div>
+            </div>
+
+            <!-- Quick Actions + System Health -->
+            <div style="display:flex; flex-direction:column; gap:1.25rem;">
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">Quick Actions</div>
+                    </div>
+                    <div class="quick-grid">
+                        <a href="admin-verifications.html" class="quick-btn">
+                            <i class="fas fa-user-check"></i> Review apps
+                        </a>
+                        <a href="admin-payments.html" class="quick-btn">
+                            <i class="fas fa-hand-holding-dollar"></i> Payouts
+                        </a>
+                        <a href="admin-support.html" class="quick-btn">
+                            <i class="fas fa-headset"></i> Support
+                        </a>
+                        <a href="admin-users.html" class="quick-btn">
+                            <i class="fas fa-users"></i> Manage users
+                        </a>
+                        <a href="admin-settings.html" class="quick-btn">
+                            <i class="fas fa-sliders"></i> Settings
+                        </a>
+                        <a href="admin-settings.html" class="quick-btn">
+                            <i class="fas fa-shield-halved"></i> Admin team
+                        </a>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">System Health</div>
+                        <a href="admin-settings.html" class="card-link">Details →</a>
+                    </div>
+                    <div class="health-list">
+                        <div class="health-item">
+                            <div class="health-dot hdot-ok"></div>
+                            <span class="health-name">Web application</span>
+                            <span class="health-status hs-ok">Operational</span>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-dot hdot-ok"></div>
+                            <span class="health-name">Database cluster</span>
+                            <span class="health-status hs-ok">Operational</span>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-dot hdot-ok"></div>
+                            <span class="health-name">Video infrastructure</span>
+                            <span class="health-status hs-ok">Operational</span>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-dot hdot-ok"></div>
+                            <span class="health-name">AI assistant (Nour)</span>
+                            <span class="health-status hs-ok">Operational</span>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-dot hdot-warn"></div>
+                            <span class="health-name">Payment gateway</span>
+                            <span class="health-status hs-warn">Degraded</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── ROW: Support Tickets + Payout Queue ── -->
+        <div class="row-2-equal">
+
+            <!-- Open Support Tickets -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Open Support Tickets</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="card-badge"><i class="fas fa-circle-exclamation" style="font-size:.55rem;"></i> 8 open</span>
+                        <a href="admin-support.html" class="card-link">View all →</a>
+                    </div>
+                </div>
+                <div class="ticket-list" id="ticketList"></div>
+            </div>
+
+            <!-- Pending Payouts -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Pending Payout Requests</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="card-badge" style="background:var(--gold);">7 pending</span>
+                        <a href="admin-payments.html" class="card-link">View all →</a>
+                    </div>
+                </div>
+                <div class="payout-list" id="payoutList"></div>
+            </div>
+
+        </div>
+
+        <!-- ── ROW: Transactions + Top Therapists ── -->
+        <div class="row-2">
+
+            <!-- Recent Transactions -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Recent Transactions</div>
+                    <a href="admin-payments.html" class="card-link">View all →</a>
+                </div>
+                <div class="tx-list" id="txList"></div>
+            </div>
+
+            <!-- Top Therapists -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Top Performing Therapists</div>
+                    <a href="admin-users.html" class="card-link">View all →</a>
+                </div>
+                <div class="therapist-list" id="therapistList"></div>
+            </div>
+
+        </div>
+
+        <!-- ── ROW: Flagged Items + Session Distribution ── -->
+        <div class="row-2-equal" id="flags">
+
+            <!-- Flagged Items -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        <i class="fas fa-flag" style="color:var(--red);margin-right:6px;font-size:.82rem;"></i>
+                        Flagged Items
+                    </div>
+                    <span class="card-badge" style="background:var(--red);">3 flags</span>
+                </div>
+                <div class="flag-list" id="flagList"></div>
+            </div>
+
+            <!-- Session type distribution chart -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Session Distribution</div>
+                    <span style="font-size:0.7rem;color:var(--text-muted);">By type this month</span>
+                </div>
+                <div class="chart-body" style="display:flex;align-items:center;gap:2rem;padding:1.25rem 1.5rem;">
+                    <div style="position:relative;height:140px;width:140px;flex-shrink:0;">
+                        <canvas id="sessionDistChart"></canvas>
+                    </div>
+                    <div style="flex:1;" id="sessionDistLegend"></div>
+                </div>
+                <div class="mini-stat-band" style="border-top:1px solid var(--border);">
+                    <div class="mini-stat">
+                        <div class="mini-stat-val">4.8★</div>
+                        <div class="mini-stat-lbl">Avg. rating</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-val">96%</div>
+                        <div class="mini-stat-lbl">Completion</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-val">3.2h</div>
+                        <div class="mini-stat-lbl">Avg support</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div><!-- /content -->
+</main>
+
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+/* ─────────────────────────────
+   GREETING
+─────────────────────────── */
+const now  = new Date();
+const hour = now.getHours();
+const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+// wsGreeting set by loadAdminGreeting below
+document.getElementById('dateDisplay').textContent =
+    now.toLocaleDateString('en-US', { weekday:'short', month:'long', day:'numeric' });
+
+/* ─────────────────────────────
+   PERIOD DATA
+─────────────────────────── */
+const PERIODS = {
+    week:  { therapists:'142', patients:'2,847', sessions:'5,234', revenue:'124K', tT:'+2', tP:'+38', tS:'+62', tR:'+9%', commission:'12.4K', pending:'18K', mini:['Wk14','Wk15','Wk16','Wk17','Wk18'], pData:[18,22,19,25,21], tData:[2,2,3,2,3] },
+    month: { therapists:'142', patients:'2,847', sessions:'5,234', revenue:'845K', tT:'+12', tP:'+342', tS:'+487', tR:'+18%', commission:'84.5K', pending:'62K', mini:['W1','W2','W3','W4'], pData:[2500,2620,2700,2847], tData:[130,134,138,142] },
+    year:  { therapists:'142', patients:'2,847', sessions:'5,234', revenue:'4.2M', tT:'+48', tP:'+1.2K', tS:'+2.1K', tR:'+32%', commission:'420K', pending:'62K', mini:['Jan','Feb','Mar','Apr','May'], pData:[1800,2100,2300,2500,2847], tData:[94,110,124,134,142] },
+};
+
+let period = 'month';
+let growthChartInst, revenueChartInst, distChartInst;
+
+function setPeriod(p) {
+    period = p;
+    const d = PERIODS[p];
+    document.getElementById('valTherapists').textContent = d.therapists;
+    document.getElementById('valPatients').textContent   = d.patients;
+    document.getElementById('valSessions').textContent   = d.sessions;
+    document.getElementById('valRevenue').textContent    = d.revenue;
+    document.getElementById('trendTherapists').textContent = d.tT;
+    document.getElementById('trendPatients').textContent   = d.tP;
+    document.getElementById('trendSessions').textContent   = d.tS;
+    document.getElementById('trendRevenue').textContent    = d.tR;
+    document.getElementById('miniRevenue').textContent     = d.revenue;
+    document.getElementById('miniCommission').textContent  = d.commission;
+    document.getElementById('miniPending').textContent     = d.pending;
+    updateCharts(d);
+}
+
+/* ─────────────────────────────
+   CHARTS
+─────────────────────────── */
+function buildGrowthChart(d) {
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    growthChartInst = new Chart(ctx, {
+        type:'line',
+        data:{
+            labels: d.mini,
+            datasets:[
+                { label:'Patients', data:d.pData, borderColor:'#4A7043', backgroundColor:'rgba(74,112,67,0.07)', borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#4A7043', tension:0.4, fill:true },
+                { label:'Therapists', data:d.tData, borderColor:'#bc9e6c', backgroundColor:'rgba(188,158,108,0.06)', borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#bc9e6c', tension:0.4, fill:true },
+            ]
+        },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ grid:{display:false}, border:{display:false}, ticks:{font:{family:'DM Sans',size:10},color:'#8a9e87'} }, y:{ grid:{color:'rgba(74,112,67,0.07)'}, border:{display:false}, ticks:{font:{family:'DM Sans',size:10},color:'#8a9e87'} } } }
+    });
+}
+
+function buildRevenueChart(d) {
+    const rev  = [180000,210000,195000,255000,230000];
+    const pay  = [130000,152000,140000,185000,167000];
+    const ctx  = document.getElementById('revenueChart').getContext('2d');
+    revenueChartInst = new Chart(ctx, {
+        type:'bar',
+        data:{
+            labels:d.mini,
+            datasets:[
+                { label:'Revenue',  data:rev.slice(0,d.mini.length), backgroundColor:'rgba(74,112,67,0.75)', borderRadius:5, borderSkipped:false },
+                { label:'Payouts',  data:pay.slice(0,d.mini.length), backgroundColor:'rgba(188,158,108,0.6)', borderRadius:5, borderSkipped:false },
+            ]
+        },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ grid:{display:false}, border:{display:false}, ticks:{font:{family:'DM Sans',size:9},color:'#8a9e87'} }, y:{ grid:{color:'rgba(74,112,67,0.07)'}, border:{display:false}, ticks:{callback:v=>(v/1000).toFixed(0)+'K', font:{family:'DM Sans',size:9},color:'#8a9e87'} } } }
+    });
+}
+
+function buildDistChart() {
+    const ctx  = document.getElementById('sessionDistChart').getContext('2d');
+    const data = [68, 22, 10];
+    const cols = ['#4A7043','#bc9e6c','#3b82f6'];
+    distChartInst = new Chart(ctx, {
+        type:'doughnut',
+        data:{ labels:['Video','Audio','Chat'], datasets:[{ data, backgroundColor:cols, borderWidth:0, hoverOffset:5 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'72%', plugins:{ legend:{display:false} } }
+    });
+    const items = [['Video','68%'],['Audio','22%'],['Chat','10%']];
+    document.getElementById('sessionDistLegend').innerHTML = items.map((it,i)=>`
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:${cols[i]};flex-shrink:0;"></div>
+            <span style="font-size:.78rem;color:var(--text-mid);">${it[0]}</span>
+            <span style="margin-left:auto;font-size:.78rem;font-weight:700;color:var(--text);">${it[1]}</span>
+        </div>`).join('');
+}
+
+function updateCharts(d) {
+    if (growthChartInst) {
+        growthChartInst.data.labels = d.mini;
+        growthChartInst.data.datasets[0].data = d.pData;
+        growthChartInst.data.datasets[1].data = d.tData;
+        growthChartInst.update();
+    }
+}
+
+/* ─────────────────────────────
+   ACTIVITY FEED
+─────────────────────────── */
+const ACTIVITY = [
+    { dot:'dot-green', text:'<strong>Dr. Nadia Fares</strong> approved and onboarded', time:'5 min ago' },
+    { dot:'dot-blue',  text:'<strong>Amira B.</strong> registered as new patient',       time:'18 min ago' },
+    { dot:'dot-gold',  text:'Commission payout <strong>12,500 DZD</strong> processed',   time:'1 hr ago' },
+    { dot:'dot-red',   text:'<strong>Dr. Mehdi R.</strong> flagged — missing docs',        time:'2 hr ago' },
+    { dot:'dot-green', text:'Session completed: <strong>Mohammed A. × Dr. Amina B.</strong>', time:'3 hr ago' },
+    { dot:'dot-blue',  text:'Support ticket opened by <strong>Dr. Karim M.</strong>',    time:'5 hr ago' },
+    { dot:'dot-gray',  text:'<strong>Youssef D.</strong> cancelled upcoming session',     time:'6 hr ago' },
+];
+
+document.getElementById('activityFeed').innerHTML = ACTIVITY.map(a => `
+    <div class="act-item">
+        <div class="act-dot ${a.dot}"></div>
+        <div class="act-text">${a.text}</div>
+        <div class="act-time">${a.time}</div>
+    </div>`).join('');
+
+/* ─────────────────────────────
+   VERIFICATIONS
+─────────────────────────── */
+const VERIFS = [
+    { id:1, initials:'NF', name:'Dr. Nadia Fares',   spec:'Clinical Psychology', time:'2 hr ago' },
+    { id:2, initials:'KB', name:'Dr. Karim Boudiaf', spec:'CBT',                 time:'5 hr ago' },
+    { id:3, initials:'SM', name:'Dr. Sarah Mekki',   spec:'Child Psychology',    time:'1 day ago' },
+    { id:4, initials:'AL', name:'Dr. Ahmed Lounis',  spec:'Trauma Therapy',      time:'1 day ago' },
+];
+
+let verifCount = 12;
+
+function renderVerifs() {
+    document.getElementById('navVerifBadge').textContent = verifCount;
+    document.getElementById('verifList').innerHTML = VERIFS.map(v => `
+        <div class="verif-item" id="verif-${v.id}">
+            <div class="verif-avatar">${v.initials}</div>
+            <div class="verif-info">
+                <div class="verif-name">${v.name}</div>
+                <div class="verif-meta">${v.spec} · ${v.time}</div>
+            </div>
+            <div class="verif-actions">
+                <button class="v-btn v-view"    onclick="window.location.href='admin-verifications.html'" title="View"><i class="fas fa-eye"></i></button>
+                <button class="v-btn v-approve" onclick="approveVerif(${v.id},'${v.name}')" title="Approve"><i class="fas fa-check"></i></button>
+                <button class="v-btn v-reject"  onclick="rejectVerif(${v.id},'${v.name}')"  title="Reject"><i class="fas fa-times"></i></button>
+            </div>
+        </div>`).join('');
+}
+
+function approveVerif(id, name) {
+    if (!confirm(`Approve ${name}?`)) return;
+    const el = document.getElementById('verif-' + id);
+    if (el) { el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }
+    verifCount = Math.max(0, verifCount - 1);
+    renderVerifs();
+    showToast(`✓ ${name} approved.`);
+}
+
+function rejectVerif(id, name) {
+    if (!confirm(`Reject ${name}'s application?`)) return;
+    const el = document.getElementById('verif-' + id);
+    if (el) { el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }
+    verifCount = Math.max(0, verifCount - 1);
+    renderVerifs();
+    showToast(`${name} rejected.`, true);
+}
+
+renderVerifs();
+
+/* ─────────────────────────────
+   SUPPORT TICKETS
+─────────────────────────── */
+const TICKETS = [
+    { prio:'prio-urgent', cat:'cat-billing',   cat_lbl:'Billing',   subject:'Payment deducted, session not booked', user:'Mohammed A.',   time:'9:14 AM' },
+    { prio:'prio-urgent', cat:'cat-billing',   cat_lbl:'Billing',   subject:'Therapist no-show — refund requested', user:'Youssef D.',    time:'14:05' },
+    { prio:'prio-high',   cat:'cat-technical', cat_lbl:'Technical', subject:'Video keeps disconnecting mid-session', user:'Leila K.',      time:'8:02 AM' },
+    { prio:'prio-high',   cat:'cat-technical', cat_lbl:'Technical', subject:'AI assistant blank on mobile Chrome',  user:'Karim B.',      time:'9:45 AM' },
+    { prio:'prio-normal', cat:'cat-account',   cat_lbl:'Account',   subject:'Password reset email not received',   user:'Sarah M.',      time:'16:30' },
+];
+
+document.getElementById('ticketList').innerHTML = TICKETS.map(t => `
+    <a href="admin-support.html" class="ticket-item" style="text-decoration:none;">
+        <div class="ticket-priority ${t.prio}"></div>
+        <div class="ticket-info">
+            <div class="ticket-subject">${t.subject}</div>
+            <div class="ticket-meta">${t.user} · ${t.time}</div>
+        </div>
+        <span class="ticket-cat ${t.cat}">${t.cat_lbl}</span>
+    </a>`).join('');
+
+/* ─────────────────────────────
+   PAYOUT QUEUE
+─────────────────────────── */
+const PAYOUTS = [
+    { initials:'AB', name:'Dr. Amina Benamar',  amount:42000, method:'Bank Transfer' },
+    { initials:'KM', name:'Dr. Karim Meziane',  amount:31500, method:'Edahabia' },
+    { initials:'SL', name:'Dr. Sarah Lounès',   amount:24500, method:'BaridiMob' },
+    { initials:'YB', name:'Dr. Youssef Boudiaf',amount:28000, method:'Bank Transfer' },
+    { initials:'LM', name:'Dr. Leila Messaoudi',amount:21000, method:'Edahabia' },
+];
+
+document.getElementById('payoutList').innerHTML = PAYOUTS.map((p,i) => `
+    <div class="payout-item" id="payout-${i}">
+        <div class="payout-ava">${p.initials}</div>
+        <div class="payout-info">
+            <div class="payout-name">${p.name}</div>
+            <div class="payout-meta">${p.method}</div>
+        </div>
+        <div class="payout-amount">
+            ${p.amount.toLocaleString()} DZD
+            <small>Net 10% comm.</small>
+        </div>
+        <button class="payout-approve-btn" onclick="approvePayout(${i},'${p.name}',${p.amount})">
+            <i class="fas fa-check" style="font-size:.58rem;margin-right:3px;"></i>Approve
+        </button>
+    </div>`).join('');
+
+function approvePayout(id, name, amount) {
+    const el = document.getElementById('payout-' + id);
+    if (el) { el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }
+    showToast(`✓ Payout of ${amount.toLocaleString()} DZD approved for ${name}.`);
+}
+
+/* ─────────────────────────────
+   TRANSACTIONS
+─────────────────────────── */
+const TXS = [
+    { icon:'si-green', ico:'fas fa-video',                    name:'Dr. Amina B. — session',          date:'Today, 10:00',     pill:'s-paid',    pl:'Paid',    amount:'+3,500 DZD', pos:true },
+    { icon:'si-blue',  ico:'fas fa-headphones',               name:'Dr. Karim M. — session',          date:'Today, 9:30',      pill:'s-paid',    pl:'Paid',    amount:'+3,000 DZD', pos:true },
+    { icon:'si-gold',  ico:'fas fa-arrow-up-from-bracket',    name:'Payout — 5 therapists',           date:'Yesterday',        pill:'s-paid',    pl:'Done',    amount:'−8,200 DZD', pos:false },
+    { icon:'si-green', ico:'fas fa-video',                    name:'Dr. Sarah L. — session',          date:'Yesterday',        pill:'s-pending', pl:'Pending', amount:'+3,200 DZD', pos:true },
+    { icon:'si-gold',  ico:'fas fa-tag',                      name:'Subscription — Dr. Youssef B.',   date:'May 20',           pill:'s-paid',    pl:'Paid',    amount:'+5,900 DZD', pos:true },
+    { icon:'si-red',   ico:'fas fa-rotate-left',              name:'Refund — Nadia F.',               date:'May 19',           pill:'s-refund',  pl:'Refunded',amount:'−3,500 DZD', pos:false },
+];
+
+document.getElementById('txList').innerHTML = TXS.map(t => `
+    <a href="admin-payments.html" class="tx-item" style="text-decoration:none;">
+        <div class="tx-icon ${t.icon}"><i class="${t.ico}"></i></div>
+        <div class="tx-info">
+            <div class="tx-name">${t.name}</div>
+            <div class="tx-date">${t.date}</div>
+        </div>
+        <span class="tx-pill ${t.pill}">${t.pl}</span>
+        <span class="tx-amount ${t.pos ? 'tx-pos' : 'tx-neg'}">${t.amount}</span>
+    </a>`).join('');
+
+/* ─────────────────────────────
+   TOP THERAPISTS
+─────────────────────────── */
+const THERAPISTS = [
+    { rank:'1', rankClass:'gold',   initials:'AB', name:'Dr. Amina Benamar',  spec:'Clinical Psychology · Algiers',    sessions:'127', rating:'★ 4.9' },
+    { rank:'2', rankClass:'silver', initials:'KM', name:'Dr. Karim Meziane',  spec:'CBT · Oran',                       sessions:'98',  rating:'★ 4.8' },
+    { rank:'3', rankClass:'bronze', initials:'SL', name:'Dr. Sarah Lounès',   spec:'Trauma · Constantine',             sessions:'85',  rating:'★ 4.9' },
+    { rank:'4', rankClass:'',       initials:'YB', name:'Dr. Youssef Boudiaf',spec:'Family Therapy · Annaba',          sessions:'72',  rating:'★ 4.7' },
+    { rank:'5', rankClass:'',       initials:'LM', name:'Dr. Leila Messaoudi',spec:'Depression · Blida',               sessions:'68',  rating:'★ 5.0' },
+    { rank:'6', rankClass:'',       initials:'RK', name:'Dr. Rachid Khelifa', spec:'Addiction · Sétif',                sessions:'54',  rating:'★ 4.6' },
+];
+
+document.getElementById('therapistList').innerHTML = THERAPISTS.map(t => `
+    <a href="admin-users.html" class="therapist-row" style="text-decoration:none;">
+        <div class="t-rank ${t.rankClass}">${t.rank}</div>
+        <div class="t-ava">${t.initials}</div>
+        <div class="t-info">
+            <div class="t-name">${t.name}</div>
+            <div class="t-spec">${t.spec}</div>
+        </div>
+        <div class="t-stats">
+            <div class="t-sessions">${t.sessions} sessions</div>
+            <div class="t-rating">${t.rating}</div>
+        </div>
+    </a>`).join('');
+
+/* ─────────────────────────────
+   FLAGGED ITEMS
+─────────────────────────── */
+const FLAGS = [
+    { text:'<strong>Dr. Mehdi R.</strong> application flagged — missing professional license document.', time:'2 hr ago' },
+    { text:'<strong>Rachid B.</strong> reported <strong>Dr. Karim M.</strong> for session no-show. Refund pending review.', time:'4 hr ago' },
+    { text:'Unusual session volume detected for <strong>Dr. Youcef B.</strong> — 14 sessions in 6 hours.', time:'Yesterday' },
+];
+
+document.getElementById('flagList').innerHTML = FLAGS.map((f,i) => `
+    <div class="flag-item" id="flag-${i}">
+        <div class="flag-icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <div style="flex:1;min-width:0;">
+            <div class="flag-text">${f.text}</div>
+            <div class="flag-time">${f.time}</div>
+        </div>
+        <div class="flag-actions">
+            <button class="flag-btn flag-btn-review" onclick="showToast('Opening investigation for this flag.')">Review</button>
+            <button class="flag-btn flag-btn-dismiss" onclick="dismissFlag(${i})">Dismiss</button>
+        </div>
+    </div>`).join('');
+
+function dismissFlag(i) {
+    const el = document.getElementById('flag-' + i);
+    if (el) { el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }
+    showToast('Flag dismissed.');
+}
+
+/* ─────────────────────────────
+   PERIOD TOGGLE
+─────────────────────────── */
+document.getElementById('periodToggle').addEventListener('click', e => {
+    const btn = e.target.closest('.period-btn');
+    if (!btn) return;
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    setPeriod(btn.dataset.p);
+});
+
+/* ─────────────────────────────
+   MOBILE SIDEBAR
+─────────────────────────── */
+const sidebar   = document.getElementById('sidebar');
+const mobileBtn = document.getElementById('mobileBtn');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ─────────────────────────────
+   TOAST
+─────────────────────────── */
+function showToast(msg, isErr = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('i').className = isErr ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('err', isErr);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ─────────────────────────────
+   INIT CHARTS
+─────────────────────────── */
+setPeriod('month');
+buildGrowthChart(PERIODS.month);
+buildRevenueChart(PERIODS.month);
+buildDistChart();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+<script>
+// Set the welcome strip greeting from real user data
+(async function loadAdminGreeting() {
+    try {
+        const { user } = await window.RAHAAuth.me();
+        const h = new Date().getHours();
+        const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+        const name  = user.first_name || 'Admin';
+        const el    = document.getElementById('wsGreeting');
+        if (el) el.textContent = `${greet}, ${name} 👋`;
+    } catch {}
+})();
+</script>
+</body>
+</html>

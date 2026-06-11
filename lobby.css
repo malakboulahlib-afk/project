@@ -1,0 +1,1170 @@
+
+:root {
+  --green:       #4A7043;
+  --green-mid:   #5a8452;
+  --green-light: #689F6E;
+  --green-pale:  #f0f5ee;
+  --green-soft:  #e4ede2;
+  --bg:          #FAF7F0;
+  --bg-card:     #ffffff;
+  --text:        #1a2518;
+  --text-mid:    #4a5e47;
+  --text-muted:  #8a9e87;
+  --border:      rgba(74,112,67,0.13);
+  --border-mid:  rgba(74,112,67,0.22);
+  --gold:        #bc9e6c;
+  --gold-pale:   #f7f1e8;
+  --radius:      18px;
+  --radius-lg:   26px;
+  --shadow-sm:   0 2px 14px rgba(26,37,24,0.06);
+  --shadow-md:   0 12px 48px rgba(26,37,24,0.12);
+}
+
+
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+
+
+.blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: .22;
+}
+
+.blob-1 {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, #a8d5a2, transparent);
+  top: -100px;
+  right: -80px;
+}
+
+.blob-2 {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, #ddd2be, transparent);
+  bottom: -60px;
+  left: -60px;
+}
+
+
+
+.topnav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(250,247,240,.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--green);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: .85rem;
+}
+
+.nav-logo-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.35rem;
+  color: var(--green);
+  letter-spacing: -.02em;
+}
+
+.nav-session-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--green-pale);
+  border: 1px solid var(--border-mid);
+  padding: .35rem 1rem;
+  border-radius: 40px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.nav-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color .2s;
+}
+
+.nav-back-btn:hover {
+  color: var(--green);
+}
+
+
+/* ── Live Pulse Dot ─────────────────────────────────────────── */
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,.4); }
+  50%       { box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+}
+
+
+/* ── Main Page Layout ───────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  padding-top: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.lobby-grid {
+  max-width: 1060px;
+  width: 100%;
+  padding: 2rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+
+/* ── Shared Profile Hero ────────────────────────────────────── */
+.profile-hero {
+  background: linear-gradient(145deg, var(--green), var(--green-light));
+  padding: 2.5rem 2rem 1.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-hero::before {
+  content: '';
+  position: absolute;
+  right: -60px; top: -60px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.09);
+}
+
+.profile-hero::after {
+  content: '';
+  position: absolute;
+  right: 60px; bottom: -80px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+
+.profile-avatar-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+  position: relative;
+  z-index: 1;
+  margin-bottom: .5rem;
+}
+
+.profile-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  background: rgba(255,255,255,.2);
+  border: 3px solid rgba(255,255,255,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+  color: #fff;
+  letter-spacing: -.02em;
+  margin-bottom: 3px;
+}
+
+.profile-title {
+  font-size: .82rem;
+  color: rgba(255,255,255,.8);
+  margin-bottom: .5rem;
+}
+
+/* Profile card shared chrome */
+.therapist-profile-card,
+.patient-profile-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  animation: fadeUp .6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Profile body */
+.profile-body {
+  padding: 1.75rem 2rem;
+}
+
+.profile-section {
+  margin-bottom: 1.5rem;
+}
+
+.profile-section:last-child {
+  margin-bottom: 0;
+}
+
+.profile-section-label {
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: .85rem;
+}
+
+/* Stats grid */
+.profile-stats-grid {
+  display: grid;
+  gap: .75rem;
+}
+
+/* patientlobby uses 3 cols, therapistlobby uses 4 — set per-page or use these defaults */
+.therapist-profile-card .profile-stats-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.patient-profile-card .profile-stats-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: .65rem;
+}
+
+.profile-stat {
+  background: var(--green-pale);
+  border-radius: 14px;
+  padding: .85rem .75rem;
+  text-align: center;
+}
+
+.profile-stat-val {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.3rem;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.patient-profile-card .profile-stat-val {
+  font-size: 1.2rem;
+}
+
+.profile-stat-lbl {
+  font-size: .65rem;
+  color: var(--text-muted);
+}
+
+/* Bio block (patient lobby only) */
+.profile-bio {
+  font-size: .85rem;
+  color: var(--text-mid);
+  line-height: 1.7;
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+/* Specialty / symptom tags */
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.profile-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .73rem;
+  font-weight: 600;
+  background: var(--green-soft);
+  color: var(--green);
+  padding: .3rem .8rem;
+  border-radius: 20px;
+}
+
+/* Info list */
+.profile-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+
+.profile-info-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .82rem;
+  color: var(--text-mid);
+}
+
+.profile-info-item i {
+  font-size: .8rem;
+  color: var(--green);
+  width: 16px;
+}
+
+
+/* ── Right Column ───────────────────────────────────────────── */
+.lobby-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  animation: fadeUp .6s .1s ease both;
+}
+
+
+/* ── Session Card ───────────────────────────────────────────── */
+.session-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.session-card-header {
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  padding: 1.25rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.session-card-header::before {
+  content: '';
+  position: absolute;
+  right: -30px; top: -30px;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+}
+
+.session-header-eyebrow {
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.7);
+  margin-bottom: .4rem;
+}
+
+.session-header-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.15rem;
+  color: #fff;
+  letter-spacing: -.01em;
+  margin-bottom: .2rem;
+}
+
+.session-header-sub {
+  font-size: .75rem;
+  color: rgba(255,255,255,.75);
+}
+
+.session-card-body {
+  padding: 1.25rem 1.5rem;
+}
+
+.session-detail-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .82rem;
+  color: var(--text-mid);
+}
+
+.session-detail-row:last-child {
+  border-bottom: none;
+}
+
+.session-detail-row i {
+  color: var(--green);
+  font-size: .78rem;
+  width: 14px;
+}
+
+.session-detail-row strong {
+  color: var(--text);
+  font-weight: 600;
+  margin-left: auto;
+}
+
+
+/* ── Device Check Card ──────────────────────────────────────── */
+.device-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.device-card-title {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.device-card-title i {
+  color: var(--green);
+  font-size: .78rem;
+}
+
+.device-check-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .8rem;
+  color: var(--text-mid);
+}
+
+.device-check-row:last-child {
+  border-bottom: none;
+}
+
+.check-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .6rem;
+  transition: all .35s ease;
+}
+
+.check-dot.pending { background: #f3f4f6; color: var(--text-muted); }
+.check-dot.ok      { background: #d1fae5; color: #059669; }
+.check-dot.warn    { background: #fef3c7; color: #d97706; }
+
+.check-status {
+  margin-left: auto;
+  font-size: .72rem;
+  color: var(--text-muted);
+}
+
+
+/* ── Controls Card ──────────────────────────────────────────── */
+.controls-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.controls-title {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: .85rem;
+}
+
+.controls-row {
+  display: flex;
+  gap: .6rem;
+  margin-bottom: .85rem;
+}
+
+.ctrl-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: .6rem;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border-mid);
+  background: var(--bg);
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: all .2s;
+  font-family: inherit;
+}
+
+.ctrl-toggle:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-pale);
+}
+
+.ctrl-toggle.off {
+  background: #fdecea;
+  border-color: rgba(220,38,38,.2);
+  color: #c0392b;
+}
+
+.ctrl-toggle i {
+  font-size: .8rem;
+}
+
+
+/* ── Mic Visualizer (patient lobby) ────────────────────────── */
+.mic-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 24px;
+  background: var(--green-pale);
+  border-radius: 12px;
+  padding: 0 .75rem;
+  margin-bottom: .85rem;
+}
+
+.mic-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--green);
+  animation: micBounce 1.2s ease-in-out infinite;
+}
+
+.mic-bar:nth-child(1) { animation-delay: 0s; }
+.mic-bar:nth-child(2) { animation-delay: .1s; }
+.mic-bar:nth-child(3) { animation-delay: .2s; }
+.mic-bar:nth-child(4) { animation-delay: .15s; }
+.mic-bar:nth-child(5) { animation-delay: .05s; }
+.mic-bar:nth-child(6) { animation-delay: .25s; }
+.mic-bar:nth-child(7) { animation-delay: .1s; }
+
+@keyframes micBounce {
+  0%, 100% { height: 4px;  opacity: .3; }
+  50%       { height: 18px; opacity: 1; }
+}
+
+.mic-visual.silent .mic-bar {
+  animation: none;
+  height: 4px;
+  opacity: .2;
+}
+
+.mic-visual-label {
+  font-size: .65rem;
+  color: var(--green);
+  font-weight: 500;
+  margin-left: .5rem;
+}
+
+
+/* ── Join Button (patient lobby) ────────────────────────────── */
+.join-btn {
+  width: 100%;
+  padding: .95rem;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 40px;
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: all .25s ease;
+}
+
+.join-btn:hover {
+  background: var(--green-mid);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(74,112,67,.28);
+}
+
+.join-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.join-note {
+  margin-top: .65rem;
+  text-align: center;
+  font-size: .7rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.join-note i {
+  color: var(--green);
+  font-size: .68rem;
+}
+
+
+/* ── Start Button (therapist lobby) ─────────────────────────── */
+.start-btn {
+  width: 100%;
+  padding: .95rem;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 40px;
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: all .25s ease;
+}
+
+.start-btn:hover {
+  background: var(--green-mid);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(74,112,67,.28);
+}
+
+.start-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.start-note {
+  margin-top: .65rem;
+  text-align: center;
+  font-size: .7rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.start-note i {
+  color: var(--green);
+  font-size: .68rem;
+}
+
+
+/* ── Waiting Overlay (patient lobby) ────────────────────────── */
+.waiting-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(250,247,240,.95);
+  backdrop-filter: blur(12px);
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.waiting-overlay.active {
+  display: flex;
+}
+
+.waiting-spinner-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--green-soft);
+  border-top-color: var(--green);
+  animation: spin 1s linear infinite;
+}
+
+.waiting-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  color: var(--text);
+  letter-spacing: -.02em;
+  text-align: center;
+}
+
+.waiting-sub {
+  font-size: .88rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.waiting-therapist {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .9rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.waiting-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.waiting-name {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.waiting-status {
+  font-size: .72rem;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.waiting-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: livePulse 2s infinite;
+}
+
+.cancel-wait-btn {
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.cancel-wait-btn:hover {
+  color: var(--green);
+}
+
+
+/* ── Starting Overlay (therapist lobby) ─────────────────────── */
+.starting-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(250,247,240,.95);
+  backdrop-filter: blur(12px);
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.starting-overlay.active {
+  display: flex;
+}
+
+.starting-spinner-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--green-soft);
+  border-top-color: var(--green);
+  animation: spin 1s linear infinite;
+}
+
+.starting-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  color: var(--text);
+  letter-spacing: -.02em;
+  text-align: center;
+}
+
+.starting-sub {
+  font-size: .88rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.starting-patient {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .9rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.starting-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.starting-name {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.starting-status {
+  font-size: .72rem;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.starting-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: livePulse 2s infinite;
+}
+
+.cancel-start-btn {
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.cancel-start-btn:hover {
+  color: var(--green);
+}
+
+
+/* ── Shared Keyframes ───────────────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ── Therapist-lobby-only: Camera Preview Card ──────────────── */
+.cam-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.cam-preview {
+  background: linear-gradient(155deg, #0f1a0f, #1a2a1a);
+  aspect-ratio: 4/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cam-bg-radial {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(74,112,67,.25), transparent 70%);
+  animation: camBreathe 5s ease-in-out infinite;
+}
+
+@keyframes camBreathe {
+  0%, 100% { opacity: .7; }
+  50%       { opacity: 1; }
+}
+
+.cam-avatar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+}
+
+.cam-avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  color: #fff;
+  box-shadow: 0 0 0 10px rgba(74,112,67,.15), 0 0 0 20px rgba(74,112,67,.07);
+  animation: avatarGlow 4s ease-in-out infinite;
+}
+
+@keyframes avatarGlow {
+  0%, 100% { box-shadow: 0 0 0 10px rgba(74,112,67,.15), 0 0 0 20px rgba(74,112,67,.07); }
+  50%       { box-shadow: 0 0 0 14px rgba(74,112,67,.18), 0 0 0 28px rgba(74,112,67,.05); }
+}
+
+.cam-avatar-name {
+  font-size: .7rem;
+  font-weight: 600;
+  color: rgba(200,220,200,.85);
+  background: rgba(0,0,0,.35);
+  padding: .22rem .75rem;
+  border-radius: 40px;
+  backdrop-filter: blur(6px);
+}
+
+.cam-controls-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,.65));
+  padding: .55rem .75rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  z-index: 3;
+}
+
+.cam-ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .76rem;
+  transition: all .2s;
+  background: rgba(255,255,255,.14);
+  color: rgba(200,220,200,.9);
+}
+
+.cam-ctrl-btn:hover {
+  background: rgba(255,255,255,.24);
+  color: #fff;
+}
+
+.cam-ctrl-btn.off {
+  background: rgba(220,38,38,.6);
+  color: #fff;
+}
+
+.cam-audio-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  height: 18px;
+}
+
+.cam-audio-wave .abar {
+  width: 3px;
+  border-radius: 2px;
+  background: #4ade80;
+  animation: waveBounce 1.2s ease-in-out infinite;
+}
+
+.cam-audio-wave .abar:nth-child(1) { animation-delay: 0s; }
+.cam-audio-wave .abar:nth-child(2) { animation-delay: .1s; }
+.cam-audio-wave .abar:nth-child(3) { animation-delay: .2s; }
+.cam-audio-wave .abar:nth-child(4) { animation-delay: .15s; }
+
+.cam-audio-wave.silent .abar {
+  animation: none;
+  height: 3px;
+  opacity: .3;
+}
+
+@keyframes waveBounce {
+  0%, 100% { height: 3px;  opacity: .3; }
+  50%       { height: 14px; opacity: 1; }
+}
+
+
+/* ── Therapist-lobby-only: Patient info grid ────────────────── */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .55rem;
+}
+
+.info-cell {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .65rem .85rem;
+}
+
+.info-cell-label {
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.info-cell-val {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+
+/* ── Therapist-lobby-only: Hero badge variants ───────────────── */
+.profile-verified-badge,
+.profile-waiting-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 40px;
+  padding: .3rem .9rem;
+  font-size: .68rem;
+  font-weight: 700;
+  color: rgba(255,255,255,.95);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+
+/* ── Therapist-lobby-only: Profile rating ───────────────────── */
+.profile-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.profile-stars {
+  color: #fbbf24;
+  font-size: .82rem;
+  letter-spacing: 1px;
+}
+
+.profile-rating-text {
+  font-size: .75rem;
+  color: rgba(255,255,255,.75);
+}
+
+
+/* ── Therapist-lobby-only: Session number badge ─────────────── */
+.profile-session-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,.15);
+  border-radius: 20px;
+  padding: .22rem .75rem;
+  font-size: .73rem;
+  font-weight: 600;
+  color: rgba(255,255,255,.9);
+}
+
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .lobby-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lobby-right {
+    order: -1;
+  }
+
+  .topnav {
+    padding: 0 1.25rem;
+  }
+}

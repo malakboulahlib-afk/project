@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHA | Session Preparation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+  <a href="homepage.html" class="nav-logo">
+    <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+    <span class="nav-logo-text">RAHA</span>
+  </a>
+
+  <div class="nav-session-info">
+    <div class="live-dot"></div>
+    <span>Session preparation</span>
+  </div>
+
+  <a href="therapistdashboard.html" class="nav-back-btn">
+    <i class="fas fa-arrow-left"></i> Back to dashboard
+  </a>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page">
+  <div class="lobby-grid">
+
+    <!-- ── Patient profile (left / main) ── -->
+    <div class="patient-profile-card">
+      <div class="profile-hero">
+        <div class="profile-waiting-badge">
+          <div class="live-dot" style="width:6px;height:6px;"></div>
+          Waiting in lobby
+        </div>
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="patientAvatar">MA</div>
+          <div>
+            <div class="profile-name" id="patientName">Mohammed Amrani</div>
+            <div class="profile-title" id="patientMeta">28 years old · Algiers</div>
+            <div class="profile-session-no" id="sessionNo">Session 8 of 12</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-body">
+
+        <!-- Session stats -->
+        <div class="profile-section">
+          <div class="profile-section-label">Session overview</div>
+          <div class="profile-stats-grid">
+            <div class="profile-stat">
+              <div class="profile-stat-val" id="sovSession">8</div>
+              <div class="profile-stat-lbl">Session no.</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-val" id="sovProgress" style="color:var(--green);">75%</div>
+              <div class="profile-stat-lbl">Progress</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-val" id="sovMood">😊 4/5</div>
+              <div class="profile-stat-lbl">Last mood</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-val" id="sovRemaining">4</div>
+              <div class="profile-stat-lbl">Remaining</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal info -->
+        <div class="profile-section">
+          <div class="profile-section-label">Personal information</div>
+          <div class="info-grid">
+            <div class="info-cell">
+              <div class="info-cell-label">Date of birth</div>
+              <div class="info-cell-val" id="patDob">14 March 1998</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Gender</div>
+              <div class="info-cell-val" id="patGender">Male</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Occupation</div>
+              <div class="info-cell-val" id="patOccupation">Marketing Manager</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Marital status</div>
+              <div class="info-cell-val" id="patMarital">Single</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Therapy experience</div>
+              <div class="info-cell-val" id="patTherapyExp">First time</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Session format</div>
+              <div class="info-cell-val" id="patFormat">Video call</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seeking help for -->
+        <div class="profile-section">
+          <div class="profile-section-label">Seeking help for</div>
+          <div class="profile-tags" id="symptomTags">
+            <span class="profile-tag"><i class="fas fa-brain"></i> Anxiety</span>
+            <span class="profile-tag"><i class="fas fa-briefcase"></i> Work stress</span>
+            <span class="profile-tag"><i class="fas fa-moon"></i> Sleep issues</span>
+            <span class="profile-tag"><i class="fas fa-heart-pulse"></i> Panic attacks</span>
+          </div>
+        </div>
+
+        <!-- Additional details -->
+        <div class="profile-section">
+          <div class="profile-section-label">Details</div>
+          <div class="profile-info-list">
+            <div class="profile-info-item">
+              <i class="fas fa-graduation-cap"></i>
+              <span id="patEducation">First-time therapy patient</span>
+            </div>
+            <div class="profile-info-item">
+              <i class="fas fa-language"></i>
+              <span id="patLanguages">Arabic, Français</span>
+            </div>
+            <div class="profile-info-item">
+              <i class="fas fa-location-dot"></i>
+              <span id="patCity">Algiers (joining online)</span>
+            </div>
+            <div class="profile-info-item">
+              <i class="fas fa-shield-halved"></i>
+              Profile verified by RAHA · Consent form signed
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Right: session + camera + device + controls ── -->
+    <div class="lobby-right">
+
+      <!-- Session details -->
+      <div class="session-card">
+        <div class="session-card-header">
+          <div class="session-header-eyebrow">Upcoming session</div>
+          <div class="session-header-title" id="sessionTitle">Session 8 of 12</div>
+          <div class="session-header-sub" id="sessionSub">Today · Anxiety &amp; Stress Management</div>
+        </div>
+        <div class="session-card-body">
+          <div class="session-detail-row">
+            <i class="fas fa-clock"></i>
+            Time
+            <strong id="sessionTime">10:00 AM</strong>
+          </div>
+          <div class="session-detail-row">
+            <i class="fas fa-hourglass-half"></i>
+            Duration
+            <strong>50 minutes</strong>
+          </div>
+          <div class="session-detail-row" id="sessionTypeRow">
+            <i class="fas fa-video"></i>
+            Format
+            <strong id="sessionFormat">Video call</strong>
+          </div>
+          <div class="session-detail-row">
+            <i class="fas fa-lock"></i>
+            Privacy
+            <strong>End-to-end encrypted</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera preview -->
+      <div class="cam-card">
+        <div class="cam-preview">
+          <div class="cam-bg-radial"></div>
+          <div class="cam-avatar">
+            <div class="cam-avatar-circle" id="therapistAvatarCam">AB</div>
+            <div class="cam-avatar-name" id="therapistNameCam">Dr. Amina Benamar</div>
+          </div>
+          <div class="cam-controls-bar">
+            <button class="cam-ctrl-btn" id="camPreviewBtn" onclick="toggleCam()" title="Toggle camera">
+              <i class="fas fa-video" id="camPreviewIcon"></i>
+            </button>
+            <button class="cam-ctrl-btn" id="micPreviewBtn" onclick="toggleMic()" title="Toggle mic">
+              <i class="fas fa-microphone" id="micPreviewIcon"></i>
+            </button>
+            <div class="cam-audio-wave" id="audioWave">
+              <div class="abar"></div><div class="abar"></div>
+              <div class="abar"></div><div class="abar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device checks -->
+      <div class="device-card">
+        <div class="device-card-title">
+          <i class="fas fa-shield-halved"></i> Device checks
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="micCheck"><i class="fas fa-circle"></i></div>
+          <span>Microphone</span>
+          <span class="check-status" id="micStatus">Checking…</span>
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="camCheck"><i class="fas fa-circle"></i></div>
+          <span>Camera</span>
+          <span class="check-status" id="camStatus">Checking…</span>
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="netCheck"><i class="fas fa-circle"></i></div>
+          <span>Network</span>
+          <span class="check-status" id="netStatus">Checking…</span>
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="encCheck"><i class="fas fa-circle"></i></div>
+          <span>Encryption</span>
+          <span class="check-status" id="encStatus">Verifying…</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-card">
+        <div class="controls-title">Audio &amp; Video</div>
+        <div class="controls-row">
+          <button class="ctrl-toggle" id="micToggle" onclick="toggleMic()">
+            <i class="fas fa-microphone" id="micIcon"></i>
+            <span id="micLabel">Mic on</span>
+          </button>
+          <button class="ctrl-toggle" id="camToggle" onclick="toggleCam()">
+            <i class="fas fa-video" id="camIcon"></i>
+            <span id="camLabel">Camera on</span>
+          </button>
+        </div>
+
+        <button class="start-btn" id="startBtn" disabled onclick="startSession()">
+          <i class="fas fa-spinner fa-spin" id="startSpinner"></i>
+          <span id="startLabel">Checking devices…</span>
+        </button>
+        <p class="start-note">
+          <i class="fas fa-user-check"></i>
+          Patient will be notified when you start
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Starting overlay ── -->
+<div class="starting-overlay" id="startingOverlay">
+  <div class="starting-spinner-ring"></div>
+  <div class="starting-title">Starting your session…</div>
+  <div class="starting-sub">Notifying your patient. They'll be admitted automatically.</div>
+  <div class="starting-patient">
+    <div class="starting-avatar" id="startingPatientAvatar">MA</div>
+    <div>
+      <div class="starting-name" id="startingPatientName">Mohammed Amrani</div>
+      <div class="starting-status">
+        <div class="starting-status-dot"></div>
+        Waiting in the lobby
+      </div>
+    </div>
+  </div>
+  <button class="cancel-start-btn" onclick="cancelStart()">
+    <i class="fas fa-arrow-left" style="font-size:.7rem;margin-right:5px;"></i>
+    Cancel and go back
+  </button>
+</div>
+
+<script src="lobby.js"></script>
+<script>
+/* ────────────────────────────────────────────────────────────────
+   therapistlobby.html — page-specific initialisation
+   Shared utilities (getInits, setCheck, toggleMic, toggleCam,
+   setSessionFormat, setSessionTime, initAudioModeUI, saveCallPrefs,
+   booking, patientData, isAudio, micOn, camOn) live in lobby.js.
+──────────────────────────────────────────────────────────────── */
+
+/* ── Additional localStorage data needed only on this page ── */
+const therapistUser = JSON.parse(localStorage.getItem('therapistData') || '{}');
+
+/* ── Helper: calculate age from date-of-birth string ── */
+function calcAge(dob) {
+  if (!dob) return null;
+  const d   = new Date(dob);
+  const now = new Date();
+  return now.getFullYear() - d.getFullYear();
+}
+
+/* ── Resolve identities ── */
+const therapistFullName = therapistUser.fullName || therapistUser.name || 'Dr. Amina Benamar';
+const therapistInitials = getInits(therapistFullName, 'AB');
+const patientFullName   = booking.patientName || patientData.fullName || 'Mohammed Amrani';
+const patientInitials   = getInits(patientFullName, 'MA');
+
+/* ── Therapist camera preview ── */
+document.getElementById('therapistAvatarCam').textContent = therapistInitials;
+document.getElementById('therapistNameCam').textContent   = therapistFullName;
+
+/* ── Patient profile card & starting overlay ── */
+document.getElementById('patientAvatar').textContent         = patientInitials;
+document.getElementById('patientName').textContent           = patientFullName;
+document.getElementById('startingPatientAvatar').textContent = patientInitials;
+document.getElementById('startingPatientName').textContent   = patientFullName;
+
+const sessionNo  = parseInt(booking.sessionNo || patientData.sessions || 8);
+const totalSess  = parseInt(booking.totalSessions || 12);
+const remaining  = totalSess - sessionNo;
+const progress   = Math.round((sessionNo / totalSess) * 100);
+const age        = calcAge(patientData.dob) || 28;
+const city       = patientData.city || 'Algiers';
+
+document.getElementById('patientMeta').textContent  = `${age} years old · ${city}`;
+document.getElementById('sessionNo').textContent    = `Session ${sessionNo} of ${totalSess}`;
+document.getElementById('sessionTitle').textContent = `Session ${sessionNo} of ${totalSess}`;
+document.getElementById('sovSession').textContent   = sessionNo;
+document.getElementById('sovProgress').textContent  = progress + '%';
+document.getElementById('sovRemaining').textContent = remaining;
+
+if (patientData.dob)        document.getElementById('patDob').textContent        = new Date(patientData.dob).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+if (patientData.gender)     document.getElementById('patGender').textContent     = patientData.gender;
+if (patientData.occupation) document.getElementById('patOccupation').textContent = patientData.occupation;
+if (patientData.marital)    document.getElementById('patMarital').textContent    = patientData.marital;
+if (patientData.therapyExp) document.getElementById('patTherapyExp').textContent = patientData.therapyExp;
+if (patientData.city)       document.getElementById('patCity').textContent       = patientData.city + ' (joining online)';
+if (patientData.languages)  document.getElementById('patLanguages').textContent  = patientData.languages;
+
+document.getElementById('patFormat').textContent = isAudio ? 'Audio call' : 'Video call';
+
+/* ── Symptom tags (dynamic, from patientData) ── */
+if (patientData.symptoms) {
+  const icons  = ['fa-brain', 'fa-briefcase', 'fa-moon', 'fa-heart-pulse', 'fa-fire-alt', 'fa-comments'];
+  const tagWrap = document.getElementById('symptomTags');
+  tagWrap.innerHTML = '';
+  patientData.symptoms.split(',').forEach((s, i) => {
+    const span = document.createElement('span');
+    span.className = 'profile-tag';
+    span.innerHTML = `<i class="fas ${icons[i % icons.length]}"></i> ${s.trim()}`;
+    tagWrap.appendChild(span);
+  });
+}
+
+/* ── Shared init calls (from lobby.js) ── */
+setSessionTime();
+setSessionFormat();
+initAudioModeUI();
+
+/* ── Device checks (therapist page has 4 rows: mic, cam, net, enc) ── */
+setTimeout(() => setCheck('micCheck', 'micStatus', 'ok', 'Detected'),  650);
+setTimeout(() => setCheck('camCheck', 'camStatus', isAudio ? 'warn' : 'ok', isAudio ? 'Audio mode' : 'Detected'), 1150);
+setTimeout(() => setCheck('netCheck', 'netStatus', 'ok', 'Excellent'), 1650);
+setTimeout(() => {
+  setCheck('encCheck', 'encStatus', 'ok', 'AES-256 active');
+  const btn = document.getElementById('startBtn');
+  btn.disabled = false;
+  document.getElementById('startSpinner').className = 'fas fa-stethoscope';
+  document.getElementById('startLabel').textContent = 'Start session';
+}, 2150);
+
+/* ── Start session ── */
+function startSession() {
+  saveCallPrefs('therapist');
+  document.getElementById('startingOverlay').classList.add('active');
+  setTimeout(() => { window.location.href = 'call.html?role=therapist'; }, 3000);
+}
+
+/* ── Cancel starting overlay ── */
+function cancelStart() {
+  document.getElementById('startingOverlay').classList.remove('active');
+}
+</script>
+</body>
+</html>

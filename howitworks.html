@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | How It Works</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="raha-shared.css">
+    <style>
+
+
+
+/* ─── Shared utils ─── */
+
+
+.eyebrow {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.68rem; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase;
+    color:var(--green); margin-bottom:.75rem;
+}
+.eyebrow::before {
+    content:''; width:16px; height:2px;
+    background:var(--green); border-radius:2px;
+}
+
+/* ─── HERO ─── */
+.hero {
+    padding-top:68px;
+    position:relative; overflow:hidden;
+    background:var(--bg);
+}
+.hero-glow {
+    position:absolute; inset:0; pointer-events:none;
+    background:
+        radial-gradient(ellipse 65% 55% at 75% 40%, rgba(104,159,110,.10) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 45% at 8%  75%, rgba(188,158,108,.07) 0%, transparent 60%);
+}
+.hero-inner {
+    max-width:1240px; margin:0 auto;
+    padding:5rem 2rem 4rem;
+    position:relative; z-index:1;
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:5rem; align-items:center;
+}
+.hero-tag {
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--green); background:var(--green-pale);
+    padding:.4rem 1rem; border-radius:40px; margin-bottom:1.4rem;
+    opacity:0; animation:fadeUp .7s .1s ease both;
+}
+.hero-h1 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(2.4rem,4.5vw,3.4rem);
+    line-height:1.1; letter-spacing:-.03em; color:var(--text);
+    margin-bottom:1.1rem;
+    opacity:0; animation:fadeUp .7s .2s ease both;
+}
+.hero-h1 em { font-style:italic; color:var(--green); }
+.hero-body {
+    font-size:.98rem; color:var(--text-mid); line-height:1.75;
+    margin-bottom:2rem;
+    opacity:0; animation:fadeUp .7s .3s ease both;
+}
+.hero-cta {
+    display:flex; gap:.75rem; flex-wrap:wrap;
+    opacity:0; animation:fadeUp .7s .4s ease both;
+}
+.btn-green {
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--green); color:#fff;
+    font-size:.88rem; font-weight:700;
+    padding:.8rem 1.6rem; border-radius:40px;
+    transition:all .22s; font-family:'DM Sans',sans-serif;
+}
+.btn-green:hover { background:var(--green-mid); transform:translateY(-2px); box-shadow:0 6px 18px rgba(74,112,67,.22); }
+.btn-ghost {
+    display:inline-flex; align-items:center; gap:7px;
+    background:transparent; color:var(--text-mid);
+    font-size:.88rem; font-weight:600;
+    padding:.8rem 1.5rem; border-radius:40px;
+    border:1.5px solid var(--border-mid);
+    transition:all .22s; font-family:'DM Sans',sans-serif;
+}
+.btn-ghost:hover { background:var(--green-pale); color:var(--green); border-color:var(--green); }
+
+/* ─── MAIN SECTION ─── */
+.main-section {
+    background:var(--bg-off);
+    padding:7rem 2rem;
+    position:relative; overflow:hidden;
+}
+.main-section::before {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+        radial-gradient(ellipse 55% 50% at 85% 20%, rgba(74,112,67,.06), transparent),
+        radial-gradient(ellipse 45% 40% at 5% 80%, rgba(188,158,108,.04), transparent);
+}
+
+.main-section-inner {
+    max-width:1240px; margin:0 auto; position:relative; z-index:1;
+}
+
+/* Tab switcher */
+.tab-bar {
+    display:inline-flex; gap:.4rem;
+    background:rgba(255,255,255,.7); padding:.35rem;
+    border-radius:40px; margin-bottom:3.5rem;
+    border:1px solid var(--border);
+    backdrop-filter:blur(8px);
+}
+.tab-btn {
+    padding:.6rem 1.5rem; border-radius:30px;
+    font-size:.88rem; font-weight:600;
+    cursor:pointer; border:none; background:transparent;
+    color:var(--text-muted); font-family:'DM Sans',sans-serif;
+    transition:all .25s;
+}
+.tab-btn.on { background:var(--green); color:#fff; box-shadow:0 2px 8px rgba(74,112,67,.2); }
+
+.tab-panel { display:none; }
+.tab-panel.on { display:block; }
+
+/* ─── CONVERSATION FLOW STEPS ─── */
+.conv-flow {
+    max-width:860px; margin:0 auto;
+    display:flex; flex-direction:column; gap:1.75rem;
+    position:relative;
+}
+
+/* central vertical line */
+.conv-flow::before {
+    content:''; position:absolute;
+    left:50%; top:30px; bottom:30px; width:1px;
+    background:linear-gradient(180deg,
+        transparent,
+        rgba(74,112,67,.25) 12%,
+        rgba(74,112,67,.25) 88%,
+        transparent);
+    transform:translateX(-50%);
+}
+
+/* Each row: 3 columns — bubble | center | bubble-or-spacer */
+.flow-step-row {
+    display:grid;
+    grid-template-columns:1fr 72px 1fr;
+    align-items:center;
+}
+
+/* The card bubble */
+.flow-step-bubble {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:1.4rem 1.6rem;
+    transition:all .25s ease;
+    box-shadow:var(--shadow-sm);
+    position:relative;
+}
+.flow-step-bubble:hover {
+    transform:translateY(-3px);
+    box-shadow:var(--shadow-md);
+    border-color:var(--border-mid);
+}
+
+/* Top accent line by role */
+.flow-step-bubble.step-patient { border-top:3px solid var(--green); }
+.flow-step-bubble.step-therapist { border-top:3px solid var(--gold); }
+
+/* Role label row inside bubble */
+.bub-role {
+    display:flex; align-items:center; gap:6px;
+    font-size:.66rem; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; margin-bottom:.65rem;
+}
+.bub-role.patient { color:var(--green); }
+.bub-role.therapist { color:var(--gold); }
+.bub-role i { font-size:.7rem; }
+
+/* Step icon badge */
+.bub-icon-row {
+    display:flex; align-items:center; gap:.65rem; margin-bottom:.7rem;
+}
+.bub-step-icon {
+    width:36px; height:36px; border-radius:10px; flex-shrink:0;
+    background:var(--green-pale); color:var(--green);
+    display:flex; align-items:center; justify-content:center; font-size:.88rem;
+}
+.step-therapist .bub-step-icon { background:var(--gold-pale); color:var(--gold); }
+
+.bub-title { font-size:.92rem; font-weight:700; color:var(--text); letter-spacing:-.01em; }
+
+/* Badges row */
+.bub-badges { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.75rem; }
+.bub-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    font-size:.62rem; font-weight:600;
+    background:var(--green-pale); color:var(--green);
+    padding:.18rem .6rem; border-radius:20px;
+}
+.step-therapist .bub-badge { background:var(--gold-pale); color:#8a6030; }
+.bub-badge i { font-size:.56rem; }
+
+.bub-text {
+    font-size:.84rem; color:var(--text-mid); line-height:1.68;
+}
+.bub-text em {
+    background:rgba(74,112,67,.09); border-radius:4px;
+    padding:1px 5px; font-style:normal;
+    color:var(--green); font-weight:600;
+}
+.step-therapist .bub-text em {
+    background:rgba(188,158,108,.12);
+    color:#8a6030;
+}
+
+/* CTA link inside bubble */
+.bub-link {
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:.78rem; font-weight:700; color:var(--green);
+    margin-top:.9rem; transition:gap .2s;
+    text-decoration:none;
+}
+.flow-step-bubble:hover .bub-link { gap:8px; }
+.step-therapist .bub-link { color:var(--gold); }
+
+/* Center column — numbered circle */
+.flow-step-center {
+    display:flex; align-items:center; justify-content:center;
+    z-index:2;
+}
+.flow-step-num {
+    width:44px; height:44px; border-radius:50%;
+    background:var(--white);
+    border:2px solid var(--border-mid);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'DM Serif Display',serif;
+    font-size:1.05rem; color:var(--green);
+    box-shadow:0 2px 10px rgba(74,112,67,.12);
+    transition:all .3s ease;
+}
+.flow-step-row:hover .flow-step-num {
+    background:var(--green); color:#fff;
+    border-color:var(--green);
+    box-shadow:0 4px 16px rgba(74,112,67,.28);
+}
+
+
+/* Responsive */
+@media(max-width:760px){
+    .conv-flow::before { display:none; }
+    .flow-step-row {
+        grid-template-columns:1fr;
+        row-gap:.5rem;
+    }
+    .flow-step-row > * { grid-column:1 !important; }
+    .flow-step-empty { display:none; }
+    .flow-step-center { justify-content:flex-start; }
+    .flow-step-num { width:36px; height:36px; font-size:.88rem; }
+}
+
+/* ─── FEATURES BAND ─── */
+.features-band {
+    background:var(--green);
+    padding:4.5rem 2rem;
+    position:relative; overflow:hidden;
+}
+.features-band::before {
+    content:'';
+    position:absolute; inset:0; pointer-events:none;
+    background:
+        radial-gradient(ellipse 55% 70% at 15% 40%, rgba(255,255,255,.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 55% at 85% 65%, rgba(255,255,255,.04) 0%, transparent 70%);
+}
+.features-band-inner {
+    max-width:1240px; margin:0 auto; position:relative; z-index:1;
+}
+.features-band-inner .eyebrow { color:rgba(255,255,255,.65); }
+.features-band-inner .eyebrow::before { background:rgba(255,255,255,.5); }
+.band-h2 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(1.8rem,3.5vw,2.5rem);
+    color:#fff; letter-spacing:-.03em; line-height:1.15;
+    margin-bottom:.75rem;
+}
+.band-p { font-size:.9rem; color:rgba(255,255,255,.72); line-height:1.7; margin-bottom:3rem; max-width:500px; }
+
+.feat-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem;
+}
+.feat-tile {
+    background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:var(--radius-lg); padding:1.5rem;
+    transition:all .25s;
+}
+.feat-tile:hover { background:rgba(255,255,255,.14); transform:translateY(-3px); }
+.feat-icon {
+    width:40px; height:40px; border-radius:12px;
+    background:rgba(255,255,255,.15); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.95rem; margin-bottom:.85rem;
+}
+.feat-tile h3 { font-size:.88rem; font-weight:700; color:#fff; margin-bottom:.35rem; }
+.feat-tile p  { font-size:.76rem; color:rgba(255,255,255,.68); line-height:1.6; }
+@media(max-width:760px){ .feat-grid{grid-template-columns:1fr 1fr;} }
+@media(max-width:480px){ .feat-grid{grid-template-columns:1fr;} }
+
+/* ─── FAQ ─── */
+.faq-section {
+    max-width:800px; margin:0 auto; padding:6rem 2rem;
+}
+.faq-list { margin-top:2.5rem; display:flex; flex-direction:column; gap:.5rem; }
+
+/* ─── CTA ─── */
+.cta-section {
+    background:var(--bg-off); padding:6rem 2rem; text-align:center;
+}
+.cta-inner { max-width:580px; margin:0 auto; }
+.cta-inner h2 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(2rem,4vw,2.8rem);
+    color:var(--text); letter-spacing:-.03em; line-height:1.15;
+    margin-bottom:.85rem;
+}
+.cta-inner p { font-size:.9rem; color:var(--text-muted); line-height:1.7; margin-bottom:2rem; }
+.cta-pair { display:flex; justify-content:center; gap:.75rem; flex-wrap:wrap; }
+
+    </style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="homepage.html" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+            <span class="nav-logo-text">RAHA</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="homepage.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="ourtherapists.html">Therapists</a></li>
+            <li><a href="howitworks.html" class="active">How it works</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="login.html"  class="btn-login">Log in</a>
+            <a href="signup.html" class="btn-signup">Get started</a>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+        <a href="homepage.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="ourtherapists.html">Therapists</a>
+        <a href="howitworks.html">How it works</a>
+        <a href="contact.html">Contact</a>
+        <div class="mobile-drawer-actions">
+            <a href="login.html"  class="m-login">Log in</a>
+            <a href="signup.html" class="m-signup">Get started — it's free</a>
+        </div>
+    </nav>
+</nav>
+
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+
+        <div>
+            <div class="hero-tag"><i class="fas fa-route"></i> How RAHA works</div>
+            <h1 class="hero-h1">Simple steps to<br><em>better mental health.</em></h1>
+            <p class="hero-body">
+                Whether you're a patient looking for support or a therapist ready to grow your practice — RAHA makes every step clear, private, and effortless.
+            </p>
+            <div class="hero-cta">
+                <a href="signup.html"        class="btn-green">Start for free <i class="fas fa-arrow-right"></i></a>
+                <a href="ourtherapists.html" class="btn-ghost">Browse therapists</a>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+
+<!-- ═══ MAIN STEPS SECTION ═══ -->
+<section class="main-section">
+<div class="main-section-inner">
+
+    <div class="flow-header reveal" style="text-align:center;max-width:640px;margin:0 auto 1.5rem;">
+        <div class="eyebrow" style="justify-content:center;">Step by step</div>
+        <h2 style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--text);letter-spacing:-.03em;line-height:1.15;margin:.75rem 0;">
+            The full journey,<br>in detail.
+        </h2>
+        <p style="font-size:.9rem;color:var(--text-muted);line-height:1.7;">
+            Everything you need to know — from first sign-up to your very first session.
+        </p>
+    </div>
+
+    <div style="text-align:center;">
+        <div class="tab-bar">
+            <button class="tab-btn on" data-tab="patients">For patients</button>
+            <button class="tab-btn"    data-tab="therapists">For therapists</button>
+        </div>
+    </div>
+
+    <!-- ── PATIENTS ── -->
+    <div class="tab-panel on" id="tab-patients">
+        <div class="conv-flow">
+
+            <!-- Row 1 — LEFT (patient step) -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-bubble step-patient" style="grid-column:1;">
+                    <div class="bub-role patient"><i class="fas fa-user-plus"></i> Step 1</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-user-plus"></i></div>
+                        <span class="bub-title">Create your account</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-clock"></i> ~2 min</span>
+                        <span class="bub-badge"><i class="fas fa-lock"></i> Private</span>
+                        <span class="bub-badge"><i class="fas fa-check"></i> Free</span>
+                    </div>
+                    <p class="bub-text">Sign up with your name, email, and password. Complete your personal profile in under <em>2 minutes</em>. All data is end-to-end encrypted from the moment you register — your privacy is protected before you even log in.</p>
+                    <a href="signup.html" class="bub-link">Create account <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">1</div></div>
+                <div class="flow-step-empty"  style="grid-column:3;"></div>
+            </div>
+
+            <!-- Row 2 — RIGHT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-empty"  style="grid-column:1;"></div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">2</div></div>
+                <div class="flow-step-bubble step-patient" style="grid-column:3;">
+                    <div class="bub-role patient"><i class="fas fa-microphone-alt"></i> Step 2</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-microphone-alt"></i></div>
+                        <span class="bub-title">Take the AI voice assessment</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-clock"></i> 3–5 min</span>
+                        <span class="bub-badge"><i class="fas fa-robot"></i> AI-powered</span>
+                        <span class="bub-badge"><i class="fas fa-user-secret"></i> Anonymous</span>
+                    </div>
+                    <p class="bub-text">Speak naturally for 3–5 minutes about how you're feeling. Our AI analyses your tone, vocabulary, and emotional indicators in <em>real time</em> — no long questionnaires, no forms. Your voice data is never stored without your explicit consent.</p>
+                </div>
+            </div>
+
+            <!-- Row 3 — LEFT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-bubble step-patient" style="grid-column:1;">
+                    <div class="bub-role patient"><i class="fas fa-user-doctor"></i> Step 3</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-user-doctor"></i></div>
+                        <span class="bub-title">Choose your therapist</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-circle-check"></i> Verified only</span>
+                        <span class="bub-badge"><i class="fas fa-star"></i> With reviews</span>
+                    </div>
+                    <p class="bub-text">Browse <em>matched profiles</em> filtered by specialty, language, city, availability, and patient reviews. Every therapist on RAHA is credential-verified — diploma, licence, and identity — before their profile goes live.</p>
+                    <a href="ourtherapists.html" class="bub-link">Browse therapists <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">3</div></div>
+                <div class="flow-step-empty"  style="grid-column:3;"></div>
+            </div>
+
+            <!-- Row 4 — RIGHT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-empty"  style="grid-column:1;"></div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">4</div></div>
+                <div class="flow-step-bubble step-patient" style="grid-column:3;">
+                    <div class="bub-role patient"><i class="fas fa-calendar-check"></i> Step 4</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-calendar-check"></i></div>
+                        <span class="bub-title">Book &amp; pay securely</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-tag"></i> 50% off × 2</span>
+                        <span class="bub-badge"><i class="fas fa-shield-halved"></i> Secure pay</span>
+                        <span class="bub-badge"><i class="fas fa-undo"></i> Free cancel</span>
+                    </div>
+                    <p class="bub-text">Pick a date, time, and format — video or audio. Pay through CIB card, Edahabia, or BaridiMob. Your first two sessions this month are at <em>50% off</em> as a welcome discount. Cancellation is always free up to 24 hours before the session.</p>
+                </div>
+            </div>
+
+            <!-- Row 5 — LEFT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-bubble step-patient" style="grid-column:1;">
+                    <div class="bub-role patient"><i class="fas fa-video"></i> Step 5</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-video"></i></div>
+                        <span class="bub-title">Start therapy &amp; track progress</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-lock"></i> E2E encrypted</span>
+                        <span class="bub-badge"><i class="fas fa-chart-line"></i> Progress tracking</span>
+                        <span class="bub-badge"><i class="fas fa-notes-medical"></i> Session notes</span>
+                    </div>
+                    <p class="bub-text">Join your session directly from your patient dashboard — <em>no downloads required</em>. After each session your therapist adds private clinical notes to your profile. You can track wellbeing progress across sessions and rebook anytime.</p>
+                </div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">5</div></div>
+                <div class="flow-step-empty"  style="grid-column:3;"></div>
+            </div>
+
+        </div>
+
+        <div style="text-align:center;margin-top:3.5rem;">
+            <a href="signup.html" class="btn-green">Begin your journey <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- ── THERAPISTS ── -->
+    <div class="tab-panel" id="tab-therapists">
+        <div class="conv-flow">
+
+            <!-- Row 1 — LEFT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-bubble step-therapist" style="grid-column:1;">
+                    <div class="bub-role therapist"><i class="fas fa-id-badge"></i> Step 1</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-id-badge"></i></div>
+                        <span class="bub-title">Register your profile</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-clock"></i> ~5 min</span>
+                        <span class="bub-badge"><i class="fas fa-pen"></i> Full control</span>
+                    </div>
+                    <p class="bub-text">Create your professional RAHA profile — licence number, years of experience, primary specialisation, languages spoken, session fee, working hours, and a short bio. <em>Everything can be updated</em> at any time from your dashboard.</p>
+                    <a href="signup.html" class="bub-link">Register now <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">1</div></div>
+                <div class="flow-step-empty"  style="grid-column:3;"></div>
+            </div>
+
+            <!-- Row 2 — RIGHT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-empty"  style="grid-column:1;"></div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">2</div></div>
+                <div class="flow-step-bubble step-therapist" style="grid-column:3;">
+                    <div class="bub-role therapist"><i class="fas fa-shield-halved"></i> Step 2</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-shield-halved"></i></div>
+                        <span class="bub-title">Submit your verification documents</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-clock"></i> 24–48 h</span>
+                        <span class="bub-badge"><i class="fas fa-file-shield"></i> Diploma + licence + ID</span>
+                    </div>
+                    <p class="bub-text">Upload your professional diploma, valid licence, and a government-issued ID. Our admin team reviews every document within <em>24–48 hours</em> and validates credentials with Algerian regulatory authorities. No credential — no profile.</p>
+                </div>
+            </div>
+
+            <!-- Row 3 — LEFT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-bubble step-therapist" style="grid-column:1;">
+                    <div class="bub-role therapist"><i class="fas fa-credit-card"></i> Step 3</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-credit-card"></i></div>
+                        <span class="bub-title">Choose a subscription plan</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-rotate"></i> Monthly or yearly</span>
+                        <span class="bub-badge"><i class="fas fa-ban"></i> Cancel anytime</span>
+                    </div>
+                    <p class="bub-text">Activate your profile with a monthly or yearly plan. All plans include <em>unlimited sessions</em>, AI-assisted patient matching, scheduling tools, session notes, revenue tracking, and priority support. Yearly billing saves up to 20%.</p>
+                </div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">3</div></div>
+                <div class="flow-step-empty"  style="grid-column:3;"></div>
+            </div>
+
+            <!-- Row 4 — RIGHT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-empty"  style="grid-column:1;"></div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">4</div></div>
+                <div class="flow-step-bubble step-therapist" style="grid-column:3;">
+                    <div class="bub-role therapist"><i class="fas fa-sliders"></i> Step 4</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-sliders"></i></div>
+                        <span class="bub-title">Set up your availability</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-calendar-alt"></i> Flexible schedule</span>
+                        <span class="bub-badge"><i class="fas fa-wallet"></i> You set your fee</span>
+                    </div>
+                    <p class="bub-text">Define your working days, session hours, session duration, and per-session fee from your therapist dashboard. RAHA's <em>AI matching engine</em> will surface your profile to the patients whose needs align with your specialties and availability.</p>
+                </div>
+            </div>
+
+            <!-- Row 5 — LEFT -->
+            <div class="flow-step-row reveal">
+                <div class="flow-step-bubble step-therapist" style="grid-column:1;">
+                    <div class="bub-role therapist"><i class="fas fa-users"></i> Step 5</div>
+                    <div class="bub-icon-row">
+                        <div class="bub-step-icon"><i class="fas fa-users"></i></div>
+                        <span class="bub-title">Accept patients &amp; grow your practice</span>
+                    </div>
+                    <div class="bub-badges">
+                        <span class="bub-badge"><i class="fas fa-chart-line"></i> Revenue tracking</span>
+                        <span class="bub-badge"><i class="fas fa-percent"></i> 5–10% commission</span>
+                        <span class="bub-badge"><i class="fas fa-notes-medical"></i> Notes tool</span>
+                    </div>
+                    <p class="bub-text">Receive booking requests, conduct encrypted sessions, write private clinical notes, and track patient progress — all in <em>one dashboard</em>. Revenue is transferred after each completed session, minus a transparent 5–10% platform commission.</p>
+                </div>
+                <div class="flow-step-center" style="grid-column:2;"><div class="flow-step-num">5</div></div>
+                <div class="flow-step-empty"  style="grid-column:3;"></div>
+            </div>
+
+        </div>
+
+        <div style="text-align:center;margin-top:3.5rem;">
+            <a href="signup.html" class="btn-green">Join as a therapist <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+</div>
+</section>
+
+
+<!-- ═══ FEATURES BAND ═══ -->
+<div class="features-band">
+    <div class="features-band-inner">
+        <div class="eyebrow reveal">Built for Algeria</div>
+        <h2 class="band-h2 reveal">Everything included,<br>nothing hidden.</h2>
+        <p class="band-p reveal">Every RAHA feature is designed to make mental health care simpler, safer, and more human.</p>
+
+        <div class="feat-grid">
+            <div class="feat-tile reveal">
+                <div class="feat-icon"><i class="fas fa-microphone-alt"></i></div>
+                <h3>AI voice matching</h3>
+                <p>3-minute voice conversation analyses your needs and finds the most compatible therapists — automatically.</p>
+            </div>
+            <div class="feat-tile reveal">
+                <div class="feat-icon"><i class="fas fa-lock"></i></div>
+                <h3>End-to-end encryption</h3>
+                <p>AES-256 on all sessions, messages, and notes. Your mental health data stays yours — always.</p>
+            </div>
+            <div class="feat-tile reveal">
+                <div class="feat-icon"><i class="fas fa-circle-check"></i></div>
+                <h3>Credential verification</h3>
+                <p>Every therapist passes diploma, licence, and identity checks before going live. No exceptions.</p>
+            </div>
+            <div class="feat-tile reveal">
+                <div class="feat-icon"><i class="fas fa-calendar-check"></i></div>
+                <h3>60-second booking</h3>
+                <p>Pick a time, pay, get confirmed. Cancel free up to 24 h before. Always.</p>
+            </div>
+            <div class="feat-tile reveal">
+                <div class="feat-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Progress tracking</h3>
+                <p>Patients follow their wellbeing journey. Therapists get analytics and note tools built in.</p>
+            </div>
+            <div class="feat-tile reveal">
+                <div class="feat-icon"><i class="fas fa-globe-africa"></i></div>
+                <h3>National coverage</h3>
+                <p>Therapists across 28 wilayas. Quality care from wherever you are in Algeria.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══ FAQ ═══ -->
+<section class="faq-section">
+    <div class="reveal" style="text-align:center;">
+        <div class="eyebrow" style="justify-content:center;">Questions</div>
+        <h2 style="font-family:'DM Serif Display',serif;font-size:clamp(1.9rem,3.5vw,2.6rem);color:var(--text);letter-spacing:-.03em;line-height:1.15;">
+            Still wondering?
+        </h2>
+    </div>
+
+    <div class="faq-list reveal">
+        <div class="faq-item">
+            <button class="faq-q">Do I need a referral to use RAHA? <i class="fas fa-chevron-down faq-chev"></i></button>
+            <div class="faq-a">No referral needed. RAHA is direct-access — create your account, complete the AI assessment, and book with any available therapist.</div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q">Can I choose my own therapist without the AI? <i class="fas fa-chevron-down faq-chev"></i></button>
+            <div class="faq-a">Absolutely. The AI provides a suggestion, but you always have full control. Browse all therapists, read reviews, and book whoever feels right — regardless of the recommendation.</div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q">What happens after I book a session? <i class="fas fa-chevron-down faq-chev"></i></button>
+            <div class="faq-a">You receive an instant email confirmation. One hour before your session a reminder notification is sent. At the scheduled time, open your patient dashboard and click "Join session" — no downloads required.</div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q">How long does therapist verification take? <i class="fas fa-chevron-down faq-chev"></i></button>
+            <div class="faq-a">Document review typically takes 24–48 hours. Once approved, your profile goes live and you can start accepting bookings immediately. Rejected applications receive detailed feedback.</div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q">What commission does RAHA charge therapists? <i class="fas fa-chevron-down faq-chev"></i></button>
+            <div class="faq-a">A transparent 5–10% commission per completed session — covering payment processing, platform infrastructure, and support. You set your own session fee and keep the remainder.</div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q">Is my information truly private? <i class="fas fa-chevron-down faq-chev"></i></button>
+            <div class="faq-a">Yes. All sessions and messages use AES-256 end-to-end encryption. We never sell or share your data. RAHA is fully compliant with Algerian data protection regulations.</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-section">
+    <div class="cta-inner reveal">
+        <div class="eyebrow" style="justify-content:center;">Ready when you are</div>
+        <h2>Take the first step<br>today.</h2>
+        <p>Thousands of Algerians have already started their journey with RAHA. Professional, confidential, and affordable care — with 50% off your first two sessions.</p>
+        <div class="cta-pair">
+            <a href="signup.html"        class="btn-green">Create free account <i class="fas fa-arrow-right"></i></a>
+            <a href="ourtherapists.html" class="btn-ghost">Browse therapists</a>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div>
+            <div class="footer-logo">
+                <div class="footer-logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <span class="footer-logo-text">RAHA</span>
+            </div>
+            <p class="footer-tagline">National Algerian platform for mental health and well-being. AI-assisted therapy with verified therapists, total privacy, and secure sessions.</p>
+            <div class="footer-socials">
+                <a href="#" class="footer-social"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>For patients</h4>
+            <a href="ourtherapists.html">Find a therapist</a>
+            <a href="howitworks.html">How it works</a>
+            <a href="signup.html">Book a session</a>
+            <a href="contact.html">Support</a>
+        </div>
+        <div class="footer-col">
+            <h4>For therapists</h4>
+            <a href="signup.html">Join the platform</a>
+            <a href="therapistsub.html">Subscriptions</a>
+            <a href="howitworks.html">Verification process</a>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact</a>
+            <a href="terms.html">Terms of service</a>
+            <a href="privacy.html">Privacy policy</a>
+        </div>
+    </div>
+    <div class="emerg-bar">
+        <strong>⚠ Important:</strong> RAHA is not an emergency service. If you are in immediate danger, call
+        <strong>Police 17</strong> · <strong>Ambulance 14</strong> · <strong>Gendarmerie 1055</strong>.
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 RAHA — University project by Boulaloua Anfel, Boulahlib Malak, Boumekah Roumaissa</span>
+        <div class="footer-legal">
+            <a href="privacy.html">Privacy policy</a>
+            <a href="terms.html">Terms of service</a>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+/* ── Hero preview toggle ── */
+document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('on'));
+        document.querySelectorAll('.preview-panel').forEach(p => p.classList.remove('on'));
+        btn.classList.add('on');
+        document.getElementById('prev-' + btn.dataset.mode).classList.add('on');
+    });
+});
+
+/* ── Main tab toggle ── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+        btn.classList.add('on');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('on');
+        // re-observe newly visible reveals
+        document.querySelectorAll('#tab-' + btn.dataset.tab + ' .reveal').forEach(el => {
+            if (!el.classList.contains('visible')) observer.observe(el);
+        });
+    });
+});
+
+        const open = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+        if (!open) item.classList.add('open');
+    
+
+
+/* ── Step hover highlight ── */
+document.querySelectorAll('.step-row').forEach(row => {
+    row.addEventListener('mouseenter', () => row.classList.add('active'));
+    row.addEventListener('mouseleave', () => row.classList.remove('active'));
+});
+
+</script>
+<script src="raha-shared.js"></script>
+</body>
+</html>

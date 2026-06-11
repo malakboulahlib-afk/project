@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <!-- Shared styles (layout, colours, fields, button, divider, responsive) -->
+    <link rel="stylesheet" href="register.css">
+    <style>
+        /* ── Blob positions: login-specific sizes & positions ── */
+        .blob-1 {
+            width: 360px; height: 360px;
+            background: rgba(255,255,255,0.07);
+            top: -90px; right: -70px;
+            animation: drift 18s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 260px; height: 260px;
+            background: rgba(188,158,108,0.14);
+            bottom: 80px; left: -50px;
+            animation: drift 22s ease-in-out infinite reverse;
+        }
+
+        .blob-3 {
+            width: 180px; height: 180px;
+            background: rgba(255,255,255,0.05);
+            top: 42%; left: 32%;
+            animation: drift 16s ease-in-out infinite 2s;
+        }
+
+        /* ── Testimonial card (login only) ── */
+        .testimonial {
+            position: relative; z-index: 2;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            backdrop-filter: blur(10px);
+            border-radius: 18px; padding: 1.25rem 1.4rem;
+            margin-top: 2rem;
+        }
+
+        .testimonial-text {
+            font-size: 0.82rem; color: rgba(255,255,255,0.8);
+            line-height: 1.65; font-style: italic; margin-bottom: 0.9rem;
+        }
+
+        .testimonial-author {
+            display: flex; align-items: center; gap: 9px;
+        }
+
+        .testimonial-avatar {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 0.75rem; color: white;
+        }
+
+        .testimonial-name { font-size: 0.72rem; font-weight: 600; color: white; }
+        .testimonial-role { font-size: 0.65rem; color: rgba(255,255,255,0.5); }
+        .stars { color: #f59e0b; font-size: 0.7rem; margin-left: auto; }
+
+        /* ── Form-level error banner (login only) ── */
+        .form-error {
+            background: #fdecea; border: 1px solid rgba(192,57,43,0.15);
+            border-radius: 12px; padding: 0.75rem 1rem;
+            display: none; align-items: center; gap: 9px;
+            margin-bottom: 1.25rem; font-size: 0.8rem; color: #7a2020;
+        }
+
+        .form-error.show { display: flex; }
+        .form-error i { color: #c0392b; flex-shrink: 0; }
+
+        /* ── Forgot password link row (login only) ── */
+        .forgot-row {
+            display: flex; justify-content: flex-end;
+            margin-top: -4px; margin-bottom: 1rem;
+        }
+
+        .forgot-link {
+            font-size: 0.75rem; color: var(--green);
+            text-decoration: none; font-weight: 500;
+        }
+
+        .forgot-link:hover { text-decoration: underline; }
+
+        /* ── login.html uses a narrower max-width for the form ── */
+        .form-wrap { max-width: 400px; }
+
+        /* ── login error divs start hidden (static text inside) ── */
+        .field-error { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ── Left decorative panel ── -->
+<div class="left-panel">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <a href="homepage.html" class="left-logo">
+        <div class="left-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="left-logo-text">RAHA</span>
+    </a>
+
+    <div class="left-content">
+        <h2>Welcome back.<br><em>We've missed you.</em></h2>
+        <p>Your mental health journey is ongoing. Sign in to connect with your therapist and continue growing.</p>
+
+        <div class="testimonial">
+            <div class="testimonial-text">
+                "RAHA changed how I approach my mental health. My therapist truly understands me — I've never felt more supported."
+            </div>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">S</div>
+                <div>
+                    <div class="testimonial-name">Sarah M.</div>
+                    <div class="testimonial-role">Patient · Algiers</div>
+                </div>
+                <div class="stars">★★★★★</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="left-footer">© 2026 RAHA · Algeria · All rights reserved</div>
+</div>
+
+
+<!-- ── Right form panel ── -->
+<div class="right-panel">
+    <div class="form-wrap">
+
+        <div class="form-header">
+            <h1>Sign in</h1>
+            <p>Enter your credentials to access your account.</p>
+        </div>
+
+        <!-- Error banner (shown by JS when credentials don't match) -->
+        <div class="form-error" id="formError">
+            <i class="fas fa-triangle-exclamation"></i>
+            <span id="formErrorMsg">Invalid email or password. Please try again.</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+
+            <!-- Email -->
+            <div class="form-field">
+                <label class="field-label" for="email">Email address</label>
+                <div class="field-wrap">
+                    <i class="fas fa-envelope field-icon"></i>
+                    <input
+                        type="email" id="email" class="field-input"
+                        placeholder="you@example.com" autocomplete="email"
+                    >
+                </div>
+                <div class="field-error" id="err-email">Please enter a valid email address.</div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-field">
+                <label class="field-label" for="password">Password</label>
+                <div class="field-wrap has-toggle">
+                    <i class="fas fa-lock field-icon"></i>
+                    <input type="password" id="password" class="field-input" placeholder="Your password" autocomplete="current-password">
+                    <button type="button" class="toggle-pw" id="togglePw" tabindex="-1" aria-label="Show password"><i class="fas fa-eye" id="pwIcon"></i></button>
+                </div>
+                <div class="field-error" id="err-password">Please enter your password.</div>
+            </div>
+
+            <!-- Forgot password -->
+            <div class="forgot-row">
+                <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Sign in
+                <span class="btn-arrow"><i class="fas fa-arrow-right"></i></span>
+            </button>
+
+        </form>
+
+        <div class="divider">new to RAHA?</div>
+
+        <div class="signup-row">
+            <a href="signup.html">Create a free account →</a>
+        </div>
+
+    </div>
+</div>
+
+<!-- Shared utilities + login logic -->
+<script src="auth-client.js"></script>
+<script src="register.js"></script>
+</body>
+</html>

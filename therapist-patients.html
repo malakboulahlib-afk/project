@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | My Patients</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none; margin-bottom: 1.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 34px; height: 34px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 0.95rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .user-pill {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.75rem 0.9rem; background: var(--green-pale);
+            border-radius: 14px; margin-bottom: 1.5rem;
+        }
+
+        .user-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.85rem; font-weight: 600; flex-shrink: 0;
+        }
+
+        .user-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .user-info span { font-size: 0.7rem; color: var(--text-muted); }
+
+        .nav-section-label {
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.4rem; margin-top: 0.5rem;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.6rem 0.85rem; border-radius: 11px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.2s ease; position: relative;
+        }
+
+        .nav-item i { width: 17px; font-size: 0.88rem; opacity: 0.7; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        .nav-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+
+        .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 4rem; }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 2rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em; line-height: 1.2;
+        }
+
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* ── Summary strip ── */
+        .summary-strip {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1rem; margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.25rem 1.5rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+
+        .stat-icon {
+            width: 36px; height: 36px; background: var(--green-pale);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: var(--green); font-size: 0.95rem;
+        }
+
+        .stat-trend { font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+        .trend-up { background: #eaf5e8; color: #3a7a35; }
+        .trend-neutral { background: var(--gold-pale); color: #8a6a30; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif; font-size: 2rem;
+            color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 0.2rem;
+        }
+
+        .stat-label { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* ── Search bar ── */
+        .search-row {
+            display: flex; gap: 0.75rem; align-items: center;
+            margin-bottom: 1.5rem; flex-wrap: wrap;
+        }
+
+        .search-field {
+            flex: 1; min-width: 220px;
+            display: flex; align-items: center; gap: 9px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 40px; padding: 0 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-field:focus-within { border-color: var(--green-light); }
+        .search-field i { color: var(--text-muted); font-size: 0.85rem; }
+
+        .search-field input {
+            border: none; background: none; outline: none;
+            padding: 0.65rem 0; font-size: 0.875rem;
+            color: var(--text); width: 100%; font-family: inherit;
+        }
+
+        .filter-select {
+            padding: 0.65rem 1rem; border: 1px solid var(--border);
+            border-radius: 40px; background: var(--bg-card); font-size: 0.82rem;
+            color: var(--text-mid); cursor: pointer; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .filter-select:focus { outline: none; border-color: var(--green-light); }
+
+        /* ── Patient list layout: list + detail panel ── */
+        .patients-layout {
+            display: grid; grid-template-columns: 1fr 340px;
+            gap: 1.25rem; align-items: start;
+        }
+
+        /* ── Patient rows ── */
+        .patients-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .patient-row {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1rem 1.25rem;
+            display: flex; align-items: center; gap: 1rem;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+
+        .patient-row:hover { border-color: var(--border-mid); transform: translateX(4px); box-shadow: var(--shadow-sm); }
+        .patient-row.selected { border-color: var(--green); background: var(--green-pale); }
+
+        .p-avatar {
+            width: 44px; height: 44px; border-radius: 13px;
+            background: var(--green-pale); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 1rem; color: var(--green); flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .patient-row.selected .p-avatar { background: var(--green-soft); }
+
+        .p-info { flex: 1; min-width: 0; }
+
+        .p-name { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+
+        .p-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .p-cond {
+            font-size: 0.72rem; color: var(--text-muted);
+        }
+
+        .p-status-dot {
+            width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+        }
+
+        .dot-active    { background: #4ade80; }
+        .dot-improving { background: var(--gold); }
+        .dot-risk      { background: #f87171; }
+
+        .p-sessions-count {
+            font-size: 0.7rem; color: var(--text-muted);
+            background: var(--green-pale); padding: 2px 8px;
+            border-radius: 20px; white-space: nowrap;
+        }
+
+        .p-progress-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .p-prog-bar { width: 60px; height: 5px; background: var(--green-pale); border-radius: 10px; overflow: hidden; }
+        .p-prog-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-light)); border-radius: 10px; }
+        .p-prog-pct { font-size: 0.68rem; font-weight: 600; color: var(--green); min-width: 30px; }
+
+        .p-chevron { color: var(--text-muted); font-size: 0.7rem; opacity: 0; transition: opacity 0.2s; }
+        .patient-row:hover .p-chevron, .patient-row.selected .p-chevron { opacity: 1; }
+
+        /* Empty state */
+        .empty-list {
+            text-align: center; padding: 4rem 2rem;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+
+        .empty-list-icon {
+            width: 56px; height: 56px; background: var(--green-pale);
+            border-radius: 18px; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 1rem;
+            font-size: 1.4rem; color: var(--green); opacity: 0.6;
+        }
+
+        .empty-list h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .empty-list p  { font-size: 0.82rem; color: var(--text-muted); }
+
+        /* ── Detail Panel ── */
+        .detail-panel {
+            position: sticky; top: 1.5rem;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+        }
+
+        /* Empty panel state */
+        .detail-empty {
+            padding: 3rem 1.5rem; text-align: center;
+        }
+
+        .detail-empty-icon {
+            width: 52px; height: 52px; background: var(--green-pale);
+            border-radius: 16px; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 1rem;
+            font-size: 1.3rem; color: var(--green); opacity: 0.5;
+        }
+
+        .detail-empty p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* Panel header */
+        .panel-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .panel-avatar {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .panel-header-info h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .panel-header-info p  { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* Tabs */
+        .panel-tabs {
+            display: flex; border-bottom: 1px solid var(--border);
+        }
+
+        .panel-tab {
+            flex: 1; padding: 0.75rem; text-align: center;
+            font-size: 0.75rem; font-weight: 600; color: var(--text-muted);
+            cursor: pointer; border: none; background: none;
+            font-family: inherit; border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .panel-tab:hover { color: var(--green); }
+        .panel-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+        /* Panel body */
+        .panel-body { padding: 1.25rem; max-height: 520px; overflow-y: auto; }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* Overview tab */
+        .detail-section { margin-bottom: 1.25rem; }
+
+        .detail-section-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+        }
+
+        .detail-stat-row {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 6px; margin-bottom: 1.25rem;
+        }
+
+        .d-stat {
+            background: var(--green-pale); border-radius: 12px;
+            padding: 0.65rem 0.5rem; text-align: center;
+        }
+
+        .d-stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem; color: var(--text); line-height: 1; margin-bottom: 2px;
+        }
+
+        .d-stat-lbl { font-size: 0.62rem; color: var(--text-muted); }
+
+        .progress-item { margin-bottom: 0.85rem; }
+        .progress-item:last-child { margin-bottom: 0; }
+
+        .prog-meta { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .prog-meta span:first-child { font-size: 0.78rem; font-weight: 500; color: var(--text); }
+        .prog-meta span:last-child  { font-size: 0.75rem; font-weight: 600; color: var(--green); }
+
+        .prog-bar-bg { height: 6px; background: var(--green-pale); border-radius: 10px; overflow: hidden; }
+        .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-light)); border-radius: 10px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+
+        .note-bubble {
+            background: var(--gold-pale); border: 1px solid rgba(188,158,108,0.2);
+            border-radius: 14px; padding: 0.9rem 1rem;
+        }
+
+        .note-bubble-meta { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 6px; }
+        .note-bubble-text { font-size: 0.8rem; color: var(--text-mid); line-height: 1.6; font-style: italic; }
+
+        /* Sessions tab */
+        .session-history-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+        }
+
+        .session-history-item:last-child { border-bottom: none; }
+
+        .sh-date-block {
+            min-width: 38px; text-align: center;
+            background: var(--green-pale); border-radius: 9px; padding: 4px 2px;
+        }
+
+        .sh-day {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1rem; color: var(--green); line-height: 1;
+        }
+
+        .sh-month { font-size: 0.55rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+
+        .sh-info { flex: 1; }
+        .sh-title { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .sh-note  { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+
+        .sh-type-pill {
+            font-size: 0.62rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 20px; white-space: nowrap;
+            margin-top: 2px; display: inline-block;
+        }
+
+        .pill-video { background: var(--green-soft); color: var(--green); }
+        .pill-audio { background: rgba(188,158,108,0.15); color: #7a6030; }
+
+        /* Reviews tab */
+        .review-item {
+            padding: 0.9rem 0; border-bottom: 1px solid var(--border);
+        }
+
+        .review-item:last-child { border-bottom: none; }
+
+        .review-stars { color: #f59e0b; font-size: 0.8rem; margin-bottom: 5px; }
+
+        .review-text {
+            font-size: 0.8rem; color: var(--text-mid);
+            line-height: 1.6; font-style: italic; margin-bottom: 6px;
+        }
+
+        .review-meta { font-size: 0.68rem; color: var(--text-muted); }
+
+        .no-reviews {
+            text-align: center; padding: 2rem 1rem;
+        }
+
+        .no-reviews i { font-size: 1.8rem; color: var(--text-muted); opacity: 0.35; display: block; margin-bottom: 0.75rem; }
+        .no-reviews p { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Panel actions */
+        .panel-actions {
+            padding: 1rem 1.25rem; border-top: 1px solid var(--border);
+            display: flex; gap: 8px;
+        }
+
+        .panel-btn {
+            flex: 1; padding: 0.6rem; border-radius: 12px;
+            font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            border: none; font-family: inherit; text-decoration: none;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .panel-btn-primary { background: var(--green); color: white; }
+        .panel-btn-primary:hover { background: var(--green-mid); }
+
+        .panel-btn-ghost { background: transparent; color: var(--text-mid); border: 1.5px solid var(--border-mid); }
+        .panel-btn-ghost:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) { .patients-layout { grid-template-columns: 1fr; } .detail-panel { position: static; } }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .summary-strip { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 580px) { .summary-strip { grid-template-columns: 1fr 1fr; } .search-row { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar">--</div>
+        <div class="user-info">
+            <h4>Loading…</h4>
+            <span>Clinical Psychologist</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html" class="nav-item ">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="therapist-agenda.html" class="nav-item">
+            <i class="fas fa-calendar-alt"></i> My Agenda
+        </a>
+        <a href="therapist-patients.html" class="nav-item active">
+            <i class="fas fa-users"></i> My Patients
+        </a>
+        <a href="therapist-session-notes.html" class="nav-item">
+            <i class="fas fa-pen-nib"></i> Session Notes
+        </a>
+        <a href="therapist-revenue.html" class="nav-item">
+            <i class="fas fa-chart-simple"></i> Revenue
+        </a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile.html" class="nav-item "><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+         <a href="therapist-renew-sub.html"    class="nav-item "><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html" class="nav-item">
+            <i class="fas fa-circle-question"></i> Help Center
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>My Patients</h1>
+                <p>Track progress, session history &amp; patient reviews</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary strip -->
+    <div class="summary-strip">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <span class="stat-trend trend-up">+3</span>
+            </div>
+            <div class="stat-value" id="statTotal">8</div>
+            <div class="stat-label">Active patients</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <span class="stat-trend trend-up">↑ 12%</span>
+            </div>
+            <div class="stat-value" id="statSessions">67</div>
+            <div class="stat-label">Total sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                <span class="stat-trend trend-neutral">127 reviews</span>
+            </div>
+            <div class="stat-value">4.9</div>
+            <div class="stat-label">Average rating</div>
+        </div>
+    </div>
+
+    <!-- Search row -->
+    <div class="search-row">
+        <div class="search-field">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search patients by name or condition…">
+        </div>
+        <select class="filter-select" id="statusFilter">
+            <option value="all">All patients</option>
+            <option value="active">Active</option>
+            <option value="improving">Improving</option>
+            <option value="high-risk">High risk</option>
+        </select>
+    </div>
+
+    <!-- Layout -->
+    <div class="patients-layout">
+
+        <!-- Patient list -->
+        <div class="patients-list" id="patientsList"></div>
+
+        <!-- Detail panel -->
+        <div class="detail-panel" id="detailPanel">
+            <div class="detail-empty" id="detailEmpty">
+                <div class="detail-empty-icon"><i class="fas fa-user-circle"></i></div>
+                <p>Select a patient to view their progress, session history and reviews.</p>
+            </div>
+
+            <!-- Filled content (hidden until patient selected) -->
+            <div id="detailContent" style="display:none;">
+
+                <div class="panel-header" id="panelHeader"></div>
+
+                <div class="panel-tabs" id="panelTabs">
+                    <button class="panel-tab active" data-tab="overview">Overview</button>
+                    <button class="panel-tab" data-tab="sessions">Sessions</button>
+                    <button class="panel-tab" data-tab="reviews">Reviews</button>
+                </div>
+
+                <div class="panel-body">
+                    <div class="tab-pane active" id="tab-overview"></div>
+                    <div class="tab-pane"        id="tab-sessions"></div>
+                    <div class="tab-pane"        id="tab-reviews"></div>
+                </div>
+
+                <div class="panel-actions" id="panelActions"></div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+
+<script>
+/* ─────────────────────────────────
+   DATA
+───────────────────────────────── */
+const PATIENTS = [
+    {
+        id: 1, initials: 'MA', name: 'Mohammed Amrani', age: 32,
+        condition: 'Anxiety & Stress', status: 'active',
+        sessions: 8, totalSessions: 12, progress: 75,
+        nextSession: 'May 28, 2026', lastNote: 'Patient is making good progress with breathing techniques. Anxiety levels are decreasing significantly. Homework: 10 min mindfulness before sleep.',
+        noteDate: 'May 21',
+        sessionHistory: [
+            { date:'2026-05-21', type:'video', title:'Week 8 – Follow-up', note:'Reviewed breathing techniques. Patient more in control.' },
+            { date:'2026-05-14', type:'audio', title:'Week 7 – Check-in',  note:'Discussed triggers. Introduced thought recording.' },
+            { date:'2026-05-07', type:'video', title:'Week 6 – CBT session',note:'Cognitive restructuring exercises introduced.' },
+        ],
+        reviews: [
+            { stars: 5, text: 'Dr. Benamar is incredibly understanding and helped me manage my anxiety step by step. I feel like a completely different person after 8 sessions.', date: 'May 2026' },
+        ]
+    },
+    {
+        id: 2, initials: 'LK', name: 'Leila Khelifa', age: 28,
+        condition: 'Depression', status: 'improving',
+        sessions: 5, totalSessions: 8, progress: 60,
+        nextSession: 'May 27, 2026', lastNote: 'Patient completed behavioral activation tasks. Slight but consistent improvement in mood. Assigned thought records.',
+        noteDate: 'May 20',
+        sessionHistory: [
+            { date:'2026-05-20', type:'video', title:'Week 5 – Mood tracking', note:'Behavioral activation reviewed. Noticeable uplift.' },
+            { date:'2026-05-13', type:'audio', title:'Week 4 – Thought records', note:'Introduced negative thought patterns work.' },
+        ],
+        reviews: [
+            { stars: 5, text: 'I was very skeptical at first but Dr. Benamar made me feel safe and unjudged. The online format works perfectly for me.', date: 'May 2026' },
+            { stars: 4, text: 'Very attentive and professional. Always listens carefully before offering advice.', date: 'Apr 2026' },
+        ]
+    },
+    {
+        id: 3, initials: 'SM', name: 'Sarah Moussaoui', age: 35,
+        condition: 'Stress Management', status: 'improving',
+        sessions: 12, totalSessions: 15, progress: 85,
+        nextSession: 'May 26, 2026', lastNote: 'Excellent progress. Sleep improved noticeably. Patient has implemented healthy work boundaries.',
+        noteDate: 'May 19',
+        sessionHistory: [
+            { date:'2026-05-19', type:'audio', title:'Week 12 – Review',     note:'Progressive muscle relaxation working well.' },
+            { date:'2026-05-12', type:'audio', title:'Week 11 – Boundaries', note:'Time management and boundary setting discussed.' },
+            { date:'2026-05-05', type:'video', title:'Week 10 – Deep work',  note:'Mindfulness integration into daily routine.' },
+        ],
+        reviews: [
+            { stars: 5, text: 'RAHA and Dr. Benamar literally changed how I deal with work stress. I sleep better, communicate better, and feel in control again.', date: 'May 2026' },
+        ]
+    },
+    {
+        id: 4, initials: 'YD', name: 'Youssef Djebbari', age: 41,
+        condition: 'Trauma Recovery', status: 'high-risk',
+        sessions: 4, totalSessions: 10, progress: 35,
+        nextSession: 'May 25, 2026', lastNote: 'Patient responded well to grounding techniques. Safety plan established. Monitoring closely.',
+        noteDate: 'May 18',
+        sessionHistory: [
+            { date:'2026-05-18', type:'video', title:'Week 4 – Grounding',   note:'Introduced grounding techniques. Patient calmer.' },
+            { date:'2026-05-11', type:'video', title:'Week 3 – Safety plan', note:'Established safety plan and coping strategies.' },
+        ],
+        reviews: []
+    },
+    {
+        id: 5, initials: 'AL', name: 'Amina Lounis', age: 29,
+        condition: 'Self-Esteem', status: 'active',
+        sessions: 15, totalSessions: 18, progress: 90,
+        nextSession: 'May 29, 2026', lastNote: 'Significant improvement in self-perception. Patient reports increased confidence in social situations.',
+        noteDate: 'May 22',
+        sessionHistory: [
+            { date:'2026-05-22', type:'video', title:'Week 15 – Confidence', note:'Core beliefs reviewed. Strong positive shift noted.' },
+            { date:'2026-05-15', type:'audio', title:'Week 14 – Affirmations', note:'Daily self-talk exercises proving effective.' },
+        ],
+        reviews: [
+            { stars: 5, text: 'After 15 sessions I barely recognise how I used to think about myself. Dr. Benamar has a gift for making you see your own worth.', date: 'May 2026' },
+            { stars: 5, text: 'Incredibly warm and professional. The platform is very easy to use and sessions always start on time.', date: 'Mar 2026' },
+        ]
+    },
+    {
+        id: 6, initials: 'KB', name: 'Karim Benaissa', age: 45,
+        condition: 'Burnout', status: 'active',
+        sessions: 3, totalSessions: 6, progress: 40,
+        nextSession: 'May 24, 2026', lastNote: 'Workload management strategies introduced. Patient identifying major stressors.',
+        noteDate: 'May 17',
+        sessionHistory: [
+            { date:'2026-05-17', type:'video', title:'Week 3 – Workload',     note:'Prioritisation strategies discussed.' },
+            { date:'2026-05-10', type:'video', title:'Week 2 – Stressors',    note:'Major stressors mapped and categorised.' },
+        ],
+        reviews: []
+    },
+    {
+        id: 7, initials: 'NF', name: 'Nadia Ferhat', age: 26,
+        condition: 'Panic Disorder', status: 'active',
+        sessions: 6, totalSessions: 10, progress: 55,
+        nextSession: 'May 26, 2026', lastNote: 'Breathing retraining effective. Patient managing panic episodes better.',
+        noteDate: 'May 20',
+        sessionHistory: [
+            { date:'2026-05-20', type:'video', title:'Week 6 – Breathing',    note:'Diaphragmatic breathing now habitual.' },
+            { date:'2026-05-13', type:'audio', title:'Week 5 – Exposure',     note:'Gradual exposure hierarchy introduced.' },
+        ],
+        reviews: [
+            { stars: 4, text: 'I was terrified of online therapy but Dr. Benamar made it feel completely natural. My panic attacks are much less frequent now.', date: 'May 2026' },
+        ]
+    },
+    {
+        id: 8, initials: 'RB', name: 'Rachid Belkacem', age: 38,
+        condition: 'Relationship Issues', status: 'improving',
+        sessions: 7, totalSessions: 8, progress: 80,
+        nextSession: 'May 28, 2026', lastNote: 'Communication skills improved. Patient and partner report fewer conflicts.',
+        noteDate: 'May 21',
+        sessionHistory: [
+            { date:'2026-05-21', type:'audio', title:'Week 7 – Communication', note:'Active listening exercises done with partner.' },
+            { date:'2026-05-14', type:'video', title:'Week 6 – Conflict',      note:'Healthy conflict resolution techniques practiced.' },
+        ],
+        reviews: [
+            { stars: 5, text: 'My relationship has improved dramatically. Dr. Benamar gives very practical tools, not just theory. Highly recommend.', date: 'May 2026' },
+        ]
+    },
+];
+
+/* ─────────────────────────────────
+   STATE
+───────────────────────────────── */
+let selectedPatient = null;
+let activeTab = 'overview';
+let currentFilter = 'all';
+let searchQuery   = '';
+
+/* ─────────────────────────────────
+   HELPERS
+───────────────────────────────── */
+const STATUS_CONFIG = {
+    'active':    { dot: 'dot-active',    label: 'Active'    },
+    'improving': { dot: 'dot-improving', label: 'Improving' },
+    'high-risk': { dot: 'dot-risk',      label: 'High risk' },
+};
+
+function fmtDate(ds) {
+    const d = new Date(ds + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+}
+
+function stars(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
+
+/* ─────────────────────────────────
+   RENDER LIST
+───────────────────────────────── */
+function renderList() {
+    const q = searchQuery.toLowerCase();
+    const filtered = PATIENTS.filter(p => {
+        const matchSearch = p.name.toLowerCase().includes(q) || p.condition.toLowerCase().includes(q);
+        const matchFilter = currentFilter === 'all' || p.status === currentFilter;
+        return matchSearch && matchFilter;
+    });
+
+    const list = document.getElementById('patientsList');
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div class="empty-list">
+                <div class="empty-list-icon"><i class="fas fa-users"></i></div>
+                <h3>No patients found</h3>
+                <p>Try adjusting your search or filter.</p>
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(p => {
+        const sc = STATUS_CONFIG[p.status];
+        const isSel = selectedPatient && selectedPatient.id === p.id;
+        return `
+        <div class="patient-row${isSel?' selected':''}" onclick="selectPatient(${p.id})">
+            <div class="p-avatar">${p.initials}</div>
+            <div class="p-info">
+                <div class="p-name">${p.name}</div>
+                <div class="p-meta">
+                    <span class="p-status-dot ${sc.dot}"></span>
+                    <span class="p-cond">${p.condition}</span>
+                    <span class="p-sessions-count">${p.sessions} sessions</span>
+                </div>
+            </div>
+            <div class="p-progress-wrap">
+                <div class="p-prog-bar"><div class="p-prog-fill" style="width:${p.progress}%"></div></div>
+                <div class="p-prog-pct">${p.progress}%</div>
+            </div>
+            <i class="fas fa-chevron-right p-chevron"></i>
+        </div>`;
+    }).join('');
+
+    // Update summary counts
+    document.getElementById('statTotal').textContent    = PATIENTS.length;
+    document.getElementById('statSessions').textContent = PATIENTS.reduce((s,p) => s+p.sessions, 0);
+}
+
+/* ─────────────────────────────────
+   SELECT PATIENT
+───────────────────────────────── */
+function selectPatient(id) {
+    selectedPatient = PATIENTS.find(p => p.id === id);
+    activeTab = 'overview';
+    renderList();
+    renderDetail();
+}
+
+/* ─────────────────────────────────
+   RENDER DETAIL PANEL
+───────────────────────────────── */
+function renderDetail() {
+    if (!selectedPatient) return;
+    const p = selectedPatient;
+    const sc = STATUS_CONFIG[p.status];
+
+    document.getElementById('detailEmpty').style.display   = 'none';
+    document.getElementById('detailContent').style.display = 'block';
+
+    /* Header */
+    document.getElementById('panelHeader').innerHTML = `
+        <div class="panel-avatar">${p.initials}</div>
+        <div class="panel-header-info">
+            <h3>${p.name}</h3>
+            <p>${p.age} yrs · ${p.condition} · <span style="color:${p.status==='high-risk'?'#f87171':p.status==='improving'?'var(--gold)':'var(--green)'};">${sc.label}</span></p>
+        </div>`;
+
+    /* Tabs */
+    const reviewCount = p.reviews.length;
+    document.querySelectorAll('.panel-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === activeTab);
+        if (t.dataset.tab === 'reviews') {
+            t.textContent = `Reviews${reviewCount > 0 ? ` (${reviewCount})` : ''}`;
+        }
+    });
+
+    /* Overview tab */
+    document.getElementById('tab-overview').innerHTML = `
+        <div class="detail-stat-row">
+            <div class="d-stat">
+                <div class="d-stat-val">${p.sessions}</div>
+                <div class="d-stat-lbl">Sessions</div>
+            </div>
+            <div class="d-stat">
+                <div class="d-stat-val">${p.progress}%</div>
+                <div class="d-stat-lbl">Progress</div>
+            </div>
+            <div class="d-stat">
+                <div class="d-stat-val">${p.totalSessions - p.sessions}</div>
+                <div class="d-stat-lbl">Remaining</div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <div class="detail-section-label">Treatment progress</div>
+            <div class="progress-item">
+                <div class="prog-meta"><span>Overall improvement</span><span>${p.progress}%</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${p.progress}%"></div></div>
+            </div>
+            <div class="progress-item" style="margin-top:8px;">
+                <div class="prog-meta"><span>Sessions completed</span><span>${Math.round(p.sessions/p.totalSessions*100)}%</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${Math.round(p.sessions/p.totalSessions*100)}%"></div></div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <div class="detail-section-label">Next session</div>
+            <div style="font-size:0.82rem;color:var(--green);font-weight:600;background:var(--green-pale);padding:8px 12px;border-radius:10px;">
+                <i class="fas fa-calendar-alt" style="margin-right:6px;font-size:0.75rem;"></i>${p.nextSession}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <div class="detail-section-label">Latest note · ${p.noteDate}</div>
+            <div class="note-bubble">
+                <div class="note-bubble-text">"${p.lastNote}"</div>
+            </div>
+        </div>`;
+
+    /* Sessions tab */
+    document.getElementById('tab-sessions').innerHTML = p.sessionHistory.map(s => `
+        <div class="session-history-item">
+            <div class="sh-date-block">
+                <div class="sh-day">${new Date(s.date+'T00:00:00').getDate()}</div>
+                <div class="sh-month">${new Date(s.date+'T00:00:00').toLocaleDateString('en-US',{month:'short'})}</div>
+            </div>
+            <div class="sh-info">
+                <div class="sh-title">${s.title}</div>
+                <div class="sh-note">${s.note}</div>
+                <span class="sh-type-pill ${s.type==='video'?'pill-video':'pill-audio'}">
+                    <i class="fas ${s.type==='video'?'fa-video':'fa-headphones'}" style="font-size:.55rem;margin-right:3px;"></i>${s.type==='video'?'Video':'Audio'}
+                </span>
+            </div>
+        </div>`).join('');
+
+    /* Reviews tab */
+    if (p.reviews.length === 0) {
+        document.getElementById('tab-reviews').innerHTML = `
+            <div class="no-reviews">
+                <i class="fas fa-star"></i>
+                <p>No reviews yet from this patient.</p>
+            </div>`;
+    } else {
+        document.getElementById('tab-reviews').innerHTML = p.reviews.map(r => `
+            <div class="review-item">
+                <div class="review-stars">${stars(r.stars)}</div>
+                <div class="review-text">"${r.text}"</div>
+                <div class="review-meta">${r.date}</div>
+            </div>`).join('');
+    }
+
+    /* Actions */
+    document.getElementById('panelActions').innerHTML = `
+        <a href="therapistlobby.html" class="panel-btn panel-btn-primary">
+            <i class="fas fa-video" style="font-size:.7rem;"></i> Join session
+        </a>
+        <a href="therapist-session-notes.html" class="panel-btn panel-btn-ghost">
+            <i class="fas fa-pen-nib" style="font-size:.7rem;"></i> Add note
+        </a>`;
+
+    /* Activate correct tab pane */
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === 'tab-' + activeTab);
+    });
+}
+
+/* ─────────────────────────────────
+   TAB SWITCHING
+───────────────────────────────── */
+document.getElementById('panelTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.panel-tab');
+    if (!btn || !selectedPatient) return;
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.toggle('active', pane.id === 'tab-' + activeTab));
+});
+
+/* ─────────────────────────────────
+   SEARCH & FILTER
+───────────────────────────────── */
+document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    renderList();
+});
+
+document.getElementById('statusFilter').addEventListener('change', e => {
+    currentFilter = e.target.value;
+    renderList();
+});
+
+/* ─────────────────────────────────
+   MOBILE SIDEBAR
+───────────────────────────────── */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ─────────────────────────────────
+   INIT
+───────────────────────────────── */
+renderList();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Complete Your Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="onboarding.css">
+    <style>
+        /* ── Page-specific: max-width ── */
+        .page-wrap { max-width: 580px; }
+
+        /* ── Path cards (step 3) ── */
+        .path-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .path-card {
+            border: 2px solid var(--border-mid);
+            border-radius: var(--radius);
+            padding: 1.25rem 1rem;
+            cursor: pointer; text-align: center;
+            transition: all 0.22s; background: white;
+            position: relative; user-select: none;
+        }
+        .path-card:hover  { border-color: var(--green); background: var(--green-pale); }
+        .path-card.selected {
+            border-color: var(--green); background: var(--green-pale);
+            box-shadow: 0 0 0 3px rgba(74,112,67,0.1);
+        }
+        .check-mark {
+            position: absolute; top: 10px; right: 10px;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: var(--green); color: white;
+            font-size: 0.6rem;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: scale(0);
+            transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+        }
+        .path-card.selected .check-mark { opacity: 1; transform: scale(1); }
+        .path-rec {
+            display: inline-block;
+            background: var(--green); color: white;
+            font-size: 0.6rem; font-weight: 700;
+            padding: 2px 8px; border-radius: 20px;
+            margin-bottom: 0.75rem; letter-spacing: 0.04em;
+        }
+        .path-icon {
+            width: 46px; height: 46px; border-radius: 16px;
+            background: var(--green-soft); color: var(--green);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem; margin: 0 auto 0.75rem;
+            transition: all 0.22s;
+        }
+        .path-card.selected .path-icon,
+        .path-card:hover    .path-icon { background: var(--green); color: white; }
+        .path-card h4 { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+        .path-card p  { font-size: 0.72rem; color: var(--text-muted); line-height: 1.45; }
+        .path-features { margin-top: 0.85rem; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+        .path-feat { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--text-muted); }
+        .path-feat i { color: var(--green); font-size: 0.65rem; width: 12px; }
+
+        /* ── Responsive (page-specific additions) ── */
+        @media (max-width: 600px) {
+            .path-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+    <a href="homepage.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="nav-logo-text">RAHA</span>
+    </a>
+    <span class="nav-right">Already have an account? <a href="login.html">Log in</a></span>
+</nav>
+
+<!-- ── Steps bar ── -->
+<div class="steps-bar">
+    <div class="steps-inner">
+        <div class="step-item active" id="stepItem0">
+            <span class="step-label"><span class="step-dot">1</span> About you</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" id="stepItem1">
+            <span class="step-label"><span class="step-dot">2</span> Your needs</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" id="stepItem2">
+            <span class="step-label"><span class="step-dot">3</span> Preferences</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Page content ── -->
+<div class="page-wrap">
+
+    <!-- ═══════════════════════════════
+         STEP 1 — About you
+    ═══════════════════════════════ -->
+    <div class="step-section active" id="section0">
+
+        <div class="section-head">
+            <h1>About you</h1>
+            <p>A few personal details so we can match you with the right therapist.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-user"></i> Basic information</p>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Date of birth</label>
+                        <input type="date" class="field-input" id="dob">
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Gender</label>
+                        <select class="field-select" id="gender">
+                            <option value="">Select</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="non-binary">Non-binary</option>
+                            <option value="prefer-not">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-map-marker-alt"></i> Location &amp; work</p>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">City</label>
+                        <input type="text" class="field-input" id="city" placeholder="e.g., Algiers, Oran…">
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Occupation</label>
+                        <input type="text" class="field-input" id="occupation" placeholder="Your profession">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-heart"></i> Marital status</p>
+                <div class="pill-group" id="maritalGroup">
+                    <button type="button" class="pill" data-val="single">Single</button>
+                    <button type="button" class="pill" data-val="married">Married</button>
+                    <button type="button" class="pill" data-val="divorced">Divorced</button>
+                    <button type="button" class="pill" data-val="widowed">Widowed</button>
+                    <button type="button" class="pill" data-val="in-relationship">In a relationship</button>
+                </div>
+                <input type="hidden" id="maritalStatus">
+            </div>
+        </div>
+
+        <div class="err-hint" id="err0"></div>
+
+        <div class="nav-btns">
+            <button type="button" class="btn-next" onclick="goNext(0)">
+                Continue <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════
+         STEP 2 — Your needs
+    ═══════════════════════════════ -->
+    <div class="step-section" id="section1">
+
+        <div class="section-head">
+            <h1>Your needs</h1>
+            <p>Help us understand what you're going through so we find the right specialist.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-clipboard"></i> Therapy experience</p>
+                <div class="pill-group" id="therapyGroup">
+                    <button class="pill" data-val="first-time">First time</button>
+                    <button class="pill" data-val="previous">I've had therapy before</button>
+                    <button class="pill" data-val="currently">Currently in therapy</button>
+                </div>
+                <input type="hidden" id="therapyExperience">
+
+                <!-- Only shown when "previous" is selected -->
+                <div id="prevTherapyWrap" style="display:none; margin-top:0.85rem;">
+                    <textarea class="field-textarea" id="previousTherapyText"
+                        placeholder="What type of therapy did you try? How was your experience?"></textarea>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    What are you seeking help for?
+                    <span class="opt">Select all that apply</span>
+                </p>
+                <div class="chip-group" id="symptomsGroup">
+                    <button class="chip" data-val="anxiety">Anxiety</button>
+                    <button class="chip" data-val="depression">Depression</button>
+                    <button class="chip" data-val="stress">Stress</button>
+                    <button class="chip" data-val="trauma">Trauma / PTSD</button>
+                    <button class="chip" data-val="grief">Grief &amp; Loss</button>
+                    <button class="chip" data-val="relationships">Relationship issues</button>
+                    <button class="chip" data-val="self-esteem">Self-esteem</button>
+                    <button class="chip" data-val="burnout">Burnout</button>
+                    <button class="chip" data-val="sleep">Sleep issues</button>
+                </div>
+                <input type="hidden" id="symptoms">
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-gauge-simple"></i> How severe are your symptoms right now?</p>
+                <div class="pill-group" id="severityGroup">
+                    <button class="pill" data-val="mild">🌿 Mild</button>
+                    <button class="pill" data-val="moderate">🍃 Moderate</button>
+                    <button class="pill" data-val="severe">⚠️ Severe</button>
+                    <button class="pill" data-val="crisis">🆘 In crisis</button>
+                </div>
+                <input type="hidden" id="severity">
+            </div>
+        </div>
+
+        <div class="err-hint" id="err1"></div>
+
+        <div class="nav-btns">
+            <button type="button" class="btn-prev" onclick="goBack(1)">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-next" onclick="goNext(1)">
+                Continue <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════
+         STEP 3 — Preferences
+    ═══════════════════════════════ -->
+    <div class="step-section" id="section2">
+
+        <div class="section-head">
+            <h1>Your preferences</h1>
+            <p>Last step — tell us how you'd like to find and connect with your therapist.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-globe"></i> Session preferences</p>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Preferred language</label>
+                        <select class="field-select" id="preferredLanguage">
+                            <option value="">Select language</option>
+                            <option value="arabic">العربية (Arabic)</option>
+                            <option value="french">Français (French)</option>
+                            <option value="english">English</option>
+                            <option value="bilingual">Bilingual (Arabic / French)</option>
+                        </select>
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Therapist gender</label>
+                        <select class="field-select" id="preferredGender">
+                            <option value="">No preference</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-video"></i> Session format</p>
+                <div class="pill-group" id="formatGroup">
+                    <button class="pill" data-val="video">📹 Video call</button>
+                    <button class="pill" data-val="voice">🎙️ Voice call</button>
+                    <button class="pill" data-val="chat">💬 Text chat</button>
+                </div>
+                <input type="hidden" id="sessionFormat">
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label">
+                    <i class="fas fa-wallet"></i> Budget per session
+                    <span class="opt">(optional)</span>
+                </p>
+                <div class="pill-group" id="budgetGroup">
+                    <button class="pill" data-val="500">500 DA</button>
+                    <button class="pill" data-val="1000">1,000 DA</button>
+                    <button class="pill" data-val="1500">1,500 DA</button>
+                </div>
+                <input type="hidden" id="budget">
+            </div>
+        </div>
+
+        <!-- How to find therapist -->
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-route"></i> How would you like to find your therapist?</p>
+                <div class="path-cards">
+
+                    <div class="path-card" id="pathAI" onclick="selectPath('ai')">
+                        <div class="check-mark"><i class="fas fa-check"></i></div>
+                        <div class="path-rec">★ Recommended</div>
+                        <div class="path-icon"><i class="fas fa-microphone-alt"></i></div>
+                        <h4>AI Voice Assistant</h4>
+                        <p>Short voice chat — our AI finds the best match for you.</p>
+                        <div class="path-features">
+                            <div class="path-feat"><i class="fas fa-check-circle"></i> Personalised matching</div>
+                            <div class="path-feat"><i class="fas fa-check-circle"></i> Takes 3–5 min</div>
+                            <div class="path-feat"><i class="fas fa-check-circle"></i> 100% confidential</div>
+                        </div>
+                    </div>
+
+                    <div class="path-card" id="pathBrowse" onclick="selectPath('browse')">
+                        <div class="check-mark"><i class="fas fa-check"></i></div>
+                        <div class="path-icon"><i class="fas fa-search"></i></div>
+                        <h4>Browse Therapists</h4>
+                        <p>Explore all verified therapists and choose yourself.</p>
+                        <div class="path-features">
+                            <div class="path-feat"><i class="fas fa-check-circle"></i> Filter by specialty</div>
+                            <div class="path-feat"><i class="fas fa-check-circle"></i> Read profiles &amp; reviews</div>
+                            <div class="path-feat"><i class="fas fa-check-circle"></i> Book instantly</div>
+                        </div>
+                    </div>
+
+                </div>
+                <input type="hidden" id="therapistPath">
+            </div>
+        </div>
+
+        <!-- Emergency disclaimer -->
+        <div class="check-row">
+            <input type="checkbox" id="emergencyConsent">
+            <label for="emergencyConsent">
+                I understand that RAHA is <strong>not an emergency service</strong>.
+                In a crisis I will call emergency services immediately —
+                Police: 17 · Ambulance: 14.
+            </label>
+        </div>
+
+        <div class="err-hint" id="err2"></div>
+
+        <div class="nav-btns">
+            <button type="button" class="btn-prev" onclick="goBack(2)">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-submit" onclick="submitForm()">
+                Get Started <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+</div><!-- /page-wrap -->
+
+
+<script src="auth-client.js"></script>
+<script>
+/* ─────────────────────────────────────────
+   STATE
+────────────────────────────────────────── */
+let currentStep      = 0;
+let selectedMarital  = null;
+let selectedTherapy  = null;
+let selectedSeverity = null;
+let selectedFormat   = null;
+let selectedBudget   = null;
+let selectedSymptoms = [];
+let selectedPath     = null;
+
+/* ─────────────────────────────────────────
+   WIRE UP CONTROLS  (shared factories)
+────────────────────────────────────────── */
+function setupSinglePills(groupId, hiddenId, onSelect) {
+    const group = document.getElementById(groupId);
+    if (!group) return;
+
+    group.querySelectorAll('.pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+            group.querySelectorAll('.pill').forEach(other => other.classList.remove('selected'));
+            pill.classList.add('selected');
+            document.getElementById(hiddenId).value = pill.dataset.val;
+            if (typeof onSelect === 'function') onSelect(pill.dataset.val);
+        });
+    });
+}
+
+function setupMultiChips(groupId, hiddenId, stateArr) {
+    const group = document.getElementById(groupId);
+    if (!group) return;
+
+    group.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const val = chip.dataset.val;
+            if (chip.classList.contains('selected')) {
+                chip.classList.remove('selected');
+                const idx = stateArr.indexOf(val);
+                if (idx > -1) stateArr.splice(idx, 1);
+            } else {
+                chip.classList.add('selected');
+                stateArr.push(val);
+            }
+            document.getElementById(hiddenId).value = stateArr.join(', ');
+        });
+    });
+}
+
+setupSinglePills('maritalGroup',  'maritalStatus',     v => selectedMarital  = v);
+setupSinglePills('severityGroup', 'severity',          v => selectedSeverity = v);
+setupSinglePills('formatGroup',   'sessionFormat',     v => selectedFormat   = v);
+setupSinglePills('budgetGroup',   'budget',            v => selectedBudget   = v);
+
+setupSinglePills('therapyGroup', 'therapyExperience', v => {
+    selectedTherapy = v;
+    document.getElementById('prevTherapyWrap').style.display =
+        v === 'previous' ? 'block' : 'none';
+});
+
+setupMultiChips('symptomsGroup', 'symptoms', selectedSymptoms);
+
+/* ─────────────────────────────────────────
+   PATH SELECTION
+────────────────────────────────────────── */
+function selectPath(path) {
+    selectedPath = path;
+    document.getElementById('pathAI').classList.toggle('selected',     path === 'ai');
+    document.getElementById('pathBrowse').classList.toggle('selected', path === 'browse');
+    document.getElementById('therapistPath').value = path;
+}
+window.selectPath = selectPath;
+
+/* ─────────────────────────────────────────
+   STEP NAVIGATION / ERRORS
+────────────────────────────────────────── */
+function showErr(step, msg) {
+    const errEl = document.getElementById('err' + step);
+    if (!errEl) return;
+    errEl.textContent = msg;
+}
+
+function clearErr(step) {
+    const errEl = document.getElementById('err' + step);
+    if (!errEl) return;
+    errEl.textContent = '';
+}
+
+function updateStepBar(step) {
+    for (let i = 0; i < 3; i++) {
+        const item = document.getElementById('stepItem' + i);
+        if (!item) continue;
+        item.classList.toggle('active', i === step);
+        item.classList.toggle('done', i < step);
+    }
+}
+
+function goNext(fromStep) {
+    if (!validate(fromStep)) return;
+
+    const currentSection = document.getElementById('section' + fromStep);
+    const nextSection = document.getElementById('section' + (fromStep + 1));
+    if (!currentSection || !nextSection) return;
+
+    currentSection.classList.remove('active', 'going-back');
+    nextSection.classList.add('active');
+    currentStep = fromStep + 1;
+    updateStepBar(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack(fromStep) {
+    const currentSection = document.getElementById('section' + fromStep);
+    const prevSection = document.getElementById('section' + (fromStep - 1));
+    if (!currentSection || !prevSection) return;
+
+    currentSection.classList.remove('active');
+    prevSection.classList.add('active', 'going-back');
+    currentStep = fromStep - 1;
+    updateStepBar(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.showErr = showErr;
+window.clearErr = clearErr;
+window.goNext = goNext;
+window.goBack = goBack;
+
+function fadeAndRedirect(url, delay = 350) {
+    document.body.style.transition = 'opacity 0.35s ease';
+    document.body.style.opacity = '0';
+    setTimeout(() => {
+        window.location.href = url;
+    }, delay);
+}
+
+/* ─────────────────────────────────────────
+   VALIDATION
+────────────────────────────────────────── */
+function validate(step) {
+    clearErr(step);
+
+    if (step === 0) {
+        if (!document.getElementById('dob').value)
+            return showErr(0, 'Please enter your date of birth.'), false;
+        if (!document.getElementById('gender').value)
+            return showErr(0, 'Please select your gender.'), false;
+        if (!document.getElementById('city').value.trim())
+            return showErr(0, 'Please enter your city.'), false;
+        if (!document.getElementById('occupation').value.trim())
+            return showErr(0, 'Please enter your occupation.'), false;
+        if (!selectedMarital)
+            return showErr(0, 'Please select your marital status.'), false;
+    }
+
+    if (step === 1) {
+        if (!selectedTherapy)
+            return showErr(1, 'Please indicate your therapy experience.'), false;
+        if (selectedSymptoms.length === 0)
+            return showErr(1, 'Please select at least one area you need help with.'), false;
+        if (!selectedSeverity)
+            return showErr(1, 'Please select your current symptom severity.'), false;
+    }
+
+    if (step === 2) {
+        if (!document.getElementById('preferredLanguage').value)
+            return showErr(2, 'Please select your preferred language.'), false;
+        if (!selectedPath)
+            return showErr(2, "Please choose how you'd like to find your therapist."), false;
+        if (!document.getElementById('emergencyConsent').checked)
+            return showErr(2, 'Please acknowledge the emergency disclaimer to continue.'), false;
+    }
+
+    return true;
+}
+
+
+async function submitForm() {
+    if (!validate(2)) return;
+    const patientData = {
+        dob:                 document.getElementById('dob').value,
+        gender:              document.getElementById('gender').value,
+        city:                document.getElementById('city').value.trim(),
+        occupation:          document.getElementById('occupation').value.trim(),
+        maritalStatus:       document.getElementById('maritalStatus').value,
+        therapyExperience:   document.getElementById('therapyExperience').value,
+        previousTherapyText: document.getElementById('previousTherapyText').value,
+        symptoms:            document.getElementById('symptoms').value,
+        severity:            document.getElementById('severity').value,
+        preferredLanguage:   document.getElementById('preferredLanguage').value,
+        preferredGender:     document.getElementById('preferredGender').value,
+        sessionFormat:       document.getElementById('sessionFormat').value,
+        budget:              document.getElementById('budget').value,
+        therapistPath:       selectedPath
+    };
+
+    
+    localStorage.setItem('patientData', JSON.stringify(patientData));
+
+    
+    try {
+        const raw = localStorage.getItem('currentUser');
+        if (raw) {
+            const user = JSON.parse(raw);
+            localStorage.setItem('currentUser', JSON.stringify({ ...user, ...patientData, onboardingDone: true }));
+        } else {
+            
+            localStorage.setItem('currentUser', JSON.stringify({ ...patientData, onboardingDone: true }));
+        }
+    } catch (e) {}
+
+    
+    try {
+        await window.RAHAAuth.savePatientProfile(patientData);
+    } catch (e) {
+       
+    }
+
+    
+    if (selectedPath === 'browse') {
+        fadeAndRedirect('ourtherapists.html');
+    } else if (selectedPath === 'ai') {
+        fadeAndRedirect('ai-assistant.html');
+    } else {
+        fadeAndRedirect('patientdashboard.html');
+    }
+}
+window.submitForm = submitForm;
+</script>
+</body>
+</html>

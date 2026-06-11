@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHA | Application Under Review</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+    --green:      #4A7043;
+    --green-pale: #f0f5ee;
+    --gold:       #bc9e6c;
+    --bg:         #FAF7F2;
+    --text:       #1a2518;
+    --text-muted: #8a9e87;
+    --border:     rgba(74,112,67,0.12);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(26,37,24,0.08);
+}
+
+.logo {
+    display: inline-flex; align-items: center; gap: 9px;
+    text-decoration: none; margin-bottom: 2rem;
+}
+.logo-icon {
+    width: 36px; height: 36px; background: var(--green);
+    border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; color: white; font-size: 1rem;
+}
+.logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; color: var(--green);
+}
+
+.status-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--green-pale);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.8rem; color: var(--green);
+}
+.status-icon.approved {
+    background: #e8f5e9; color: #2e7d32;
+}
+
+h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem; color: var(--text);
+    letter-spacing: -0.02em; margin-bottom: 0.75rem;
+}
+
+.subtitle {
+    font-size: 0.88rem; color: var(--text-muted);
+    line-height: 1.65; margin-bottom: 2rem;
+}
+
+.steps {
+    background: var(--green-pale);
+    border-radius: 14px; padding: 1.25rem 1.5rem;
+    text-align: left; margin-bottom: 2rem;
+}
+.step {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.82rem; color: var(--text);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(74,112,67,0.1);
+}
+.step:last-child { border-bottom: none; }
+.step-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--green); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.62rem; font-weight: 700; flex-shrink: 0;
+}
+.step-dot.pending { background: var(--gold); }
+.step-dot.done    { background: #2e7d32; }
+
+.name-badge {
+    font-size: 0.82rem; color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+.name-badge strong { color: var(--text); }
+
+.btn-logout {
+    width: 100%; padding: 0.85rem;
+    background: var(--green); color: white;
+    border: none; border-radius: 14px;
+    font-family: inherit; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+}
+.btn-logout:hover { background: #3d5e36; }
+
+.note {
+    font-size: 0.72rem; color: var(--text-muted);
+    margin-top: 1rem; line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <a href="homepage.html" class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="logo-text">RAHA</span>
+    </a>
+
+    <div class="status-icon" id="statusIcon">
+        <i class="fas fa-hourglass-half"></i>
+    </div>
+
+    <h1 id="statusTitle">Application Under Review</h1>
+    <p class="subtitle" id="statusSubtitle">
+        Your application has been submitted successfully. Our team is reviewing your credentials and will notify you once verified — usually within 24–48 hours.
+    </p>
+
+    <div class="name-badge">Signed in as <strong id="therapistName">—</strong></div>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-dot done"><i class="fas fa-check" style="font-size:.55rem;"></i></div>
+            <span>Profile & documents submitted</span>
+        </div>
+        <div class="step">
+            <div class="step-dot pending" id="step2dot">2</div>
+            <span id="step2text">Admin review in progress</span>
+        </div>
+        <div class="step">
+            <div class="step-dot" id="step3dot" style="background:var(--text-muted);">3</div>
+            <span>Choose your plan &amp; start seeing patients</span>
+        </div>
+    </div>
+
+    <button class="btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Sign out
+    </button>
+
+    <p class="note">Once approved, sign back in and you'll be guided to choose your subscription plan.</p>
+</div>
+
+<script src="auth-client.js"></script>
+<script>
+(async function init() {
+    // Show therapist name from localStorage
+    try {
+        const raw  = localStorage.getItem('currentUser');
+        const user = raw ? JSON.parse(raw) : null;
+        if (user) {
+            const name = ('Dr. ' + (user.last_name || user.firstName || user.first_name || '')).trim();
+            document.getElementById('therapistName').textContent = name || 'Therapist';
+        }
+    } catch {}
+
+    // Also try the API but don't block on it
+    try {
+        const { user } = await window.RAHAAuth.me();
+        const name = ('Dr. ' + (user.last_name || user.first_name || '')).trim();
+        document.getElementById('therapistName').textContent = name;
+
+        // If already approved by backend, redirect immediately
+        if (user.profile?.verification_status === 'approved') {
+            window.location.href = user.subscription_active ? 'therapistdashboard.html' : 'therapistsub.html';
+            return;
+        }
+    } catch {}
+
+    // ── Auto-approve after 5 seconds ──
+    let countdown = 5;
+    const subtitle = document.getElementById('statusSubtitle');
+    subtitle.textContent = `Your application is being reviewed… auto-approving in ${countdown}s.`;
+
+    const timer = setInterval(() => {
+        countdown--;
+        if (countdown > 0) {
+            subtitle.textContent = `Your application is being reviewed… auto-approving in ${countdown}s.`;
+        } else {
+            clearInterval(timer);
+            // Mark as approved in localStorage
+            try {
+                const raw  = localStorage.getItem('currentUser');
+                const user = raw ? JSON.parse(raw) : {};
+                user.profile = { ...(user.profile || {}), verification_status: 'approved' };
+                user.therapistApproved = true;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+            } catch {}
+
+            // Update UI to approved state
+            document.getElementById('statusIcon').innerHTML = '<i class="fas fa-check-circle"></i>';
+            document.getElementById('statusIcon').classList.add('approved');
+            document.getElementById('statusTitle').textContent = 'Application Approved!';
+            subtitle.textContent = 'Congratulations! Your application has been approved. Redirecting you now…';
+            document.getElementById('step2dot').innerHTML = '<i class="fas fa-check" style="font-size:.55rem;"></i>';
+            document.getElementById('step2dot').style.background = '#2e7d32';
+            document.getElementById('step2text').textContent = 'Admin review complete';
+            document.getElementById('step3dot').style.background = 'var(--green)';
+
+            // Redirect after a brief moment so user sees the approved state
+            setTimeout(() => {
+                window.location.href = 'therapistsub.html';
+            }, 1500);
+        }
+    }, 1000);
+})();
+
+async function logout() {
+    try { await window.RAHAAuth.logout(); } catch {}
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('authUser');
+    window.location.href = 'login.html';
+}
+</script>
+</body>
+</html>

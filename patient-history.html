@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | My Sessions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.22);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --red:         #dc2626;
+            --red-pale:    #fef2f2;
+            --red-soft:    #fde8e8;
+            --sidebar-w:   260px;
+            --radius:      18px;
+            --radius-lg:   26px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+            --shadow-lg:   0 20px 60px rgba(26,37,24,0.16);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── Sidebar ─── */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.75rem 1.25rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; margin-bottom: 2.5rem;
+        }
+        .sidebar-logo-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 11px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem; color: var(--green); letter-spacing: -0.02em;
+        }
+        .user-pill {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.7rem 0.9rem; background: var(--green-pale);
+            border-radius: 14px; margin-bottom: 2rem;
+        }
+        .user-avatar {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.8rem; font-weight: 600; flex-shrink: 0;
+        }
+        .user-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .user-info span { font-size: 0.72rem; color: var(--text-muted); }
+
+        .nav-section-label {
+            font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.5rem;
+        }
+        .nav-menu { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.65rem 0.9rem; border-radius: 12px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.875rem; font-weight: 500; transition: all 0.2s ease;
+        }
+        .nav-item i { width: 18px; font-size: 0.95rem; opacity: 0.7; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+        .sidebar-footer { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+
+        /* ─── Main ─── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2.25rem 5rem; }
+
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 2rem; gap: 1rem;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em; line-height: 1.15;
+        }
+        .topbar-title p { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* ─── Summary strip ─── */
+        .summary-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .summary-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.1rem 1.25rem;
+            display: flex; align-items: center; gap: 1rem;
+            transition: all 0.25s ease;
+        }
+        .summary-card:hover {
+            border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px);
+        }
+        .summary-icon {
+            width: 40px; height: 40px; background: var(--green-pale);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; color: var(--green); font-size: 1rem; flex-shrink: 0;
+        }
+        .summary-text .val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem; color: var(--text); line-height: 1; letter-spacing: -0.02em;
+        }
+        .summary-text .lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+
+        /* ─── Progress section ─── */
+        .progress-section {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.5rem 1.75rem; margin-bottom: 1.75rem;
+        }
+        .section-head {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 1.25rem;
+        }
+        .section-head h2 { font-size: 1rem; font-weight: 600; color: var(--text); }
+        .progress-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 2.5rem; }
+        
+        .prog-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .prog-meta .prog-label { font-size: 0.8rem; font-weight: 500; color: var(--text); }
+        .prog-meta .prog-pct { font-size: 0.78rem; font-weight: 600; color: var(--green); }
+        .prog-bar-bg { height: 7px; background: var(--green-pale); border-radius: 10px; overflow: hidden; }
+        .prog-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--green-light));
+            border-radius: 10px; width: 0;
+            transition: width 0.9s cubic-bezier(.4,0,.2,1);
+        }
+
+        /* ─── Filter tabs ─── */
+        .filter-row { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .filter-tab {
+            padding: 0.5rem 1.1rem; background: var(--bg-card);
+            border: 1px solid var(--border-mid); border-radius: 40px;
+            font-size: 0.8rem; font-weight: 500; color: var(--text-mid);
+            cursor: pointer; transition: all 0.2s ease; font-family: 'DM Sans', sans-serif;
+        }
+        .filter-tab:hover { border-color: var(--green); color: var(--green); }
+        .filter-tab.active { background: var(--green); border-color: var(--green); color: white; }
+
+        /* ─── Session list ─── */
+        .sessions-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+        /* ── Session card ── */
+        .session-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+            display: grid; grid-template-columns: auto 1fr auto;
+            gap: 1.25rem; align-items: center;
+            transition: all 0.25s ease; position: relative; overflow: hidden;
+        }
+        .session-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; border-radius: 4px 0 0 4px; background: transparent; transition: background 0.2s;
+        }
+        .session-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateX(4px); }
+        .session-card:hover::before { background: var(--green); }
+        .session-card.upcoming::before { background: var(--green); }
+        .session-card.completed::before { background: var(--green-soft); }
+        .session-card.cancelled::before { background: #e5e7eb; }
+        .session-card.rescheduled::before { background: var(--gold); }
+
+        .date-block {
+            width: 52px; text-align: center; background: var(--green-pale);
+            border-radius: 14px; padding: 0.55rem 0.3rem; flex-shrink: 0;
+        }
+        .date-block.past { background: #f3f4f2; }
+        .date-block.cancelled-bg { background: #f5f5f5; }
+        .date-block.rescheduled-bg { background: var(--gold-pale); }
+        .date-day {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem; color: var(--green); line-height: 1;
+        }
+        .date-block.past .date-day { color: var(--text-muted); }
+        .date-block.cancelled-bg .date-day { color: #9ca3af; }
+        .date-block.rescheduled-bg .date-day { color: var(--gold); }
+        .date-month {
+            font-size: 0.62rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.05em; color: var(--text-muted);
+        }
+
+       
+        .session-top {
+            display: flex; align-items: center; gap: 0.6rem;
+            margin-bottom: 4px; flex-wrap: wrap;
+        }
+        .session-top h3 { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+        .status-pill {
+            font-size: 0.65rem; font-weight: 700;
+            padding: 2px 9px; border-radius: 20px; letter-spacing: 0.02em;
+        }
+        .pill-upcoming  { background: #e8f5e5; color: #2e7030; }
+        .pill-completed { background: #f0f0ee; color: #7a8a77; }
+        .pill-cancelled { background: #f5f5f5; color: #9ca3af; }
+        .pill-rescheduled { background: var(--gold-pale); color: #8a6028; }
+
+        .session-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .meta-item { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+        .meta-item i { font-size: 0.68rem; }
+        .session-condition {
+            font-size: 0.72rem; font-weight: 500; color: var(--green-mid);
+            background: var(--green-pale); padding: 2px 9px; border-radius: 20px;
+        }
+
+        /* cancelled / rescheduled states */
+        .session-card.cancelled .session-top h3 { color: #9ca3af; text-decoration: line-through; }
+        .session-card.cancelled .session-meta { opacity: 0.6; }
+        .session-card.rescheduled .session-condition { background: var(--gold-pale); color: #8a6028; }
+
+        .session-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+        .action-btn {
+            padding: 0.55rem 1rem; border-radius: 30px;
+            font-size: 0.75rem; font-weight: 600; cursor: pointer;
+            text-decoration: none; transition: all 0.2s ease; border: none;
+            font-family: 'DM Sans', sans-serif;
+            display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+        }
+        .btn-join { background: var(--green); color: white; }
+        .btn-join:hover { background: var(--green-mid); transform: scale(1.04); }
+        .btn-notes { background: transparent; color: var(--text-mid); border: 1px solid var(--border-mid); }
+        .btn-notes:hover { background: var(--green-pale); border-color: var(--green); color: var(--green); }
+        .btn-book-again { background: var(--gold-pale); color: #7a6030; border: 1px solid rgba(188,158,108,0.2); }
+        .btn-book-again:hover { background: #f0e5d0; }
+        .btn-reschedule { background: var(--gold-pale); color: #7a6030; border: 1px solid rgba(188,158,108,0.25); }
+        .btn-reschedule:hover { background: #f0e5d0; }
+        .btn-cancel-session { background: transparent; color: #dc2626; border: 1px solid rgba(220,38,38,0.2); }
+        .btn-cancel-session:hover { background: var(--red-pale); border-color: rgba(220,38,38,0.4); }
+
+        /* ─── Empty state ─── */
+        .empty-state {
+            text-align: center; padding: 4rem 2rem; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius-lg);
+        }
+        .empty-state .empty-icon {
+            width: 64px; height: 64px; background: var(--green-pale);
+            border-radius: 20px; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 1.25rem;
+            font-size: 1.6rem; color: var(--green); opacity: 0.6;
+        }
+        .empty-state h3 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+        .empty-state p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+        /* ─── Notes Modal ─── */
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(26,37,24,0.35); backdrop-filter: blur(6px);
+            z-index: 500; display: none; align-items: center;
+            justify-content: center; padding: 1.5rem;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: var(--bg-card); border-radius: var(--radius-lg);
+            width: 100%; max-width: 520px; max-height: 85vh;
+            overflow-y: auto; animation: modalIn 0.25s ease both;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            padding: 1.5rem 1.75rem 1rem; display: flex;
+            justify-content: space-between; align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-header h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem; color: var(--text); letter-spacing: -0.01em;
+        }
+        .modal-header p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+        .modal-close {
+            background: none; border: none; color: var(--text-muted);
+            font-size: 1.1rem; cursor: pointer; padding: 0.25rem;
+            border-radius: 8px; transition: all 0.2s;
+        }
+        .modal-close:hover { background: var(--green-pale); color: var(--green); }
+        .modal-body { padding: 1.5rem 1.75rem; }
+        .therapist-row {
+            display: flex; align-items: center; gap: 0.9rem;
+            padding: 0.9rem 1rem; background: var(--green-pale);
+            border-radius: 14px; margin-bottom: 1.25rem;
+        }
+        .therapist-ava {
+            width: 40px; height: 40px; background: var(--green-soft);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.9rem; color: var(--green);
+        }
+        .therapist-row .t-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+        .therapist-row .t-date { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+        .notes-content {
+            font-size: 0.85rem; line-height: 1.75; color: var(--text-mid);
+            background: var(--bg); border-radius: 14px; padding: 1.1rem 1.25rem; white-space: pre-wrap;
+        }
+
+        /* ─── Cancel Modal ─── */
+        .cancel-modal-box {
+            background: var(--bg-card); border-radius: var(--radius-lg);
+            width: 100%; max-width: 460px;
+            animation: modalIn 0.28s cubic-bezier(.34,1.56,.64,1) both;
+            overflow: hidden;
+        }
+
+        .cancel-header {
+            padding: 1.5rem 1.75rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: flex-start; gap: 1rem;
+        }
+        .cancel-header-icon {
+            width: 44px; height: 44px; background: var(--red-pale);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; color: var(--red); font-size: 1.1rem; flex-shrink: 0;
+        }
+        .cancel-header h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.15rem; color: var(--text); letter-spacing: -0.01em; margin-bottom: 3px;
+        }
+        .cancel-header p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+        .cancel-body { padding: 1.25rem 1.75rem; }
+
+        .cancel-session-info {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1rem 1.1rem;
+            display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;
+        }
+        .cancel-date-block {
+            width: 46px; text-align: center; background: var(--green-pale);
+            border-radius: 12px; padding: 0.45rem 0.25rem; flex-shrink: 0;
+        }
+        .cancel-date-block .day {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.25rem; color: var(--green); line-height: 1;
+        }
+        .cancel-date-block .mon {
+            font-size: 0.58rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.05em; color: var(--text-muted);
+        }
+        .cancel-info-text h4 { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .cancel-info-text p { font-size: 0.73rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+
+        .cancel-policy {
+            background: var(--red-pale); border: 1px solid rgba(220,38,38,0.12);
+            border-radius: var(--radius); padding: 0.9rem 1.1rem; margin-bottom: 1.25rem;
+        }
+        .cancel-policy p { font-size: 0.78rem; color: #7f1d1d; line-height: 1.55; }
+        .cancel-policy strong { color: var(--red); }
+
+        .cancel-refund-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #eaf5e8; color: #2e7030; font-size: 0.72rem;
+            font-weight: 600; padding: 3px 9px; border-radius: 20px; margin-top: 6px;
+        }
+        .cancel-refund-badge i { font-size: 0.65rem; }
+
+        .cancel-reason-label {
+            font-size: 0.75rem; font-weight: 600; color: var(--text-mid); margin-bottom: 6px;
+        }
+        .cancel-reason-select {
+            width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid var(--border-mid);
+            border-radius: 14px; font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
+            color: var(--text); background: white; outline: none; cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .cancel-reason-select:focus { border-color: var(--green); }
+
+        .cancel-footer {
+            padding: 1.1rem 1.75rem 1.5rem;
+            display: flex; gap: 0.75rem;
+        }
+        .btn-confirm-cancel {
+            flex: 1; padding: 0.85rem; background: var(--red); color: white;
+            border: none; border-radius: 40px; font-size: 0.88rem; font-weight: 700;
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .btn-confirm-cancel:hover { background: #b91c1c; transform: translateY(-1px); }
+        .btn-keep-session {
+            flex: 1; padding: 0.85rem; background: transparent; color: var(--text-mid);
+            border: 1.5px solid var(--border-mid); border-radius: 40px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+        }
+        .btn-keep-session:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+
+        /* ─── Reschedule Modal ─── */
+        .reschedule-modal-box {
+            background: var(--bg-card); border-radius: var(--radius-lg);
+            width: 100%; max-width: 520px; max-height: 90vh;
+            overflow-y: auto; animation: modalIn 0.28s cubic-bezier(.34,1.56,.64,1) both;
+        }
+        .reschedule-header {
+            padding: 1.5rem 1.75rem 1.25rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: flex-start; gap: 1rem;
+        }
+        .reschedule-header-icon {
+            width: 44px; height: 44px; background: var(--gold-pale);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; color: var(--gold); font-size: 1.1rem; flex-shrink: 0;
+        }
+        .reschedule-header h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.15rem; color: var(--text); letter-spacing: -0.01em; margin-bottom: 3px;
+        }
+        .reschedule-header p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+        .reschedule-body { padding: 1.25rem 1.75rem; }
+
+        .reschedule-current {
+            background: var(--gold-pale); border: 1px solid rgba(188,158,108,0.2);
+            border-radius: var(--radius); padding: 0.9rem 1.1rem;
+            margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px;
+        }
+        .reschedule-current p { font-size: 0.78rem; color: #8a6028; }
+        .reschedule-current strong { font-weight: 600; }
+        .reschedule-current i { color: var(--gold); font-size: 0.85rem; flex-shrink: 0; }
+
+        /* Mini calendar */
+        .mini-cal-label {
+            font-size: 0.78rem; font-weight: 600; color: var(--text-mid); margin-bottom: 0.65rem;
+        }
+        .mini-cal-nav {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;
+        }
+        .mini-cal-month {
+            font-family: 'DM Serif Display', serif; font-size: 0.95rem; color: var(--text);
+        }
+        .mini-nav-btn {
+            width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border-mid);
+            background: white; color: var(--text-mid); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 0.65rem;
+            transition: all 0.2s;
+        }
+        .mini-nav-btn:hover { background: var(--green-pale); border-color: var(--green); color: var(--green); }
+
+        .mini-weekdays {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            text-align: center; margin-bottom: 0.25rem;
+        }
+        .mini-weekdays span {
+            font-size: 0.62rem; font-weight: 600; color: var(--text-muted); padding: 3px 0;
+        }
+        .mini-cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 1.25rem; }
+        .mini-day {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            font-size: 0.76rem; font-weight: 500; border-radius: 50%;
+            cursor: pointer; color: var(--text); transition: all 0.18s;
+        }
+        .mini-day:hover:not(.disabled):not(.selected) { background: var(--green-pale); color: var(--green); }
+        .mini-day.today { color: var(--green); font-weight: 700; }
+        .mini-day.selected { background: var(--green); color: white; box-shadow: 0 3px 10px rgba(74,112,67,0.3); }
+        .mini-day.disabled { color: #c8d4c6; cursor: not-allowed; }
+
+        /* Time slots */
+        .time-slots-label { font-size: 0.78rem; font-weight: 600; color: var(--text-mid); margin-bottom: 0.65rem; }
+        .time-slots-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 6px; margin-bottom: 1.25rem;
+        }
+        .time-slot-btn {
+            padding: 7px 4px; text-align: center; border: 1.5px solid var(--border-mid);
+            border-radius: 10px; font-size: 0.74rem; font-weight: 500; cursor: pointer;
+            color: var(--text-mid); background: white; transition: all 0.18s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .time-slot-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .time-slot-btn.selected { border-color: var(--green); background: var(--green); color: white; }
+        .time-slot-btn.booked { color: #bcc8ba; cursor: not-allowed; background: #f7f8f7; text-decoration: line-through; }
+
+        .reschedule-footer {
+            padding: 1.1rem 1.75rem 1.5rem; display: flex; gap: 0.75rem;
+        }
+        .btn-confirm-reschedule {
+            flex: 1; padding: 0.85rem; background: var(--green); color: white;
+            border: none; border-radius: 40px; font-size: 0.88rem; font-weight: 700;
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .btn-confirm-reschedule:hover { background: var(--green-mid); transform: translateY(-1px); }
+        .btn-confirm-reschedule:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+        .btn-cancel-reschedule {
+            flex: 1; padding: 0.85rem; background: transparent; color: var(--text-mid);
+            border: 1.5px solid var(--border-mid); border-radius: 40px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+        }
+        .btn-cancel-reschedule:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+
+        /* ─── Success toast ─── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px;
+            font-size: 0.82rem; font-weight: 500; z-index: 2000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { font-size: 0.85rem; }
+        .toast.success i { color: #4ade80; }
+        .toast.warning i { color: #fbbf24; }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem; }
+            .mobile-menu-btn { display: block; }
+            .summary-strip { grid-template-columns: repeat(2, 1fr); }
+            .progress-grid { grid-template-columns: 1fr; gap: 0.9rem; }
+        }
+        @media (max-width: 640px) {
+            .session-card { grid-template-columns: auto 1fr; grid-template-rows: auto auto; }
+            .session-actions { grid-column: 1 / -1; justify-content: flex-end; }
+            .summary-strip { grid-template-columns: 1fr 1fr; }
+            .topbar-title h1 { font-size: 1.35rem; }
+            .time-slots-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar">--</div>
+        <div class="user-info">
+            <h4>Loading…</h4>
+            <span>Registered member</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu" id="navMenu">
+        <span class="nav-section-label">My Space</span>
+        <a href="patientdashboard.html" class="nav-item">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="patient-history.html" class="nav-item active">
+            <i class="fas fa-clock-rotate-left"></i> My Sessions
+        </a>
+        <a href="ourtherapists.html" class="nav-item">
+            <i class="fas fa-user-doctor"></i> Find Therapist
+        </a>
+    <a href="patient-profile.html" class="nav-item">
+      <i class="fas fa-user-circle"></i> My Profile
+    </a>
+
+        <div style="height: 1rem;"></div>
+        <span class="nav-section-label">Support</span>
+        <a href="contact.html" class="nav-item">
+            <i class="fas fa-circle-question"></i> Help Center
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color: #c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+<!-- ─── Main ─── -->
+<main class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>My Sessions</h1>
+                <p>Track your therapy journey and revisit session notes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary strip -->
+    <div class="summary-strip">
+        <div class="summary-card">
+            <div class="summary-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="summary-text">
+                <div class="val" id="statTotal">12</div>
+                <div class="lbl">Total sessions</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="fas fa-circle-check"></i></div>
+            <div class="summary-text">
+                <div class="val" id="statCompleted">10</div>
+                <div class="lbl">Completed</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="fas fa-calendar-alt"></i></div>
+            <div class="summary-text">
+                <div class="val" id="statUpcoming">2</div>
+                <div class="lbl">Upcoming</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="fas fa-hourglass"></i></div>
+            <div class="summary-text">
+                <div class="val" id="statHours">8<span style="font-size:1rem;color:var(--text-muted);font-family:'DM Sans',sans-serif;">h</span></div>
+                <div class="lbl">Hours of care</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+        <div class="section-head">
+            <h2>Your Progress</h2>
+            <span style="font-size:0.75rem;color:var(--text-muted);">Updated after each session</span>
+        </div>
+        <div class="progress-grid">
+            <div class="prog-item">
+                <div class="prog-meta"><span class="prog-label">Anxiety management</span><span class="prog-pct">75%</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar-fill" data-width="75"></div></div>
+            </div>
+            <div class="prog-item">
+                <div class="prog-meta"><span class="prog-label">Stress reduction</span><span class="prog-pct">60%</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar-fill" data-width="60"></div></div>
+            </div>
+            <div class="prog-item">
+                <div class="prog-meta"><span class="prog-label">Sleep quality</span><span class="prog-pct">80%</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar-fill" data-width="80"></div></div>
+            </div>
+            <div class="prog-item">
+                <div class="prog-meta"><span class="prog-label">Overall wellbeing</span><span class="prog-pct">65%</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar-fill" data-width="65"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-row">
+        <button class="filter-tab active" data-filter="all">All sessions</button>
+        <button class="filter-tab" data-filter="upcoming">Upcoming</button>
+        <button class="filter-tab" data-filter="completed">Completed</button>
+        <button class="filter-tab" data-filter="cancelled">Cancelled</button>
+    </div>
+
+    <!-- Sessions list -->
+    <div class="sessions-list" id="sessionsList"></div>
+</main>
+
+
+<!-- ─── Notes Modal ─── -->
+<div class="modal-backdrop" id="notesModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalTitle">Session Notes</h3>
+                <p id="modalSubtitle"></p>
+            </div>
+            <button class="modal-close" id="modalClose"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="therapist-row">
+                <div class="therapist-ava" id="modalAva"></div>
+                <div>
+                    <div class="t-name" id="modalTherapist"></div>
+                    <div class="t-date" id="modalDate"></div>
+                </div>
+            </div>
+            <div class="notes-content" id="modalNotes"></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Cancel Modal ─── -->
+<div class="modal-backdrop" id="cancelModal">
+    <div class="cancel-modal-box">
+        <div class="cancel-header">
+            <div class="cancel-header-icon"><i class="fas fa-calendar-xmark"></i></div>
+            <div>
+                <h3>Cancel this session?</h3>
+                <p id="cancelSubtitle">This action may affect your refund depending on timing.</p>
+            </div>
+        </div>
+        <div class="cancel-body">
+            <!-- Session info -->
+            <div class="cancel-session-info">
+                <div class="cancel-date-block">
+                    <div class="day" id="cancelDay">28</div>
+                    <div class="mon" id="cancelMon">Mar</div>
+                </div>
+                <div class="cancel-info-text">
+                    <h4 id="cancelTherapistName">Dr. Amina Benamar</h4>
+                    <p><i class="fas fa-clock" style="font-size:.62rem;"></i> <span id="cancelTime">2:00 PM</span> · <span id="cancelDur">50 min</span> · <span id="cancelTypeTxt">Video</span></p>
+                </div>
+            </div>
+
+            <!-- Refund policy -->
+            <div class="cancel-policy" id="cancelPolicyBlock">
+                <p id="cancelPolicyText">You are cancelling <strong>more than 24 hours</strong> before your session. You are eligible for a full refund.</p>
+                <div class="cancel-refund-badge" id="cancelRefundBadge">
+                    <i class="fas fa-circle-check"></i> Full refund · 3–5 business days
+                </div>
+            </div>
+
+            <!-- Reason -->
+            <div style="margin-bottom:0;">
+                <div class="cancel-reason-label">Reason for cancellation <span style="font-weight:400;color:var(--text-muted);">(optional)</span></div>
+                <select class="cancel-reason-select" id="cancelReason">
+                    <option value="">Select a reason…</option>
+                    <option value="schedule">Schedule conflict</option>
+                    <option value="feeling-better">Feeling better</option>
+                    <option value="cost">Cost concerns</option>
+                    <option value="therapist">Want to change therapist</option>
+                    <option value="technical">Technical issues</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="cancel-footer">
+            <button class="btn-keep-session" onclick="closeCancelModal()">Keep session</button>
+            <button class="btn-confirm-cancel" onclick="confirmCancel()">
+                <i class="fas fa-calendar-xmark"></i> Cancel session
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Reschedule Modal ─── -->
+<div class="modal-backdrop" id="rescheduleModal">
+    <div class="reschedule-modal-box">
+        <div class="reschedule-header">
+            <div class="reschedule-header-icon"><i class="fas fa-calendar-pen"></i></div>
+            <div>
+                <h3>Reschedule session</h3>
+                <p>Pick a new date and time — your therapist will be notified automatically.</p>
+            </div>
+        </div>
+        <div class="reschedule-body">
+            <!-- Current booking reminder -->
+            <div class="reschedule-current">
+                <i class="fas fa-circle-info"></i>
+                <p>Current booking: <strong id="reschedCurrent">–</strong></p>
+            </div>
+
+            <!-- Mini calendar -->
+            <div class="mini-cal-label">Choose a new date</div>
+            <div class="mini-cal-nav">
+                <span class="mini-cal-month" id="miniMonthLabel">May 2026</span>
+                <div style="display:flex;gap:5px;">
+                    <button class="mini-nav-btn" id="miniPrev"><i class="fas fa-chevron-left"></i></button>
+                    <button class="mini-nav-btn" id="miniNext"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="mini-weekdays">
+                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span>
+                <span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="mini-cal-days" id="miniCalDays"></div>
+
+            <!-- Time slots -->
+            <div class="time-slots-label">Choose a new time</div>
+            <div class="time-slots-grid" id="timeSlotsGrid"></div>
+        </div>
+        <div class="reschedule-footer">
+            <button class="btn-cancel-reschedule" onclick="closeRescheduleModal()">Cancel</button>
+            <button class="btn-confirm-reschedule" id="confirmRescheduleBtn" onclick="confirmReschedule()" disabled>
+                <i class="fas fa-calendar-check"></i> Confirm new time
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Toast ─── -->
+<div class="toast success" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg">Done</span>
+</div>
+
+
+<script>
+/* ──────────────────────────────
+   DATA
+────────────────────────────── */
+let sessions = [
+    {
+        id: 1, therapist: "Dr. Amina Benamar", initials: "AB",
+        specialty: "Clinical Psychologist",
+        date: "2026-05-28", time: "14:00", duration: 50,
+        type: "video", status: "upcoming", condition: "Anxiety & Stress", notes: null
+    },
+    {
+        id: 2, therapist: "Dr. Amina Benamar", initials: "AB",
+        specialty: "Clinical Psychologist",
+        date: "2026-06-04", time: "14:00", duration: 50,
+        type: "video", status: "upcoming", condition: "Anxiety & Stress", notes: null
+    },
+    {
+        id: 3, therapist: "Dr. Amina Benamar", initials: "AB",
+        specialty: "Clinical Psychologist",
+        date: "2026-05-21", time: "14:00", duration: 50,
+        type: "audio", status: "completed", condition: "Anxiety & Stress",
+        notes: "Session focused on breathing techniques and identifying anxiety triggers.\n\nPatient is making good progress with the exercises. Homework: Practice mindfulness for 10 minutes daily before sleep.\n\nNext session: revisit thought journaling."
+    },
+    {
+        id: 4, therapist: "Dr. Karim Meziane", initials: "KM",
+        specialty: "Cognitive Behavioral Therapist",
+        date: "2026-05-12", time: "10:30", duration: 50,
+        type: "audio", status: "completed", condition: "Cognitive Therapy",
+        notes: "Discussed negative thought patterns and cognitive restructuring.\n\nPatient identified several automatic thoughts related to work stress. Will continue with thought records next session."
+    },
+    {
+        id: 5, therapist: "Dr. Sarah Lounès", initials: "SL",
+        specialty: "Stress Management Specialist",
+        date: "2026-04-28", time: "16:00", duration: 50,
+        type: "audio", status: "completed", condition: "Stress Management",
+        notes: "Practiced progressive muscle relaxation and guided imagery.\n\nPatient reported feeling noticeably more relaxed by end of session. Continue practicing stress management techniques daily."
+    },
+    {
+        id: 6, therapist: "Dr. Amina Benamar", initials: "AB",
+        specialty: "Clinical Psychologist",
+        date: "2026-04-14", time: "14:00", duration: 50,
+        type: "audio", status: "completed", condition: "Anxiety & Stress",
+        notes: "Initial assessment session.\n\nPatient presents with moderate anxiety. Discussed therapeutic goals and established treatment plan. Will focus on CBT techniques over the next 8 sessions."
+    },
+    {
+        id: 7, therapist: "Dr. Amina Benamar", initials: "AB",
+        specialty: "Clinical Psychologist",
+        date: "2026-03-10", time: "14:00", duration: 50,
+        type: "video", status: "cancelled", condition: "Anxiety & Stress", notes: null,
+        cancelReason: "Schedule conflict"
+    },
+    {
+        id: 8, therapist: "Dr. Amina Benamar", initials: "AB",
+        specialty: "Clinical Psychologist",
+        date: "2026-03-07", time: "14:00", duration: 50,
+        type: "video", status: "completed", condition: "Anxiety & Stress",
+        notes: "Session on sleep hygiene and its relationship to anxiety.\n\nPatient agreed to follow a structured sleep schedule. Progress noted in overall mood stability."
+    }
+];
+
+const MONTH_NAMES  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ALL_TIMES    = ['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00'];
+const BOOKED_TIMES = ['09:30','15:00'];
+
+/* ──────────────────────────────
+   HELPERS
+────────────────────────────── */
+function parseDate(str) { return new Date(str + 'T00:00:00'); }
+function fmtDay(str)    { return String(parseDate(str).getDate()).padStart(2,'0'); }
+function fmtMon(str)    { return MONTHS_SHORT[parseDate(str).getMonth()]; }
+function fmtTime(t) {
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+function fmtFull(str, time) {
+    const d = parseDate(str);
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    return `${days[d.getDay()]}, ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} · ${fmtTime(time)}`;
+}
+function hoursUntil(dateStr, timeStr) {
+    const dt = new Date(`${dateStr}T${timeStr}:00`);
+    return (dt - Date.now()) / 3600000;
+}
+
+/* ──────────────────────────────
+   RENDER
+────────────────────────────── */
+let activeFilter = 'all';
+
+function render() {
+    const filtered = sessions.filter(s =>
+        activeFilter === 'all' ? true : s.status === activeFilter
+    );
+    const list = document.getElementById('sessionsList');
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-calendar-xmark"></i></div>
+                <h3>No sessions found</h3>
+                <p>There are no ${activeFilter === 'all' ? '' : activeFilter + ' '}sessions to show.</p>
+                <a href="patientbooking.html" style="
+                    background:var(--green);color:white;border:none;padding:.65rem 1.5rem;
+                    border-radius:40px;font-size:.82rem;font-weight:600;text-decoration:none;
+                    display:inline-flex;align-items:center;gap:7px;font-family:'DM Sans',sans-serif;">
+                    <i class="fas fa-plus"></i> Book a session
+                </a>
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(s => {
+        const isPast = s.status === 'completed';
+        const isCancelled  = s.status === 'cancelled';
+        const isRescheduled = s.status === 'rescheduled';
+        const isUpcoming   = s.status === 'upcoming';
+
+        const typeIcon  = s.type === 'video' ? '<i class="fas fa-video"></i>' : '<i class="fas fa-headphones"></i>';
+        const typeLabel = s.type === 'video' ? 'Video' : 'Audio';
+
+        // Status pill
+        let pillClass = 'pill-completed', pillLabel = 'Completed';
+        if (isUpcoming)    { pillClass = 'pill-upcoming';    pillLabel = 'Upcoming'; }
+        if (isCancelled)   { pillClass = 'pill-cancelled';   pillLabel = 'Cancelled'; }
+        if (isRescheduled) { pillClass = 'pill-rescheduled'; pillLabel = 'Rescheduled'; }
+
+        // Date block class
+        let dateCls = isPast ? 'past' : '';
+        if (isCancelled)   dateCls = 'cancelled-bg';
+        if (isRescheduled) dateCls = 'rescheduled-bg';
+
+        // Actions
+        let actions = '';
+        if (isUpcoming) {
+            actions = `
+                <a href="session-call.html" class="action-btn btn-join">
+                    <i class="fas fa-video"></i> Join
+                </a>
+                <button class="action-btn btn-reschedule" onclick="openRescheduleModal(${s.id})">
+                    <i class="fas fa-calendar-pen"></i> Reschedule
+                </button>
+                <button class="action-btn btn-cancel-session" onclick="openCancelModal(${s.id})">
+                    <i class="fas fa-xmark"></i> Cancel
+                </button>`;
+        } else if (isRescheduled) {
+            actions = `
+                <a href="session-call.html" class="action-btn btn-join">
+                    <i class="fas fa-video"></i> Join
+                </a>
+                <button class="action-btn btn-cancel-session" onclick="openCancelModal(${s.id})">
+                    <i class="fas fa-xmark"></i> Cancel
+                </button>`;
+        } else if (isPast && s.notes) {
+            actions = `
+                <button class="action-btn btn-notes" onclick="openNotes(${s.id})">
+                    <i class="fas fa-file-lines"></i> Notes
+                </button>
+                <a href="patientbooking.html" class="action-btn btn-book-again">Book again</a>`;
+        } else if (isPast && !s.notes) {
+            actions = `
+                <span style="font-size:.72rem;color:var(--text-muted);padding:.5rem;">Notes pending</span>
+                <a href="patientbooking.html" class="action-btn btn-book-again">Book again</a>`;
+        } else if (isCancelled) {
+            actions = `
+                <a href="patientbooking.html" class="action-btn btn-book-again">
+                    <i class="fas fa-rotate-right"></i> Rebook
+                </a>`;
+        }
+
+        // Rescheduled badge info
+        const rescheduledNote = isRescheduled && s.originalDate
+            ? `<span class="meta-item" style="color:var(--gold);"><i class="fas fa-circle-exclamation"></i> Moved from ${fmtDay(s.originalDate)} ${fmtMon(s.originalDate)}</span>`
+            : '';
+
+        return `
+        <div class="session-card ${s.status}">
+            <div class="date-block ${dateCls}">
+                <div class="date-day">${fmtDay(s.date)}</div>
+                <div class="date-month">${fmtMon(s.date)}</div>
+            </div>
+            <div class="session-info">
+                <div class="session-top">
+                    <h3>${s.therapist}</h3>
+                    <span class="status-pill ${pillClass}">${pillLabel}</span>
+                </div>
+                <div class="session-meta">
+                    <span class="meta-item"><i class="fas fa-clock"></i>${fmtTime(s.time)} · ${s.duration} min</span>
+                    <span class="meta-item">${typeIcon} ${typeLabel}</span>
+                    <span class="session-condition">${s.condition}</span>
+                    ${rescheduledNote}
+                    ${isCancelled && s.cancelReason ? `<span class="meta-item" style="color:#9ca3af;"><i class="fas fa-circle-xmark"></i> ${s.cancelReason}</span>` : ''}
+                </div>
+            </div>
+            <div class="session-actions">${actions}</div>
+        </div>`;
+    }).join('');
+}
+
+function updateStats() {
+    const active   = sessions.filter(s => ['upcoming','rescheduled'].includes(s.status));
+    const done     = sessions.filter(s => s.status === 'completed');
+    const hours    = Math.round(done.length * 50 / 60);
+    document.getElementById('statTotal').textContent     = sessions.filter(s => s.status !== 'cancelled').length;
+    document.getElementById('statCompleted').textContent = done.length;
+    document.getElementById('statUpcoming').textContent  = active.length;
+    document.getElementById('statHours').innerHTML =
+        `${hours}<span style="font-size:1rem;color:var(--text-muted);font-family:'DM Sans',sans-serif;">h</span>`;
+}
+
+/* ──────────────────────────────
+   NOTES MODAL
+────────────────────────────── */
+function openNotes(id) {
+    const s = sessions.find(x => x.id === id);
+    if (!s || !s.notes) return;
+    document.getElementById('modalTitle').textContent    = 'Session Notes';
+    document.getElementById('modalSubtitle').textContent = s.specialty;
+    document.getElementById('modalAva').textContent      = s.initials;
+    document.getElementById('modalTherapist').textContent = s.therapist;
+    document.getElementById('modalDate').textContent     = fmtFull(s.date, s.time);
+    document.getElementById('modalNotes').textContent    = s.notes;
+    document.getElementById('notesModal').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', () => document.getElementById('notesModal').classList.remove('open'));
+document.getElementById('notesModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('notesModal')) document.getElementById('notesModal').classList.remove('open');
+});
+
+/* ──────────────────────────────
+   CANCEL MODAL
+────────────────────────────── */
+let cancelTargetId = null;
+
+function openCancelModal(id) {
+    cancelTargetId = id;
+    const s = sessions.find(x => x.id === id);
+    if (!s) return;
+
+    document.getElementById('cancelDay').textContent         = fmtDay(s.date);
+    document.getElementById('cancelMon').textContent         = fmtMon(s.date);
+    document.getElementById('cancelTherapistName').textContent = s.therapist;
+    document.getElementById('cancelTime').textContent        = fmtTime(s.time);
+    document.getElementById('cancelDur').textContent         = s.duration + ' min';
+    document.getElementById('cancelTypeTxt').textContent     = s.type === 'video' ? 'Video' : 'Audio';
+    document.getElementById('cancelReason').value            = '';
+
+    // Refund policy
+    const hours = hoursUntil(s.date, s.time);
+    const policyBlock = document.getElementById('cancelPolicyBlock');
+    const policyText  = document.getElementById('cancelPolicyText');
+    const refundBadge = document.getElementById('cancelRefundBadge');
+
+    if (hours > 24) {
+        policyBlock.style.background = 'var(--red-pale)';
+        policyBlock.style.borderColor = 'rgba(220,38,38,0.12)';
+        policyText.innerHTML = 'You are cancelling <strong>more than 24 hours</strong> before your session. You are eligible for a <strong>full refund</strong>.';
+        refundBadge.style.display = 'inline-flex';
+        refundBadge.innerHTML = '<i class="fas fa-circle-check"></i> Full refund · 3–5 business days';
+        refundBadge.style.background = '#eaf5e8';
+        refundBadge.style.color = '#2e7030';
+    } else if (hours > 0) {
+        policyBlock.style.background = '#fffbeb';
+        policyBlock.style.borderColor = 'rgba(251,191,36,0.2)';
+        policyText.innerHTML = 'You are cancelling <strong>less than 24 hours</strong> before your session. The full session fee will be charged — <strong>no refund applies</strong>.';
+        refundBadge.style.display = 'inline-flex';
+        refundBadge.innerHTML = '<i class="fas fa-triangle-exclamation"></i> No refund for late cancellation';
+        refundBadge.style.background = '#fef3c7';
+        refundBadge.style.color = '#92400e';
+    } else {
+        policyBlock.style.display = 'none';
+    }
+
+    document.getElementById('cancelModal').classList.add('open');
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').classList.remove('open');
+    cancelTargetId = null;
+}
+
+function confirmCancel() {
+    if (!cancelTargetId) return;
+    const idx = sessions.findIndex(s => s.id === cancelTargetId);
+    if (idx === -1) return;
+
+    const reason = document.getElementById('cancelReason').value;
+    sessions[idx].status = 'cancelled';
+    sessions[idx].cancelReason = reason
+        ? document.getElementById('cancelReason').options[document.getElementById('cancelReason').selectedIndex].text
+        : 'No reason given';
+
+    closeCancelModal();
+    updateStats();
+    render();
+    showToast('Session cancelled. Your refund is on its way.', 'warning');
+}
+
+document.getElementById('cancelModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('cancelModal')) closeCancelModal();
+});
+
+/* ──────────────────────────────
+   RESCHEDULE MODAL
+────────────────────────────── */
+let rescheduleTargetId = null;
+let reschedNewDate = null;
+let reschedNewTime = null;
+let miniViewYear  = new Date().getFullYear();
+let miniViewMonth = new Date().getMonth();
+
+function openRescheduleModal(id) {
+    rescheduleTargetId = id;
+    reschedNewDate = null;
+    reschedNewTime = null;
+    const s = sessions.find(x => x.id === id);
+    if (!s) return;
+
+    document.getElementById('reschedCurrent').textContent =
+        `${fmtDay(s.date)} ${fmtMon(s.date)} at ${fmtTime(s.time)}`;
+
+    miniViewYear  = new Date().getFullYear();
+    miniViewMonth = new Date().getMonth();
+
+    renderMiniCal();
+    renderTimeSlots();
+    updateRescheduleBtn();
+
+    document.getElementById('rescheduleModal').classList.add('open');
+}
+
+function closeRescheduleModal() {
+    document.getElementById('rescheduleModal').classList.remove('open');
+    rescheduleTargetId = null;
+    reschedNewDate = null;
+    reschedNewTime = null;
+}
+
+function renderMiniCal() {
+    document.getElementById('miniMonthLabel').textContent = `${MONTH_NAMES[miniViewMonth]} ${miniViewYear}`;
+    const firstWD = new Date(miniViewYear, miniViewMonth, 1).getDay();
+    const daysInMonth = new Date(miniViewYear, miniViewMonth + 1, 0).getDate();
+    const today = new Date(); today.setHours(0,0,0,0);
+    const grid = document.getElementById('miniCalDays');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < firstWD; i++) {
+        const e = document.createElement('div');
+        e.className = 'mini-day disabled';
+        grid.appendChild(e);
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(miniViewYear, miniViewMonth, d);
+        const dateStr = `${miniViewYear}-${String(miniViewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'mini-day';
+        cell.textContent = d;
+
+        if (dateObj <= today) {
+            cell.classList.add('disabled');
+        } else {
+            if (dateObj.toDateString() === today.toDateString()) cell.classList.add('today');
+            if (dateStr === reschedNewDate) cell.classList.add('selected');
+            cell.addEventListener('click', () => {
+                reschedNewDate = dateStr;
+                reschedNewTime = null;
+                renderMiniCal();
+                renderTimeSlots();
+                updateRescheduleBtn();
+            });
+        }
+        grid.appendChild(cell);
+    }
+}
+
+function renderTimeSlots() {
+    const grid = document.getElementById('timeSlotsGrid');
+    grid.innerHTML = '';
+    ALL_TIMES.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-slot-btn';
+        btn.textContent = fmtTime(t);
+        if (BOOKED_TIMES.includes(t)) {
+            btn.classList.add('booked');
+            btn.disabled = true;
+        } else {
+            if (t === reschedNewTime) btn.classList.add('selected');
+            btn.addEventListener('click', () => {
+                reschedNewTime = t;
+                renderTimeSlots();
+                updateRescheduleBtn();
+            });
+        }
+        grid.appendChild(btn);
+    });
+}
+
+function updateRescheduleBtn() {
+    document.getElementById('confirmRescheduleBtn').disabled = !(reschedNewDate && reschedNewTime);
+}
+
+document.getElementById('miniPrev').addEventListener('click', () => {
+    const now = new Date();
+    if (miniViewYear > now.getFullYear() || (miniViewYear === now.getFullYear() && miniViewMonth > now.getMonth())) {
+        miniViewMonth--;
+        if (miniViewMonth < 0) { miniViewMonth = 11; miniViewYear--; }
+        renderMiniCal();
+    }
+});
+document.getElementById('miniNext').addEventListener('click', () => {
+    miniViewMonth++;
+    if (miniViewMonth > 11) { miniViewMonth = 0; miniViewYear++; }
+    renderMiniCal();
+});
+
+function confirmReschedule() {
+    if (!rescheduleTargetId || !reschedNewDate || !reschedNewTime) return;
+    const idx = sessions.findIndex(s => s.id === rescheduleTargetId);
+    if (idx === -1) return;
+
+    const oldDate = sessions[idx].date;
+    const oldTime = sessions[idx].time;
+    sessions[idx].originalDate = oldDate;
+    sessions[idx].originalTime = oldTime;
+    sessions[idx].date   = reschedNewDate;
+    sessions[idx].time   = reschedNewTime;
+    sessions[idx].status = 'rescheduled';
+
+    closeRescheduleModal();
+    updateStats();
+    render();
+    showToast(`Session moved to ${fmtDay(reschedNewDate)} ${fmtMon(reschedNewDate)} at ${fmtTime(reschedNewTime)}`, 'success');
+}
+
+document.getElementById('rescheduleModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('rescheduleModal')) closeRescheduleModal();
+});
+
+/* ──────────────────────────────
+   FILTERS
+────────────────────────────── */
+document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeFilter = tab.dataset.filter;
+        render();
+    });
+});
+
+/* ──────────────────────────────
+   PROGRESS BARS
+────────────────────────────── */
+function animateBars() {
+    document.querySelectorAll('.prog-bar-fill').forEach(bar => {
+        const w = bar.dataset.width;
+        bar.style.width = '0';
+        requestAnimationFrame(() => setTimeout(() => bar.style.width = w + '%', 120));
+    });
+}
+
+/* ──────────────────────────────
+   TOAST
+────────────────────────────── */
+function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    const icon = t.querySelector('i');
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = `toast ${type}`;
+    icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-triangle-exclamation';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+/* ──────────────────────────────
+   MOBILE SIDEBAR
+────────────────────────────── */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+if (mobileBtn) {
+    mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+}
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 900 &&
+        !sidebar.contains(e.target) && !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ──────────────────────────────
+   INIT
+────────────────────────────── */
+updateStats();
+render();
+animateBars();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

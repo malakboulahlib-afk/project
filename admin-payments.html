@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Payments & Revenue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0; z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.4rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+
+        .sidebar-brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.45rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-tag {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--green-pale);
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        /* Admin identity */
+        .admin-pill {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .admin-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .admin-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .admin-status {
+            margin-left: auto;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+        }
+
+        /* Nav groups */
+        .nav-group { padding: 0.9rem 1rem 0; }
+
+        .nav-group-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.58rem 0.85rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s ease; margin-bottom: 1px;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.88rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 10px;
+            background: #ef4444; color: white;
+            min-width: 17px; text-align: center;
+        }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        /* Alert badge (amber) */
+        .nav-badge-amber { background: var(--gold); }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 0.75rem 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 4rem; }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 2rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em;
+        }
+
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* Period toggle */
+        .period-toggle {
+            display: flex; gap: 4px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 30px; padding: 4px;
+        }
+
+        .period-btn {
+            padding: 6px 16px; border-radius: 22px; font-size: 0.78rem;
+            font-weight: 500; cursor: pointer; border: none;
+            background: none; color: var(--text-muted); font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .period-btn.active { background: var(--green); color: white; }
+        .period-btn:not(.active):hover { background: var(--green-pale); color: var(--green); }
+
+        /* ── Stat strip ── */
+        .stat-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.25rem 1.4rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+
+        .stat-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+
+        .icon-green  { background: var(--green-pale); color: var(--green); }
+        .icon-gold   { background: var(--gold-pale);  color: var(--gold);  }
+        .icon-blue   { background: #e8f4fd; color: #2563eb; }
+        .icon-amber  { background: #fef3c7; color: #d97706; }
+
+        .stat-trend { font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+        .trend-up   { background: #eaf5e8; color: #3a7a35; }
+        .trend-dn   { background: #fdecea; color: #c0392b; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif; font-size: 1.75rem;
+            color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px;
+        }
+
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* ── Charts row ── */
+        .charts-row {
+            display: grid; grid-template-columns: 1.6fr 1fr;
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.4rem 1.5rem;
+        }
+
+        .card-head {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.1rem;
+        }
+
+        .card-head h3 { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+        .card-head p  { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+        .chart-wrap { position: relative; height: 220px; }
+
+        /* Doughnut legend */
+        .doughnut-legend {
+            display: flex; flex-direction: column; gap: 8px; margin-top: 1rem;
+        }
+
+        .legend-row {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.78rem;
+        }
+
+        .legend-left { display: flex; align-items: center; gap: 8px; color: var(--text-mid); }
+
+        .legend-dot {
+            width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+        }
+
+        .legend-val { font-weight: 600; color: var(--text); }
+
+        /* ── Payout queue card ── */
+        .payout-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .payout-header {
+            padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .payout-header h3 { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+        .approve-all-btn {
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 30px; font-size: 0.75rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            background: var(--green); color: white; transition: all 0.2s;
+        }
+
+        .approve-all-btn:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+        .payout-list { padding: 0.5rem 0; }
+
+        .payout-row {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.85rem 1.5rem; transition: background 0.15s;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .payout-row:last-child { border-bottom: none; }
+        .payout-row:hover { background: var(--green-pale); }
+
+        .p-avatar {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--gold-pale); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.85rem; color: var(--gold); flex-shrink: 0;
+        }
+
+        .p-info { flex: 1; min-width: 0; }
+        .p-name { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-meta { font-size: 0.68rem; color: var(--text-muted); }
+
+        .p-amount { font-size: 0.875rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+        .p-amount small { font-size: 0.62rem; color: var(--text-muted); font-weight: 400; display: block; text-align: right; }
+
+        .p-actions { display: flex; gap: 5px; }
+
+        .p-btn {
+            padding: 5px 12px; border-radius: 8px; font-size: 0.72rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .p-approve { background: var(--green-pale); color: var(--green); }
+        .p-approve:hover { background: var(--green); color: white; }
+        .p-reject  { background: #fdecea; color: #c0392b; }
+        .p-reject:hover  { background: #c0392b; color: white; }
+
+        /* ── Transactions table card ── */
+        .table-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+        }
+
+        .table-header {
+            padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem;
+        }
+
+        .table-header h3 { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+        .table-controls { display: flex; gap: 8px; align-items: center; }
+
+        .t-filter {
+            padding: 6px 12px; border: 1px solid var(--border);
+            border-radius: 30px; background: var(--bg); font-size: 0.75rem;
+            color: var(--text-mid); cursor: pointer; font-family: inherit;
+            outline: none; transition: border-color 0.2s;
+        }
+
+        .t-filter:focus { border-color: var(--green); }
+
+        .search-pill {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 30px; padding: 0 10px;
+            transition: border-color 0.2s;
+        }
+
+        .search-pill:focus-within { border-color: var(--green-light); }
+        .search-pill i { color: var(--text-muted); font-size: 0.72rem; }
+
+        .search-pill input {
+            border: none; background: none; outline: none;
+            padding: 6px 0; font-size: 0.75rem; color: var(--text);
+            font-family: inherit; width: 150px;
+        }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            text-align: left; padding: 0.75rem 1.25rem;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--bg); border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 0.85rem 1.25rem; font-size: 0.82rem; color: var(--text-mid);
+            border-bottom: 1px solid var(--border); transition: background 0.15s;
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--green-pale); }
+
+        .td-bold { font-weight: 600; color: var(--text); }
+
+        .type-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 3px 9px; border-radius: 20px;
+        }
+
+        .type-session      { background: var(--green-pale); color: var(--green); }
+        .type-subscription { background: var(--gold-pale);  color: #8a6030; }
+        .type-refund       { background: #fdecea; color: #c0392b; }
+        .type-commission   { background: #e8f4fd; color: #1d4ed8; }
+
+        .status-paid      { background: #eaf5e8; color: #3a7a35; }
+        .status-pending   { background: #fef3c7; color: #d97706; }
+        .status-failed    { background: #fdecea; color: #c0392b; }
+        .status-refunded  { background: #f3f4f6; color: #6b7280; }
+
+        .s-pill {
+            font-size: 0.65rem; font-weight: 700;
+            padding: 3px 9px; border-radius: 20px; display: inline-block;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 1.5rem; border-top: 1px solid var(--border);
+            flex-wrap: wrap; gap: 0.75rem;
+        }
+
+        .pg-info { font-size: 0.75rem; color: var(--text-muted); }
+
+        .pg-controls { display: flex; gap: 4px; }
+
+        .pg-btn {
+            width: 30px; height: 30px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-family: inherit; transition: all 0.2s;
+        }
+
+        .pg-btn:hover:not(:disabled) { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .pg-btn.active { background: var(--green); color: white; border-color: var(--green); }
+        .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* ── Detail overlay ── */
+        .detail-overlay {
+            position: fixed; inset: 0; background: rgba(26,37,24,0.4);
+            backdrop-filter: blur(5px); z-index: 200;
+            display: none; align-items: flex-start;
+            justify-content: flex-end; padding: 1rem;
+        }
+
+        .detail-overlay.open { display: flex; }
+
+        .detail-panel {
+            width: 420px; max-width: 95vw;
+            height: calc(100vh - 2rem);
+            background: var(--bg-card); border-radius: var(--radius-lg);
+            display: flex; flex-direction: column;
+            animation: slideIn 0.3s cubic-bezier(.34,1.2,.64,1) both;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .dp-header {
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .dp-header h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); flex: 1; }
+
+        .dp-close {
+            background: var(--bg); border: 1px solid var(--border);
+            width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 0.8rem; transition: all 0.2s;
+        }
+
+        .dp-close:hover { background: #fdecea; color: #c0392b; border-color: #fdecea; }
+
+        .dp-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem; }
+
+        .dp-amount-hero {
+            text-align: center; padding: 1.5rem 1rem;
+            background: var(--green-pale); border-radius: 16px; margin-bottom: 1.25rem;
+        }
+
+        .dp-amount {
+            font-family: 'DM Serif Display', serif; font-size: 2.2rem;
+            color: var(--green); letter-spacing: -0.03em; line-height: 1;
+        }
+
+        .dp-amount-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+        .dp-section-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;
+        }
+
+        .dp-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.55rem 0; border-bottom: 1px solid var(--border); font-size: 0.82rem;
+        }
+
+        .dp-row:last-child { border-bottom: none; }
+        .dp-row-label { color: var(--text-muted); }
+        .dp-row-value { font-weight: 500; color: var(--text); text-align: right; }
+
+        .dp-section { margin-bottom: 1.25rem; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px; font-size: 0.82rem;
+            font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.is-error i { color: #f87171; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1200px) { .charts-row { grid-template-columns: 1fr; } }
+        @media (max-width: 1050px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .stat-strip { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 560px) {
+            .topbar { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+            .table-controls { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+
+<aside class="sidebar" id="sidebar">
+
+    <a href="homepage.html" class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <span class="sidebar-brand-text">RAHA</span>
+        <span class="sidebar-brand-tag">Admin</span>
+    </a>
+
+    <div class="admin-pill">
+        <div class="admin-avatar"></div>
+        <div class="admin-info">
+            <h4></h4>
+            <span>Admin</span>
+        </div>
+        <div class="admin-status" title="Online"></div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">Platform</div>
+        <a href="admindashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="admin-verifications.html" class="nav-item">
+            <i class="fas fa-user-check"></i> Verifications
+            <span class="nav-badge" id="navVerifBadge">12</span>
+        </a>
+        <a href="admin-users.html" class="nav-item">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <a href="admin-payments.html" class="nav-item active">
+            <i class="fas fa-dollar-sign"></i> Payments
+            <span class="nav-badge nav-badge-amber">7</span>
+        </a>
+        <a href="admin-support.html" class="nav-item">
+            <i class="fas fa-envelope"></i> Support
+            <span class="nav-badge">8</span>
+        </a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <a href="admin-settings.html" class="nav-item">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>Payments & Revenue</h1>
+                <p>Monitor transactions, commissions, and therapist payouts</p>
+            </div>
+        </div>
+        <div class="period-toggle" id="periodToggle">
+            <button class="period-btn" data-period="week">Week</button>
+            <button class="period-btn active" data-period="month">Month</button>
+            <button class="period-btn" data-period="year">Year</button>
+        </div>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="stat-strip">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-coins"></i></div>
+                <span class="stat-trend trend-up" id="trendRevenue">+18%</span>
+            </div>
+            <div class="stat-value" id="valRevenue">845K</div>
+            <div class="stat-label">Platform revenue (DZD)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-gold"><i class="fas fa-hand-holding-dollar"></i></div>
+                <span class="stat-trend trend-up" id="trendPayouts">+12%</span>
+            </div>
+            <div class="stat-value" id="valPayouts">312K</div>
+            <div class="stat-label">Therapist payouts (DZD)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-blue"><i class="fas fa-percent"></i></div>
+                <span class="stat-trend trend-up">stable</span>
+            </div>
+            <div class="stat-value" id="valCommission">84.5K</div>
+            <div class="stat-label">Commission earned (DZD)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-amber"><i class="fas fa-clock"></i></div>
+                <span class="stat-trend trend-dn">7 pending</span>
+            </div>
+            <div class="stat-value" id="valPending">62.3K</div>
+            <div class="stat-label">Awaiting payout (DZD)</div>
+        </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+
+        <!-- Revenue trend chart -->
+        <div class="chart-card">
+            <div class="card-head">
+                <div>
+                    <h3>Revenue Trend</h3>
+                    <p>Session payments vs therapist payouts</p>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Breakdown doughnut -->
+        <div class="chart-card">
+            <div class="card-head">
+                <div>
+                    <h3>Revenue Breakdown</h3>
+                    <p>By transaction type</p>
+                </div>
+            </div>
+            <div class="chart-wrap" style="height:160px;">
+                <canvas id="breakdownChart"></canvas>
+            </div>
+            <div class="doughnut-legend" id="doughnutLegend"></div>
+        </div>
+
+    </div>
+
+    <!-- Pending payouts queue -->
+    <div class="payout-card">
+        <div class="payout-header">
+            <div>
+                <h3>Pending Payout Requests</h3>
+            </div>
+            <button class="approve-all-btn" id="approveAllBtn">
+                <i class="fas fa-check-double" style="font-size:.7rem;"></i> Approve all
+            </button>
+        </div>
+        <div class="payout-list" id="payoutList"></div>
+    </div>
+
+    <!-- Transactions table -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>All Transactions</h3>
+            <div class="table-controls">
+                <select class="t-filter" id="typeFilter">
+                    <option value="all">All types</option>
+                    <option value="session">Session</option>
+                    <option value="subscription">Subscription</option>
+                    <option value="refund">Refund</option>
+                    <option value="commission">Commission</option>
+                </select>
+                <select class="t-filter" id="statusFilter">
+                    <option value="all">All statuses</option>
+                    <option value="paid">Paid</option>
+                    <option value="pending">Pending</option>
+                    <option value="failed">Failed</option>
+                    <option value="refunded">Refunded</option>
+                </select>
+                <div class="search-pill">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" id="txSearch" placeholder="Search transactions…">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Date</th>
+                        <th>Parties</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Commission</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="txBody"></tbody>
+            </table>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+</main>
+
+
+<!-- ── Transaction detail panel ── -->
+<div class="detail-overlay" id="detailOverlay">
+    <div class="detail-panel">
+        <div class="dp-header">
+            <h3>Transaction Details</h3>
+            <button class="dp-close" onclick="closeDetail()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="dp-body" id="dpBody"></div>
+    </div>
+</div>
+
+
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+
+const PAYOUTS = [
+    { id:'PO-001', initials:'AB', name:'Dr. Amina Benamar',  specialty:'Clinical Psychology', sessions:12, amount:1500, method:'Bank Transfer',  requested:'2026-05-20' },
+    { id:'PO-002', initials:'KM', name:'Dr. Karim Meziane',  specialty:'CBT',                 sessions:9,  amount:1200, method:'Edahabia',        requested:'2026-05-20' },
+    { id:'PO-003', initials:'SL', name:'Dr. Sarah Lounès',   specialty:'Trauma Therapy',       sessions:7,  amount:1800, method:'BaridiMob',       requested:'2026-05-19' },
+    { id:'PO-004', initials:'YB', name:'Dr. Youssef Boudiaf', specialty:'Family Therapy',      sessions:8,  amount:2000, method:'Bank Transfer',  requested:'2026-05-19' },
+    { id:'PO-005', initials:'LM', name:'Dr. Leila Messaoudi', specialty:'Depression',          sessions:6,  amount:1500, method:'Edahabia',        requested:'2026-05-18' },
+    { id:'PO-006', initials:'RK', name:'Dr. Rachid Khelifa',  specialty:'Addiction Counseling', sessions:5, amount:1000, method:'BaridiMob',       requested:'2026-05-18' },
+    { id:'PO-007', initials:'NF', name:'Dr. Nadia Ferhan',    specialty:'Child Psychology',     sessions:4,  amount:1200, method:'Bank Transfer',  requested:'2026-05-17' },
+];
+
+const TRANSACTIONS = [
+    { id:'TXN-2841', date:'2026-05-21', patient:'Mohammed A.', therapist:'Dr. Amina B.', type:'session',      amount:1800, commission:350, status:'paid',      method:'Card' },
+    { id:'TXN-2840', date:'2026-05-21', patient:'Leila K.',    therapist:'Dr. Karim M.', type:'session',      amount:1000, commission:300, status:'paid',      method:'Edahabia' },
+    { id:'TXN-2839', date:'2026-05-20', patient:'Sarah M.',    therapist:'Dr. Sarah L.', type:'session',      amount:1500, commission:320, status:'paid',      method:'Card' },
+    { id:'TXN-2838', date:'2026-05-20', patient:'Platform',    therapist:'Dr. Youssef B.',type:'subscription', amount:900, commission:0,   status:'paid',      method:'Card' },
+    { id:'TXN-2837', date:'2026-05-19', patient:'Youssef D.',  therapist:'Dr. Amina B.', type:'session',      amount:1200, commission:350, status:'pending',   method:'BaridiMob' },
+    { id:'TXN-2836', date:'2026-05-19', patient:'Amina L.',    therapist:'Dr. Leila M.', type:'session',      amount:1800, commission:300, status:'paid',      method:'Card' },
+    { id:'TXN-2835', date:'2026-05-18', patient:'Platform',    therapist:'Dr. Karim M.', type:'commission',   amount:700, commission:0,   status:'paid',      method:'Internal' },
+    { id:'TXN-2834', date:'2026-05-18', patient:'Karim B.',    therapist:'Dr. Sarah L.', type:'session',      amount:1500, commission:320, status:'failed',    method:'Card' },
+    { id:'TXN-2833', date:'2026-05-17', patient:'Nadia F.',    therapist:'Dr. Amina B.', type:'refund',       amount:-3500,commission:0,   status:'refunded',  method:'Card' },
+    { id:'TXN-2832', date:'2026-05-17', patient:'Rachid B.',   therapist:'Dr. Youssef B.',type:'session',     amount:1500, commission:350, status:'paid',      method:'Edahabia' },
+    { id:'TXN-2831', date:'2026-05-16', patient:'Platform',    therapist:'Dr. Leila M.', type:'subscription', amount:1200, commission:0,   status:'paid',      method:'Card' },
+    { id:'TXN-2830', date:'2026-05-16', patient:'Hamid B.',    therapist:'Dr. Karim M.', type:'session',      amount:1800, commission:300, status:'pending',   method:'BaridiMob' },
+    { id:'TXN-2829', date:'2026-05-15', patient:'Fatima O.',   therapist:'Dr. Sarah L.', type:'session',      amount:2000, commission:320, status:'paid',      method:'Card' },
+    { id:'TXN-2828', date:'2026-05-15', patient:'Platform',    therapist:'Dr. Rachid K.',type:'subscription', amount:1500, commission:0,   status:'paid',      method:'Card' },
+    { id:'TXN-2827', date:'2026-05-14', patient:'Mohammed A.', therapist:'Dr. Amina B.', type:'session',      amount:1000, commission:350, status:'paid',      method:'Card' },
+];
+
+const PERIOD_DATA = {
+    week:  { revenue:'124K', payouts:'48K', commission:'12.4K', pending:'62.3K', trendRevenue:'+9%',  trendPayouts:'+6%' },
+    month: { revenue:'845K', payouts:'312K',commission:'84.5K', pending:'62.3K', trendRevenue:'+18%', trendPayouts:'+12%' },
+    year:  { revenue:'4.2M', payouts:'1.8M',commission:'420K',  pending:'62.3K', trendRevenue:'+32%', trendPayouts:'+28%' },
+};
+
+const CHART_LABELS = {
+    week:  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    month: ['W1','W2','W3','W4','W5'],
+    year:  ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+};
+
+const CHART_REVENUE = {
+    week:  [18000,22000,19000,25000,21000,15000,12000],
+    month: [185000,210000,195000,255000],
+    year:  [320000,290000,350000,380000,420000,410000,390000,440000,460000,510000,480000,560000],
+};
+
+const CHART_PAYOUTS = {
+    week:  [13000,16000,14000,18000,15000,11000,8000],
+    month: [130000,150000,140000,185000],
+    year:  [230000,210000,255000,275000,305000,295000,280000,315000,330000,370000,345000,405000],
+};
+
+
+let period       = 'month';
+let txTypeFilter = 'all';
+let txStatusFilter = 'all';
+let txSearch     = '';
+let currentPage  = 1;
+const PAGE_SIZE  = 8;
+let pendingPayouts = JSON.parse(JSON.stringify(PAYOUTS));
+let transactions   = JSON.parse(JSON.stringify(TRANSACTIONS));
+let revenueChart, breakdownChart;
+
+
+function updateStats() {
+    const d = PERIOD_DATA[period];
+    document.getElementById('valRevenue').textContent    = d.revenue;
+    document.getElementById('valPayouts').textContent    = d.payouts;
+    document.getElementById('valCommission').textContent = d.commission;
+    document.getElementById('valPending').textContent    = d.pending;
+    document.getElementById('trendRevenue').textContent  = d.trendRevenue;
+    document.getElementById('trendPayouts').textContent  = d.trendPayouts;
+}
+
+
+function buildCharts() {
+    
+    const rCtx = document.getElementById('revenueChart').getContext('2d');
+    revenueChart = new Chart(rCtx, {
+        type: 'line',
+        data: {
+            labels: CHART_LABELS[period],
+            datasets: [
+                {
+                    label: 'Session revenue',
+                    data: CHART_REVENUE[period],
+                    borderColor: '#4A7043', backgroundColor: 'rgba(74,112,67,0.07)',
+                    tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#4A7043',
+                    pointBorderColor: 'white', pointBorderWidth: 2,
+                },
+                {
+                    label: 'Therapist payouts',
+                    data: CHART_PAYOUTS[period],
+                    borderColor: '#bc9e6c', backgroundColor: 'rgba(188,158,108,0.07)',
+                    tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#bc9e6c',
+                    pointBorderColor: 'white', pointBorderWidth: 2,
+                },
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { font: { family: 'DM Sans', size: 11 }, usePointStyle: true, boxWidth: 8 } } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(74,112,67,0.06)' }, ticks: { callback: v => (v/1000).toFixed(0)+'K', font: { family: 'DM Sans', size: 10 } } },
+                x: { grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 10 } } }
+            }
+        }
+    });
+
+    /* Breakdown doughnut */
+    const bCtx = document.getElementById('breakdownChart').getContext('2d');
+    breakdownChart = new Chart(bCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Sessions', 'Subscriptions', 'Commission', 'Refunds'],
+            datasets: [{ data: [68, 22, 8, 2], backgroundColor: ['#4A7043','#bc9e6c','#3b82f6','#ef4444'], borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '72%',
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    buildLegend();
+}
+
+function buildLegend() {
+    const colors = ['#4A7043','#bc9e6c','#3b82f6','#ef4444'];
+    const labels = ['Sessions','Subscriptions','Commission','Refunds'];
+    const vals   = ['68%','22%','8%','2%'];
+    document.getElementById('doughnutLegend').innerHTML = labels.map((l,i) => `
+        <div class="legend-row">
+            <div class="legend-left">
+                <div class="legend-dot" style="background:${colors[i]}"></div>
+                ${l}
+            </div>
+            <div class="legend-val">${vals[i]}</div>
+        </div>`).join('');
+}
+
+function updateCharts() {
+    revenueChart.data.labels   = CHART_LABELS[period];
+    revenueChart.data.datasets[0].data = CHART_REVENUE[period];
+    revenueChart.data.datasets[1].data = CHART_PAYOUTS[period];
+    revenueChart.update();
+}
+
+
+function renderPayouts() {
+    const list = document.getElementById('payoutList');
+    if (pendingPayouts.length === 0) {
+        list.innerHTML = `<div style="padding:2rem;text-align:center;font-size:0.82rem;color:var(--text-muted);">
+            <i class="fas fa-check-circle" style="font-size:1.5rem;color:var(--green);opacity:.5;display:block;margin-bottom:.5rem;"></i>
+            All payouts processed
+        </div>`;
+        return;
+    }
+
+    list.innerHTML = pendingPayouts.map(p => `
+        <div class="payout-row" id="payout-${p.id}">
+            <div class="p-avatar">${p.initials}</div>
+            <div class="p-info">
+                <div class="p-name">${p.name}</div>
+                <div class="p-meta">${p.specialty} · ${p.sessions} sessions · ${p.method} · Requested ${p.requested}</div>
+            </div>
+            <div class="p-amount">
+                ${p.amount.toLocaleString()} DZD
+                <small>Net of 10% commission</small>
+            </div>
+            <div class="p-actions">
+                <button class="p-btn p-approve" onclick="approvePayout('${p.id}')">
+                    <i class="fas fa-check" style="font-size:.6rem;"></i> Approve
+                </button>
+                <button class="p-btn p-reject" onclick="rejectPayout('${p.id}')">
+                    <i class="fas fa-times" style="font-size:.6rem;"></i> Reject
+                </button>
+            </div>
+        </div>`).join('');
+}
+
+function approvePayout(id) {
+    const p = pendingPayouts.find(x => x.id === id);
+    if (!p) return;
+    pendingPayouts = pendingPayouts.filter(x => x.id !== id);
+    renderPayouts();
+    showToast(`✓ Payout of ${p.amount.toLocaleString()} DZD approved for ${p.name}.`);
+}
+
+function rejectPayout(id) {
+    const p = pendingPayouts.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm(`Reject payout for ${p.name}?`)) return;
+    pendingPayouts = pendingPayouts.filter(x => x.id !== id);
+    renderPayouts();
+    showToast(`${p.name}'s payout rejected.`, true);
+}
+
+document.getElementById('approveAllBtn').addEventListener('click', () => {
+    if (pendingPayouts.length === 0) return;
+    if (!confirm(`Approve all ${pendingPayouts.length} pending payouts?`)) return;
+    const total = pendingPayouts.reduce((s,p) => s + p.amount, 0);
+    pendingPayouts = [];
+    renderPayouts();
+    showToast(`✓ All payouts approved. ${total.toLocaleString()} DZD disbursed.`);
+});
+
+
+function getFiltered() {
+    const q = txSearch.toLowerCase();
+    return transactions.filter(t => {
+        const matchType   = txTypeFilter   === 'all' || t.type   === txTypeFilter;
+        const matchStatus = txStatusFilter === 'all' || t.status === txStatusFilter;
+        const matchSearch = t.id.toLowerCase().includes(q) || t.patient.toLowerCase().includes(q) || t.therapist.toLowerCase().includes(q);
+        return matchType && matchStatus && matchSearch;
+    });
+}
+
+const TYPE_CLASSES   = { session:'type-session', subscription:'type-subscription', refund:'type-refund', commission:'type-commission' };
+const STATUS_CLASSES = { paid:'status-paid', pending:'status-pending', failed:'status-failed', refunded:'status-refunded' };
+
+function typeLabel(t)   { return t.charAt(0).toUpperCase() + t.slice(1); }
+function statusLabel(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function renderTable() {
+    const filtered   = getFiltered();
+    const total      = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = 1;
+
+    const page = filtered.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+    const body = document.getElementById('txBody');
+
+    body.innerHTML = page.map(t => `
+        <tr onclick="openDetail('${t.id}')" style="cursor:pointer;">
+            <td class="td-bold">${t.id}</td>
+            <td>${t.date}</td>
+            <td>
+                <div style="font-weight:600;font-size:0.8rem;color:var(--text);">${t.patient}</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);">${t.therapist}</div>
+            </td>
+            <td><span class="type-pill ${TYPE_CLASSES[t.type]}">${typeLabel(t.type)}</span></td>
+            <td class="td-bold" style="color:${t.amount < 0 ? '#c0392b':'var(--text)'};">
+                ${t.amount < 0 ? '-' : ''}${Math.abs(t.amount).toLocaleString()} DZD
+            </td>
+            <td style="color:var(--text-muted);">${t.commission ? t.commission.toLocaleString()+' DZD' : '—'}</td>
+            <td><span class="s-pill ${STATUS_CLASSES[t.status]}">${statusLabel(t.status)}</span></td>
+            <td>
+                <button style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:.75rem;padding:4px 6px;"
+                    onclick="event.stopPropagation();openDetail('${t.id}')">
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                </button>
+            </td>
+        </tr>`).join('');
+
+    renderPagination(currentPage, totalPages, total);
+}
+
+function renderPagination(page, totalPages, total) {
+    const pg    = document.getElementById('pagination');
+    const start = (page-1)*PAGE_SIZE + 1;
+    const end   = Math.min(page*PAGE_SIZE, total);
+
+    if (total === 0) { pg.innerHTML = ''; return; }
+
+    let btns = '';
+    for (let i = 1; i <= totalPages; i++) {
+        btns += `<button class="pg-btn${i===page?' active':''}" onclick="goPage(${i})">${i}</button>`;
+    }
+
+    pg.innerHTML = `
+        <span class="pg-info">Showing ${start}–${end} of ${total} transactions</span>
+        <div class="pg-controls">
+            <button class="pg-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}><i class="fas fa-chevron-left"></i></button>
+            ${btns}
+            <button class="pg-btn" onclick="goPage(${page+1})" ${page===totalPages?'disabled':''}><i class="fas fa-chevron-right"></i></button>
+        </div>`;
+}
+
+function goPage(p) {
+    const total = getFiltered().length;
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    renderTable();
+}
+
+
+function openDetail(txId) {
+    const t = transactions.find(x => x.id === txId);
+    if (!t) return;
+
+    document.getElementById('dpBody').innerHTML = `
+        <div class="dp-amount-hero">
+            <div class="dp-amount" style="color:${t.amount < 0 ? '#c0392b':'var(--green)'};">
+                ${t.amount < 0 ? '-' : ''}${Math.abs(t.amount).toLocaleString()} DZD
+            </div>
+            <div class="dp-amount-label">${typeLabel(t.type)} · ${statusLabel(t.status)}</div>
+        </div>
+
+        <div class="dp-section">
+            <div class="dp-section-label">Transaction info</div>
+            <div class="dp-row"><span class="dp-row-label">ID</span><span class="dp-row-value" style="font-family:monospace;font-size:0.78rem;">${t.id}</span></div>
+            <div class="dp-row"><span class="dp-row-label">Date</span><span class="dp-row-value">${t.date}</span></div>
+            <div class="dp-row"><span class="dp-row-label">Type</span><span class="dp-row-value"><span class="type-pill ${TYPE_CLASSES[t.type]}">${typeLabel(t.type)}</span></span></div>
+            <div class="dp-row"><span class="dp-row-label">Status</span><span class="dp-row-value"><span class="s-pill ${STATUS_CLASSES[t.status]}">${statusLabel(t.status)}</span></span></div>
+            <div class="dp-row"><span class="dp-row-label">Method</span><span class="dp-row-value">${t.method}</span></div>
+        </div>
+
+        <div class="dp-section">
+            <div class="dp-section-label">Parties</div>
+            <div class="dp-row"><span class="dp-row-label">Patient / Source</span><span class="dp-row-value">${t.patient}</span></div>
+            <div class="dp-row"><span class="dp-row-label">Therapist</span><span class="dp-row-value">${t.therapist}</span></div>
+        </div>
+
+        <div class="dp-section">
+            <div class="dp-section-label">Financials</div>
+            <div class="dp-row"><span class="dp-row-label">Gross amount</span><span class="dp-row-value">${Math.abs(t.amount).toLocaleString()} DZD</span></div>
+            <div class="dp-row"><span class="dp-row-label">Platform commission (10%)</span><span class="dp-row-value">${t.commission ? t.commission.toLocaleString()+' DZD' : '—'}</span></div>
+            <div class="dp-row"><span class="dp-row-label">Therapist net</span><span class="dp-row-value">${t.commission ? (Math.abs(t.amount)-t.commission).toLocaleString()+' DZD' : '—'}</span></div>
+        </div>
+
+        ${t.status === 'failed' ? `
+        <div style="background:#fdecea;border-radius:12px;padding:.85rem 1rem;font-size:.78rem;color:#7a2020;line-height:1.55;">
+            <strong style="display:block;margin-bottom:3px;">Payment failed</strong>
+            This transaction failed due to insufficient funds or a declined card. The patient has been notified to update their payment method.
+        </div>` : ''}
+
+        ${t.status === 'refunded' ? `
+        <div style="background:#f3f4f6;border-radius:12px;padding:.85rem 1rem;font-size:.78rem;color:#4b5563;line-height:1.55;">
+            <strong style="display:block;margin-bottom:3px;">Refund issued</strong>
+            The full session amount was refunded to the patient's original payment method within 3–5 business days.
+        </div>` : ''}
+    `;
+
+    document.getElementById('detailOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+    document.getElementById('detailOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+document.getElementById('detailOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('detailOverlay')) closeDetail();
+});
+
+
+document.getElementById('periodToggle').addEventListener('click', e => {
+    const btn = e.target.closest('.period-btn');
+    if (!btn) return;
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    period = btn.dataset.period;
+    updateStats();
+    updateCharts();
+});
+
+document.getElementById('typeFilter').addEventListener('change', e => {
+    txTypeFilter = e.target.value; currentPage = 1; renderTable();
+});
+
+document.getElementById('statusFilter').addEventListener('change', e => {
+    txStatusFilter = e.target.value; currentPage = 1; renderTable();
+});
+
+document.getElementById('txSearch').addEventListener('input', e => {
+    txSearch = e.target.value.trim(); currentPage = 1; renderTable();
+});
+
+
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('i').className = isError ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('is-error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+
+updateStats();
+buildCharts();
+renderPayouts();
+renderTable();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

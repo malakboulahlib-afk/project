@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Create Account</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <!-- Shared styles (layout, colours, fields, button, divider, responsive) -->
+    <link rel="stylesheet" href="register.css">
+    <style>
+        /* ── Blob positions: signup-specific sizes & positions ── */
+        .blob-1 {
+            width: 380px; height: 380px;
+            background: rgba(255,255,255,0.07);
+            top: -100px; right: -80px;
+            animation: drift 18s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 280px; height: 280px;
+            background: rgba(188,158,108,0.15);
+            bottom: 60px; left: -60px;
+            animation: drift 24s ease-in-out infinite reverse;
+        }
+
+        .blob-3 {
+            width: 200px; height: 200px;
+            background: rgba(255,255,255,0.05);
+            top: 45%; left: 30%;
+            animation: drift 15s ease-in-out infinite 3s;
+        }
+
+        /* ── Trust pills (signup only) ── */
+        .trust-pills {
+            display: flex; flex-direction: column; gap: 8px;
+            margin-top: 2rem; position: relative; z-index: 2;
+        }
+
+        .trust-pill {
+            display: inline-flex; align-items: center; gap: 9px;
+            font-size: 0.78rem; color: rgba(255,255,255,0.8);
+        }
+
+        .trust-pill-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: rgba(255,255,255,0.4); flex-shrink: 0;
+        }
+
+        /* ── Role selector (signup only) ── */
+        .role-group {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; margin-bottom: 1.75rem;
+        }
+
+        .role-option { display: none; }
+
+        .role-label {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 6px; padding: 0.85rem 0.5rem;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius); cursor: pointer;
+            transition: all 0.25s cubic-bezier(.34,1.2,.64,1);
+            background: white; text-align: center;
+        }
+
+        .role-label:hover { border-color: var(--green); background: var(--green-pale); }
+
+        .role-option:checked + .role-label {
+            border-color: var(--green);
+            background: var(--green-pale);
+            box-shadow: 0 0 0 3px var(--green-glow);
+        }
+
+        .role-icon {
+            width: 38px; height: 38px; border-radius: 11px;
+            background: var(--bg); display: flex; align-items: center;
+            justify-content: center; font-size: 1.05rem; color: var(--text-muted);
+            transition: all 0.25s;
+        }
+
+        .role-option:checked + .role-label .role-icon {
+            background: var(--green); color: white;
+        }
+
+        .role-text { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); transition: color 0.2s; }
+        .role-option:checked + .role-label .role-text { color: var(--green); }
+
+        /* ── Name side-by-side row (signup only) ── */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* ── Password strength meter (signup only) ── */
+        .pw-strength {
+            margin-top: 6px; display: flex; gap: 4px; align-items: center;
+        }
+
+        .pw-bar {
+            height: 3px; flex: 1; border-radius: 3px;
+            background: var(--border); transition: background 0.3s;
+        }
+
+        .pw-bar.weak   { background: #ef4444; }
+        .pw-bar.medium { background: var(--gold); }
+        .pw-bar.strong { background: var(--green); }
+
+        .pw-label { font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; }
+
+        /* ── Terms checkbox row (signup only) ── */
+        .terms-row {
+            display: flex; align-items: flex-start; gap: 9px;
+            margin: 1.25rem 0 1.5rem; font-size: 0.78rem; color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .terms-row input[type="checkbox"] {
+            width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;
+            accent-color: var(--green); cursor: pointer;
+        }
+
+        .terms-row a { color: var(--green); text-decoration: none; font-weight: 500; }
+        .terms-row a:hover { text-decoration: underline; }
+
+        /* ── Responsive: collapse name row on very small screens ── */
+        @media (max-width: 440px) {
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+            .role-group { gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left decorative panel ── -->
+<div class="left-panel">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <a href="homepage.html" class="left-logo">
+        <div class="left-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="left-logo-text">RAHA</span>
+    </a>
+
+    <div class="left-content">
+        <h2>Your mental health<br><em>journey starts here.</em></h2>
+        <p>Connect with verified Algerian therapists from the comfort of your home. Private, secure, and always on your terms.</p>
+        <div class="trust-pills">
+            <div class="trust-pill"><div class="trust-pill-dot"></div> 500+ verified therapists across Algeria</div>
+            <div class="trust-pill"><div class="trust-pill-dot"></div> End-to-end encrypted sessions</div>
+            <div class="trust-pill"><div class="trust-pill-dot"></div> Free to sign up, no commitment</div>
+        </div>
+    </div>
+
+    <div class="left-footer">© 2026 RAHA · Algeria</div>
+</div>
+
+
+<!-- ── Right form panel ── -->
+<div class="right-panel">
+    <div class="form-wrap">
+
+        <div class="form-header">
+            <h1>Create account</h1>
+            <p>Join thousands of Algerians taking care of their mental health.</p>
+        </div>
+
+        <!-- Role selector -->
+        <div class="role-group" id="roleGroup">
+            <input type="radio" name="role" id="role-patient"   value="patient"   class="role-option" checked>
+            <label for="role-patient" class="role-label">
+                <div class="role-icon"><i class="fas fa-user"></i></div>
+                <span class="role-text">Patient</span>
+            </label>
+
+            <input type="radio" name="role" id="role-therapist" value="therapist" class="role-option">
+            <label for="role-therapist" class="role-label">
+                <div class="role-icon"><i class="fas fa-user-md"></i></div>
+                <span class="role-text">Therapist</span>
+            </label>
+
+            <input type="radio" name="role" id="role-admin"     value="admin"     class="role-option">
+            <label for="role-admin" class="role-label">
+                <div class="role-icon"><i class="fas fa-shield-halved"></i></div>
+                <span class="role-text">Admin</span>
+            </label>
+        </div>
+
+        <!-- Form -->
+        <form id="signupForm" novalidate>
+
+            <!-- Name row -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label class="field-label" for="firstName">First name</label>
+                    <div class="field-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="firstName" class="field-input" placeholder="Amina" autocomplete="given-name">
+                    </div>
+                    <div class="field-error" id="err-firstName"></div>
+                </div>
+                <div class="form-field">
+                    <label class="field-label" for="lastName">Last name</label>
+                    <div class="field-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="lastName" class="field-input" placeholder="Benali" autocomplete="family-name">
+                    </div>
+                    <div class="field-error" id="err-lastName"></div>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-field">
+                <label class="field-label" for="email">Email address</label>
+                <div class="field-wrap">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" class="field-input" placeholder="you@example.com" autocomplete="email">
+                </div>
+                <div class="field-error" id="err-email"></div>
+            </div>
+
+            <!-- Phone -->
+            <div class="form-field">
+                <label class="field-label" for="phone">Phone number</label>
+                <div class="field-wrap">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="phone" class="field-input" placeholder="+213 5XX XX XX XX" autocomplete="tel">
+                </div>
+                <div class="field-error" id="err-phone"></div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-field">
+                <label class="field-label" for="password">Password</label>
+                <div class="field-wrap has-toggle">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" class="field-input" placeholder="At least 8 characters" autocomplete="new-password">
+                    <button type="button" class="toggle-pw" id="togglePw" tabindex="-1" aria-label="Show password"></button>
+                </div>
+                <div class="pw-strength" id="pwStrength" style="display:none;">
+                    <div class="pw-bar" id="bar1"></div>
+                    <div class="pw-bar" id="bar2"></div>
+                    <div class="pw-bar" id="bar3"></div>
+                    <span class="pw-label" id="pwLabel"></span>
+                </div>
+                <div class="field-error" id="err-password"></div>
+            </div>
+
+            <!-- Confirm password -->
+            <div class="form-field">
+                <label class="field-label" for="confirmPassword">Confirm password</label>
+                <div class="field-wrap has-toggle">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirmPassword" class="field-input" placeholder="Repeat your password" autocomplete="new-password">
+                    <button type="button" class="toggle-pw" id="toggleCPw" tabindex="-1" aria-label="Show confirm password"></button>
+                </div>
+                <div class="field-error" id="err-confirmPassword"></div>
+            </div>
+
+            <!-- Terms -->
+            <div class="terms-row">
+                <input type="checkbox" id="terms">
+                <label for="terms">
+                    I agree to RAHA's <a href="terms.html" target="_blank">Terms of Service</a>
+                    and <a href="privacy.html" target="_blank">Privacy Policy</a>
+                </label>
+            </div>
+            <div class="field-error" id="err-terms" style="margin-top:-10px;margin-bottom:10px;"></div>
+
+            <!-- Submit -->
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Create account
+                <span class="btn-arrow"><i class="fas fa-arrow-right"></i></span>
+            </button>
+
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="login-row">
+            Already have an account? <a href="login.html">Sign in</a>
+        </div>
+
+    </div>
+</div>
+
+<!-- Shared utilities + signup logic -->
+<script src="auth-client.js"></script>
+<script src="register.js"></script>
+</body>
+</html>

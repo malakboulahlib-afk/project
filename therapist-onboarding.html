@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Join as a Therapist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="onboarding.css">
+    <style>
+        /* ── Page-specific tokens ── */
+        :root {
+            --gold:      #bc9e6c;
+            --gold-pale: #f7f1e8;
+            --shadow-sm: 0 2px 14px rgba(26,37,24,0.06);
+        }
+
+        /* ── Page-specific: max-width ── */
+        .page-wrap { max-width: 600px; }
+
+        /* ── Upload zones ── */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        .upload-zone {
+            border: 1.5px dashed var(--border-mid);
+            border-radius: var(--radius);
+            padding: 1.25rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.22s;
+            background: white;
+            position: relative;
+        }
+        .upload-zone:hover { border-color: var(--green); background: var(--green-pale); }
+        .upload-zone.has-file { border-color: var(--green); background: var(--green-pale); border-style: solid; }
+        .upload-zone input[type="file"] { display: none; }
+        .upload-zone-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--green-soft);
+            color: var(--green);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; margin: 0 auto 0.65rem;
+            transition: all 0.22s;
+        }
+        .upload-zone:hover    .upload-zone-icon,
+        .upload-zone.has-file .upload-zone-icon { background: var(--green); color: white; }
+        .upload-zone-title { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+        .upload-zone-sub   { font-size: 0.68rem; color: var(--text-muted); }
+        .upload-zone-file  {
+            font-size: 0.7rem; color: var(--green); font-weight: 600;
+            margin-top: 6px; word-break: break-all;
+            display: none;
+        }
+        .upload-zone.has-file .upload-zone-file  { display: block; }
+        .upload-zone.has-file .upload-zone-sub   { display: none; }
+        .upload-remove {
+            position: absolute; top: 8px; right: 8px;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: #fee2e2; color: #dc2626;
+            font-size: 0.6rem; border: none; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            transition: all 0.18s;
+        }
+        .upload-zone.has-file .upload-remove { display: flex; }
+        .upload-remove:hover { background: #dc2626; color: white; }
+        .upload-zone.full-width { grid-column: 1 / -1; }
+
+        /* ── Verification notice ── */
+        .verification-notice {
+            background: var(--gold-pale);
+            border: 1px solid rgba(188,158,108,0.3);
+            border-radius: var(--radius);
+            padding: 1rem 1.1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+        }
+        .verification-notice i { color: var(--gold); font-size: 1rem; margin-top: 1px; flex-shrink: 0; }
+        .verification-notice p { font-size: 0.78rem; color: #7a6030; line-height: 1.5; }
+        .verification-notice strong { color: #6b4f1a; }
+
+        /* ── Responsive (page-specific additions) ── */
+        @media (max-width: 600px) {
+            .upload-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+    <a href="homepage.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="nav-logo-text">RAHA</span>
+    </a>
+    <span class="nav-right">Already have an account? <a href="login.html">Log in</a></span>
+</nav>
+
+<!-- ── Steps bar ── -->
+<div class="steps-bar">
+    <div class="steps-inner">
+        <div class="step-item active" id="stepItem0">
+            <span class="step-label"><span class="step-dot">1</span> Qualifications</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" id="stepItem1">
+            <span class="step-label"><span class="step-dot">2</span> Practice</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" id="stepItem2">
+            <span class="step-label"><span class="step-dot">3</span> Verification</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Page content ── -->
+<div class="page-wrap">
+
+    <!-- ═══════════════════════════════
+         STEP 1 — Qualifications
+    ═══════════════════════════════ -->
+    <div class="step-section active" id="section0">
+
+        <div class="section-head">
+            <h1>Your qualifications</h1>
+            <p>Tell us about your professional background and areas of expertise.</p>
+        </div>
+
+        <div class="card">
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-id-card"></i> License &amp; experience</p>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">License number</label>
+                        <input type="text" class="field-input" id="licenseNumber" placeholder="e.g., PSY-12345">
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Years of experience</label>
+                        <select class="field-select" id="yearsExperience">
+                            <option value="">Select</option>
+                            <option value="0-2">0 – 2 years</option>
+                            <option value="3-5">3 – 5 years</option>
+                            <option value="6-10">6 – 10 years</option>
+                            <option value="10+">10+ years</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-graduation-cap"></i> Primary specialization</p>
+                <div class="field-wrap">
+                    <select class="field-select" id="primarySpecialization">
+                        <option value="">Select your main specialty</option>
+                        <option value="clinical">Clinical Psychology</option>
+                        <option value="cognitive">Cognitive Behavioral Therapy (CBT)</option>
+                        <option value="psychoanalytic">Psychoanalytic Therapy</option>
+                        <option value="family">Family &amp; Couples Therapy</option>
+                        <option value="trauma">Trauma &amp; PTSD</option>
+                        <option value="child">Child &amp; Adolescent Psychology</option>
+                        <option value="addiction">Addiction Counseling</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label">
+                    <i class="fas fa-tags"></i> Areas of expertise
+                    <span class="opt">Select all that apply</span>
+                </p>
+                <div class="chip-group" id="specialtiesGroup">
+                    <button class="chip" data-val="anxiety">Anxiety Disorders</button>
+                    <button class="chip" data-val="depression">Depression</button>
+                    <button class="chip" data-val="trauma">Trauma / PTSD</button>
+                    <button class="chip" data-val="relationships">Relationship Issues</button>
+                    <button class="chip" data-val="grief">Grief &amp; Loss</button>
+                    <button class="chip" data-val="self-esteem">Self-Esteem</button>
+                    <button class="chip" data-val="burnout">Burnout / Stress</button>
+                    <button class="chip" data-val="eating">Eating Disorders</button>
+                    <button class="chip" data-val="ocd">OCD</button>
+                    <button class="chip" data-val="adhd">ADHD</button>
+                </div>
+                <input type="hidden" id="specialties">
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label">
+                    <i class="fas fa-language"></i> Languages spoken
+                    <span class="opt">Select all that apply</span>
+                </p>
+                <div class="chip-group" id="languagesGroup">
+                    <button class="chip" data-val="arabic">العربية (Arabic)</button>
+                    <button class="chip" data-val="french">Français (French)</button>
+                    <button class="chip" data-val="english">English</button>
+                    <button class="chip" data-val="tamazight">Tamazight</button>
+                </div>
+                <input type="hidden" id="languages">
+            </div>
+
+        </div>
+
+        <div class="err-hint" id="err0"></div>
+
+        <div class="nav-btns">
+            <button class="btn-next" onclick="goNext(0)">
+                Continue <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════
+         STEP 2 — Practice details
+    ═══════════════════════════════ -->
+    <div class="step-section" id="section1">
+
+        <div class="section-head">
+            <h1>Your practice</h1>
+            <p>Set up how you work — fees, availability, and a brief bio for patients.</p>
+        </div>
+
+        <div class="card">
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-wallet"></i> Session fee</p>
+                <div class="field-wrap">
+                    <label class="field-label">Fee per 50-minute session (DZD)</label>
+                    <input type="number" class="field-input" id="sessionFee"
+                        placeholder="e.g., 1500" min="500" max="2000" step="100">
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-calendar-alt"></i> Availability</p>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Available days</label>
+                        <div class="pill-group" id="availDaysGroup" style="flex-wrap:wrap; gap:7px;">
+                            <button class="pill" data-val="sunday">Sun</button>
+                            <button class="pill" data-val="monday">Mon</button>
+                            <button class="pill" data-val="tuesday">Tue</button>
+                            <button class="pill" data-val="wednesday">Wed</button>
+                            <button class="pill" data-val="thursday">Thu</button>
+                            <button class="pill" data-val="friday">Fri</button>
+                            <button class="pill" data-val="saturday">Sat</button>
+                        </div>
+                        <input type="hidden" id="availableDays">
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Working hours</label>
+                        <input type="text" class="field-input" id="availableHours"
+                            placeholder="e.g., 9:00 AM – 6:00 PM">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label">
+                    <i class="fas fa-map-marker-alt"></i> Practice address
+                    <span class="opt">(optional)</span>
+                </p>
+                <input type="text" class="field-input" id="practiceAddress"
+                    placeholder="Your clinic address — leave blank for online-only">
+            </div>
+
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-pen-nib"></i> Professional bio</p>
+                <textarea class="field-textarea" id="bio"
+                    placeholder="Tell patients about your approach, experience, and what they can expect from working with you…" rows="5"></textarea>
+            </div>
+
+        </div>
+
+        <div class="err-hint" id="err1"></div>
+
+        <div class="nav-btns">
+            <button class="btn-prev" onclick="goBack(1)">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="btn-next" onclick="goNext(1)">
+                Continue <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════
+         STEP 3 — Verification documents
+    ═══════════════════════════════ -->
+    <div class="step-section" id="section2">
+
+        <div class="section-head">
+            <h1>Verify your credentials</h1>
+            <p>Upload your documents. Our team reviews them within 24–48 hours.</p>
+        </div>
+
+        <!-- Notice -->
+        <div class="verification-notice">
+            <i class="fas fa-shield-halved"></i>
+            <p>
+                <strong>Secure &amp; confidential.</strong>
+                Your documents are encrypted and only reviewed by our verification team.
+                You'll receive an email once your profile is approved.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-file-arrow-up"></i> Required documents</p>
+
+                <div class="upload-grid">
+
+                    <!-- Diploma -->
+                    <div class="upload-zone" id="zone-diploma" data-type="diploma" onclick="triggerUpload('diploma')">
+                        <input type="file" id="file-diploma" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile('diploma', this)">
+                        <button class="upload-remove" onclick="removeFile(event,'diploma')" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="upload-zone-icon"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="upload-zone-title">Diploma</div>
+                        <div class="upload-zone-sub">PDF, JPG or PNG</div>
+                        <div class="upload-zone-file" id="fname-diploma">—</div>
+                    </div>
+
+                    <!-- License -->
+                    <div class="upload-zone" id="zone-license" data-type="license" onclick="triggerUpload('license')">
+                        <input type="file" id="file-license" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile('license', this)">
+                        <button class="upload-remove" onclick="removeFile(event,'license')" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="upload-zone-icon"><i class="fas fa-id-card"></i></div>
+                        <div class="upload-zone-title">Professional license</div>
+                        <div class="upload-zone-sub">PDF, JPG or PNG</div>
+                        <div class="upload-zone-file" id="fname-license">—</div>
+                    </div>
+
+                    <!-- ID / Passport -->
+                    <div class="upload-zone" id="zone-id" data-type="id" onclick="triggerUpload('id')">
+                        <input type="file" id="file-id" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile('id', this)">
+                        <button class="upload-remove" onclick="removeFile(event,'id')" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="upload-zone-icon"><i class="fas fa-passport"></i></div>
+                        <div class="upload-zone-title">ID / Passport</div>
+                        <div class="upload-zone-sub">PDF, JPG or PNG</div>
+                        <div class="upload-zone-file" id="fname-id">—</div>
+                    </div>
+
+                    <!-- Profile photo -->
+                    <div class="upload-zone" id="zone-photo" data-type="photo" onclick="triggerUpload('photo')">
+                        <input type="file" id="file-photo" accept=".jpg,.jpeg,.png" onchange="handleFile('photo', this)">
+                        <button class="upload-remove" onclick="removeFile(event,'photo')" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="upload-zone-icon"><i class="fas fa-camera"></i></div>
+                        <div class="upload-zone-title">Profile photo</div>
+                        <div class="upload-zone-sub">JPG or PNG</div>
+                        <div class="upload-zone-file" id="fname-photo">—</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Authenticity consent -->
+            <div class="card-section">
+                <div class="check-row">
+                    <input type="checkbox" id="verificationConsent">
+                    <label for="verificationConsent">
+                        I confirm that all uploaded documents are authentic and I authorise
+                        RAHA to verify my credentials with the relevant Algerian authorities.
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="err-hint" id="err2"></div>
+
+        <div class="nav-btns">
+            <button class="btn-prev" onclick="goBack(2)">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="btn-submit" onclick="submitForm()">
+                Submit Application <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+</div><!-- /page-wrap -->
+
+
+<script src="auth-client.js"></script>
+<script>
+/* ─────────────────────────────────────────
+   STATE
+────────────────────────────────────────── */
+let currentStep       = 0;
+let selectedSpecialties = [];
+let selectedLanguages   = [];
+let selectedDays        = [];
+
+/* uploaded docs: key = type, value = file name */
+const uploadedDocs = {};
+
+/* Required doc types */
+const REQUIRED_DOCS = ['diploma', 'license', 'id'];
+
+/* ─────────────────────────────────────────
+   MULTI-SELECT CHIPS
+────────────────────────────────────────── */
+function setupMultiChips(groupId, hiddenId, stateArr) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const val = chip.dataset.val;
+            if (chip.classList.contains('selected')) {
+                chip.classList.remove('selected');
+                const idx = stateArr.indexOf(val);
+                if (idx > -1) stateArr.splice(idx, 1);
+            } else {
+                chip.classList.add('selected');
+                stateArr.push(val);
+            }
+            document.getElementById(hiddenId).value = stateArr.join(', ');
+        });
+    });
+}
+
+setupMultiChips('specialtiesGroup', 'specialties', selectedSpecialties);
+setupMultiChips('languagesGroup',   'languages',   selectedLanguages);
+
+/* ─────────────────────────────────────────
+   MULTI-SELECT PILLS — available days
+────────────────────────────────────────── */
+document.getElementById('availDaysGroup').querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+        const val = pill.dataset.val;
+        if (pill.classList.contains('selected')) {
+            pill.classList.remove('selected');
+            selectedDays = selectedDays.filter(d => d !== val);
+        } else {
+            pill.classList.add('selected');
+            selectedDays.push(val);
+        }
+        document.getElementById('availableDays').value = selectedDays.join(', ');
+    });
+});
+
+/* ─────────────────────────────────────────
+   FILE UPLOAD HANDLERS
+────────────────────────────────────────── */
+function triggerUpload(type) {
+    document.getElementById('file-' + type).click();
+}
+
+function handleFile(type, input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    uploadedDocs[type] = file.name;
+
+    const zone  = document.getElementById('zone-' + type);
+    const fname = document.getElementById('fname-' + type);
+
+    zone.classList.add('has-file');
+    fname.textContent = file.name.length > 28 ? file.name.slice(0, 26) + '…' : file.name;
+}
+
+function removeFile(e, type) {
+    e.stopPropagation();   /* prevent triggering upload click */
+    delete uploadedDocs[type];
+
+    const zone  = document.getElementById('zone-' + type);
+    const input = document.getElementById('file-' + type);
+    const fname = document.getElementById('fname-' + type);
+
+    zone.classList.remove('has-file');
+    fname.textContent = '—';
+    input.value = '';
+}
+
+/* expose to inline onclick */
+window.triggerUpload = triggerUpload;
+window.handleFile    = handleFile;
+window.removeFile    = removeFile;
+
+/* ─────────────────────────────────────────
+   STEP BAR
+────────────────────────────────────────── */
+function updateStepBar(step) {
+    [0, 1, 2].forEach(i => {
+        const el = document.getElementById('stepItem' + i);
+        el.classList.remove('active', 'done');
+        if      (i < step)  el.classList.add('done');
+        else if (i === step) el.classList.add('active');
+    });
+}
+
+/* ─────────────────────────────────────────
+   ERROR HELPERS
+────────────────────────────────────────── */
+function showErr(step, msg) {
+    const el = document.getElementById('err' + step);
+    el.textContent = msg;
+    el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function clearErr(step) {
+    document.getElementById('err' + step).classList.remove('show');
+}
+
+/* ─────────────────────────────────────────
+   VALIDATION
+────────────────────────────────────────── */
+function validate(step) {
+    clearErr(step);
+
+    if (step === 0) {
+        if (!document.getElementById('licenseNumber').value.trim())
+            return showErr(0, 'Please enter your license number.'), false;
+        if (!document.getElementById('yearsExperience').value)
+            return showErr(0, 'Please select your years of experience.'), false;
+        if (!document.getElementById('primarySpecialization').value)
+            return showErr(0, 'Please select your primary specialization.'), false;
+        if (selectedSpecialties.length === 0)
+            return showErr(0, 'Please select at least one area of expertise.'), false;
+        if (selectedLanguages.length === 0)
+            return showErr(0, 'Please select at least one language.'), false;
+    }
+
+    if (step === 1) {
+        const fee = document.getElementById('sessionFee').value;
+        if (!fee || Number(fee) < 500 || Number(fee) > 2000)
+            return showErr(1, 'Please enter a valid session fee (between 500 and 2000 DA).'), false;
+        if (!document.getElementById('bio').value.trim())
+            return showErr(1, 'Please write a professional bio for patients.'), false;
+    }
+
+    if (step === 2) {
+        const missing = REQUIRED_DOCS.filter(d => !uploadedDocs[d]);
+        if (missing.length > 0) {
+            const labels = { diploma: 'Diploma', license: 'Professional license', id: 'ID / Passport' };
+            return showErr(2, `Please upload: ${missing.map(m => labels[m]).join(', ')}.`), false;
+        }
+        if (!document.getElementById('verificationConsent').checked)
+            return showErr(2, 'Please confirm the authenticity of your documents.'), false;
+    }
+
+    return true;
+}
+
+/* ─────────────────────────────────────────
+   NAVIGATION
+────────────────────────────────────────── */
+function goNext(fromStep) {
+    if (!validate(fromStep)) return;
+
+    document.getElementById('section' + fromStep).classList.remove('active', 'going-back');
+    currentStep = fromStep + 1;
+
+    const next = document.getElementById('section' + currentStep);
+    next.classList.remove('going-back');
+    next.classList.add('active');
+
+    updateStepBar(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack(fromStep) {
+    document.getElementById('section' + fromStep).classList.remove('active');
+    currentStep = fromStep - 1;
+
+    const prev = document.getElementById('section' + currentStep);
+    prev.classList.add('active', 'going-back');
+
+    updateStepBar(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.goNext = goNext;
+window.goBack = goBack;
+
+/* ─────────────────────────────────────────
+   SUBMIT
+────────────────────────────────────────── */
+async function submitForm() {
+    if (!validate(2)) return;
+
+    const formData = new FormData();
+    formData.append('licenseNumber', document.getElementById('licenseNumber').value.trim());
+    formData.append('yearsExperience', document.getElementById('yearsExperience').value);
+    formData.append('primarySpecialization', document.getElementById('primarySpecialization').value);
+    formData.append('specialties', document.getElementById('specialties').value);
+    formData.append('languages', document.getElementById('languages').value);
+    formData.append('sessionFee', document.getElementById('sessionFee').value);
+    formData.append('availableDays', document.getElementById('availableDays').value);
+    formData.append('availableHours', document.getElementById('availableHours').value);
+    formData.append('practiceAddress', document.getElementById('practiceAddress').value.trim());
+    formData.append('bio', document.getElementById('bio').value.trim());
+
+    ['diploma', 'license', 'id', 'photo'].forEach(type => {
+        const fileInput = document.getElementById('file-' + type);
+        if (fileInput && fileInput.files[0]) {
+            formData.append(type, fileInput.files[0]);
+        }
+    });
+
+    try {
+        const result = await window.RAHAAuth.saveTherapistProfile(formData);
+        document.body.style.transition = 'opacity 0.35s ease';
+        document.body.style.opacity = '0';
+        setTimeout(() => { window.location.href = result?.nextUrl || 'therapist-pending.html'; }, 350);
+    } catch (error) {
+        showErr(2, error.message || 'Could not save therapist profile.');
+    }
+}
+
+window.submitForm = submitForm;
+</script>
+</body>
+</html>

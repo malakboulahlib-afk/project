@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Find Your Therapist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="raha-shared.css">
+    <style>
+
+
+
+/* ─────────────────────────────────────────
+   PAGE HEADER
+───────────────────────────────────────── */
+.page-header {
+    padding-top:68px;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+}
+.page-header-inner {
+    max-width:1240px; margin:0 auto;
+    padding:3.5rem 2rem 0;
+    display:flex; justify-content:space-between;
+    align-items:flex-end; gap:2rem; flex-wrap:wrap;
+}
+
+.page-eyebrow {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.68rem; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase;
+    color:var(--green); margin-bottom:.6rem;
+}
+.page-eyebrow::before {
+    content:''; width:16px; height:2px;
+    background:var(--green); border-radius:2px;
+}
+.page-h1 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(2rem,4vw,2.8rem);
+    color:var(--text); letter-spacing:-.03em; line-height:1.15;
+    margin-bottom:.5rem;
+}
+.page-sub {
+    font-size:.88rem; color:var(--text-muted); line-height:1.6;
+    max-width:480px;
+}
+.page-header-stats {
+    display:flex; gap:2rem; flex-shrink:0;
+}
+
+.ph-stat .n {
+    font-family:'DM Serif Display',serif;
+    font-size:1.8rem; color:var(--green);
+    letter-spacing:-.03em; display:block; line-height:1;
+}
+.ph-stat .l { font-size:.72rem; color:var(--text-muted); font-weight:500; }
+
+/* ─────────────────────────────────────────
+   STICKY SEARCH & FILTERS
+───────────────────────────────────────── */
+.search-bar-wrap {
+    position:sticky; top:68px; z-index:100;
+    background:rgba(250,247,240,0.95);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:.9rem 0;
+}
+.search-bar-inner {
+    max-width:1240px; margin:0 auto;
+    padding:0 2rem;
+    display:flex; gap:.75rem; align-items:center;
+    flex-wrap:wrap;
+}
+
+/* Search input */
+.search-wrap {
+    flex:1; min-width:200px;
+    position:relative;
+}
+.search-wrap i {
+    position:absolute; left:1rem; top:50%;
+    transform:translateY(-50%);
+    color:var(--text-muted); font-size:.85rem;
+    pointer-events:none;
+}
+.search-input {
+    width:100%; padding:.7rem 1rem .7rem 2.75rem;
+    border:1.5px solid var(--border-mid);
+    border-radius:40px; background:var(--white);
+    font-size:.85rem; font-family:'DM Sans',sans-serif;
+    color:var(--text); outline:none; transition:all .2s;
+}
+.search-input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(74,112,67,.09); }
+.search-input::placeholder { color:var(--text-muted); }
+
+/* Filter selects */
+.filter-select {
+    padding:.7rem 1rem; border:1.5px solid var(--border-mid);
+    border-radius:40px; background:var(--white);
+    font-size:.82rem; font-family:'DM Sans',sans-serif;
+    color:var(--text-mid); outline:none; cursor:pointer;
+    transition:border-color .2s; min-width:160px;
+}
+.filter-select:focus { border-color:var(--green); }
+
+/* Results count */
+.results-count {
+    font-size:.78rem; color:var(--text-muted);
+    white-space:nowrap; flex-shrink:0;
+}
+.results-count span { color:var(--green); font-weight:700; }
+
+/* Active filter chips */
+.active-chips {
+    display:flex; gap:.5rem; flex-wrap:wrap;
+    max-width:1240px; margin:.5rem auto 0;
+    padding:0 2rem;
+}
+.chip-tag {
+    display:inline-flex; align-items:center; gap:5px;
+    background:var(--green-soft); color:var(--green);
+    font-size:.72rem; font-weight:600;
+    padding:.25rem .75rem; border-radius:20px;
+}
+.chip-tag button {
+    background:none; border:none; color:var(--green);
+    cursor:pointer; font-size:.65rem; padding:0;
+    line-height:1; opacity:.7; transition:opacity .2s;
+}
+.chip-tag button:hover { opacity:1; }
+
+/* ─────────────────────────────────────────
+   GRID LAYOUT
+───────────────────────────────────────── */
+.grid-wrap {
+    max-width:1240px; margin:0 auto;
+    padding:2rem 2rem 5rem;
+}
+
+.therapists-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1.25rem;
+}
+
+@media(max-width:1000px){ .therapists-grid{grid-template-columns:repeat(2,1fr);} }
+@media(max-width:580px) { .therapists-grid{grid-template-columns:1fr;} }
+
+/* ─────────────────────────────────────────
+   THERAPIST CARD
+───────────────────────────────────────── */
+.t-card {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    transition:all .25s ease;
+    cursor:pointer;
+    display:flex; flex-direction:column;
+    animation:cardIn .4s ease both;
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+.t-card:hover {
+    border-color:var(--border-mid);
+    box-shadow:var(--shadow-md);
+    transform:translateY(-5px);
+}
+
+/* Card top — avatar area */
+.t-card-top {
+    background:linear-gradient(145deg,var(--green-pale),var(--green-soft));
+    padding:1.75rem 1.5rem 1.25rem;
+    display:flex; align-items:flex-start; gap:1rem;
+    position:relative;
+}
+
+.t-avatar {
+    width:58px; height:58px;
+    background:var(--white);
+    border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'DM Serif Display',serif;
+    font-size:1.25rem; color:var(--green);
+    flex-shrink:0;
+    box-shadow:0 2px 8px rgba(26,37,24,.08);
+}
+
+.t-header-info { flex:1; }
+
+.t-name {
+    font-size:.95rem; font-weight:700; color:var(--text);
+    margin-bottom:3px; line-height:1.2;
+}
+
+.t-title {
+    font-size:.73rem; color:var(--text-muted); margin-bottom:.5rem;
+}
+
+.t-badges { display:flex; gap:.35rem; flex-wrap:wrap; }
+
+.badge-verified {
+    display:inline-flex; align-items:center; gap:3px;
+    font-size:.62rem; font-weight:700;
+    background:rgba(46,125,50,.12); color:#2e7d32;
+    padding:2px 7px; border-radius:20px;
+}
+.badge-verified i { font-size:.6rem; }
+
+.badge-avail {
+    font-size:.62rem; font-weight:600;
+    background:rgba(74,112,67,.1); color:var(--green);
+    padding:2px 7px; border-radius:20px;
+}
+
+.badge-full {
+    font-size:.62rem; font-weight:600;
+    background:rgba(220,38,38,.08); color:#c0392b;
+    padding:2px 7px; border-radius:20px;
+}
+
+/* Stars */
+.t-rating {
+    position:absolute; top:1.25rem; right:1.25rem;
+    display:flex; align-items:center; gap:4px;
+    background:var(--white);
+    border-radius:30px; padding:.3rem .6rem;
+    box-shadow:var(--shadow-sm);
+}
+.t-rating i { color:var(--gold); font-size:.65rem; }
+.t-rating .r-val { font-size:.75rem; font-weight:700; color:var(--text); }
+.t-rating .r-cnt { font-size:.65rem; color:var(--text-muted); }
+
+/* Card body */
+.t-card-
+
+.t-meta {
+    display:flex; flex-wrap:wrap; gap:.6rem;
+    margin-bottom:.9rem;
+}
+.t-meta-item {
+    display:flex; align-items:center; gap:4px;
+    font-size:.73rem; color:var(--text-muted);
+}
+.t-meta-item i { font-size:.65rem; color:var(--green); width:12px; }
+
+/* Specialty tags */
+.t-tags { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1rem; }
+.t-tag {
+    font-size:.68rem; font-weight:500;
+    background:var(--bg-off); color:var(--text-mid);
+    padding:.25rem .7rem; border-radius:20px;
+    border:1px solid var(--border);
+}
+
+/* Card footer */
+.t-card-foot {
+    padding:1rem 1.5rem;
+    border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    gap:1rem;
+}
+
+.t-price .amount {
+    font-family:'DM Serif Display',serif;
+    font-size:1.25rem; color:var(--text);
+    letter-spacing:-.02em;
+}
+.t-price .unit { font-size:.7rem; color:var(--text-muted); }
+.t-next { font-size:.7rem; color:var(--text-muted); margin-top:1px; }
+
+.t-actions { display:flex; gap:.5rem; }
+
+.btn-book {
+    background:var(--green); color:#fff;
+    border:none; padding:.55rem 1.1rem;
+    border-radius:30px; font-size:.78rem; font-weight:700;
+    cursor:pointer; transition:all .2s;
+    font-family:'DM Sans',sans-serif;
+    white-space:nowrap;
+}
+.btn-book:hover { background:var(--green-mid); transform:scale(1.03); }
+
+.btn-profile {
+    background:transparent; color:var(--text-mid);
+    border:1.5px solid var(--border-mid);
+    padding:.55rem .85rem; border-radius:30px;
+    font-size:.78rem; font-weight:600;
+    cursor:pointer; transition:all .2s;
+    font-family:'DM Sans',sans-serif;
+}
+.btn-profile:hover { background:var(--green-pale); color:var(--green); border-color:var(--green); }
+
+/* ─────────────────────────────────────────
+   EMPTY STATE
+───────────────────────────────────────── */
+.empty-state {
+    grid-column:1/-1;
+    text-align:center; padding:4rem 2rem;
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+}
+.empty-icon {
+    width:60px; height:60px;
+    background:var(--green-pale); border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 1.1rem;
+    font-size:1.5rem; color:var(--green); opacity:.6;
+}
+.empty-state h3 { font-size:1rem; font-weight:700; color:var(--text); margin-bottom:.4rem; }
+.empty-state p  { font-size:.82rem; color:var(--text-muted); margin-bottom:1.25rem; }
+.btn-clear {
+    background:var(--green); color:#fff; border:none;
+    padding:.65rem 1.5rem; border-radius:40px;
+    font-size:.82rem; font-weight:700; cursor:pointer;
+    font-family:'DM Sans',sans-serif; transition:all .2s;
+}
+.btn-clear:hover { background:var(--green-mid); }
+
+/* ─────────────────────────────────────────
+   PROFILE MODAL
+───────────────────────────────────────── */
+.modal-backdrop {
+    position:fixed; inset:0;
+    background:rgba(26,37,24,.35);
+    backdrop-filter:blur(8px);
+    z-index:2000; display:none;
+    align-items:center; justify-content:center;
+    padding:1.5rem;
+}
+.modal-backdrop.open { display:flex; }
+
+.modal-box {
+    background:var(--white);
+    border-radius:var(--radius-lg);
+    width:100%; max-width:560px;
+    max-height:88vh; overflow-y:auto;
+    animation:modalIn .28s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes modalIn { from{opacity:0;transform:scale(.92);} to{opacity:1;transform:scale(1);} }
+
+.modal-top {
+    background:linear-gradient(145deg,var(--green-pale),var(--green-soft));
+    padding:1.75rem;
+    display:flex; gap:1.1rem;
+    position:relative;
+}
+
+.modal-close {
+    position:absolute; top:1.1rem; right:1.1rem;
+    width:32px; height:32px;
+    background:var(--white); border:none; border-radius:50%;
+    cursor:pointer; color:var(--text-muted);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.85rem; transition:all .2s; box-shadow:var(--shadow-sm);
+}
+.modal-close:hover { color:var(--green); }
+
+.modal-avatar {
+    width:68px; height:68px;
+    background:var(--white); border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'DM Serif Display',serif;
+    font-size:1.5rem; color:var(--green);
+    flex-shrink:0; box-shadow:var(--shadow-sm);
+}
+
+.modal-name { font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:2px; }
+.modal-title { font-size:.78rem; color:var(--text-muted); margin-bottom:.5rem; }
+
+.modal-rating {
+    display:inline-flex; align-items:center; gap:4px;
+    background:var(--white); border-radius:20px;
+    padding:.25rem .7rem; font-size:.75rem;
+    box-shadow:var(--shadow-sm);
+}
+.modal-rating i { color:var(--gold); font-size:.7rem; }
+.modal-rating .rv { font-weight:700; color:var(--text); }
+.modal-rating .rc { color:var(--text-muted); }
+
+.modal-body { padding:1.5rem; }
+
+.modal-section { margin-bottom:1.25rem; }
+.modal-section-label {
+    font-size:.68rem; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase;
+    color:var(--text-muted); margin-bottom:.6rem;
+}
+
+.modal-detail-row {
+    display:flex; align-items:flex-start; gap:.6rem;
+    font-size:.82rem; color:var(--text-mid);
+    margin-bottom:.4rem; line-height:1.5;
+}
+.modal-detail-row i { color:var(--green); font-size:.75rem; width:14px; margin-top:2px; flex-shrink:0; }
+
+.modal-tags { display:flex; flex-wrap:wrap; gap:.4rem; }
+.modal-tag {
+    font-size:.72rem; font-weight:500;
+    background:var(--green-pale); color:var(--green);
+    padding:.25rem .75rem; border-radius:20px;
+}
+
+.modal-bio {
+    font-size:.83rem; color:var(--text-mid);
+    line-height:1.7; background:var(--bg);
+    border-radius:var(--radius); padding:1rem;
+}
+
+.modal-reviews-list { display:flex; flex-direction:column; gap:.6rem; }
+.review-item {
+    background:var(--bg); border-radius:var(--radius);
+    padding:.9rem 1rem;
+}
+.review-text { font-size:.8rem; color:var(--text-mid); line-height:1.6; font-style:italic; margin-bottom:.4rem; }
+.review-author { font-size:.7rem; color:var(--text-muted); font-weight:600; }
+
+.modal-foot {
+    padding:1rem 1.5rem 1.5rem;
+    display:flex; gap:.75rem;
+}
+.modal-btn-book {
+    flex:1; background:var(--green); color:#fff;
+    border:none; padding:.85rem;
+    border-radius:40px; font-size:.88rem; font-weight:700;
+    cursor:pointer; font-family:'DM Sans',sans-serif;
+    transition:all .2s;
+}
+.modal-btn-book:hover { background:var(--green-mid); }
+.modal-btn-close {
+    flex:1; background:transparent; color:var(--text-mid);
+    border:1.5px solid var(--border-mid);
+    padding:.85rem; border-radius:40px;
+    font-size:.85rem; font-weight:600;
+    cursor:pointer; font-family:'DM Sans',sans-serif;
+    transition:all .2s;
+}
+.modal-btn-close:hover { background:var(--green-pale); color:var(--green); border-color:var(--green); }
+
+/* ─────────────────────────────────────────
+   SIGN-UP PROMPT MODAL
+───────────────────────────────────────── */
+.prompt-box {
+    background:var(--white);
+    border-radius:var(--radius-lg);
+    width:100%; max-width:420px;
+    overflow:hidden;
+    animation:modalIn .28s cubic-bezier(.34,1.56,.64,1) both;
+}
+.prompt-top {
+    background:var(--green);
+    padding:2rem 1.75rem;
+    text-align:center;
+}
+.prompt-top .pt-icon {
+    width:56px; height:56px;
+    background:rgba(255,255,255,.15);
+    border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto .75rem; font-size:1.5rem; color:#fff;
+}
+.prompt-top h3 { font-family:'DM Serif Display',serif; font-size:1.3rem; color:#fff; margin-bottom:.25rem; }
+.prompt-top p  { font-size:.78rem; color:rgba(255,255,255,.8); }
+.prompt-body { padding:1.5rem; }
+.prompt-therapist-pill {
+    background:var(--green-pale); border-radius:var(--radius);
+    padding:.9rem 1.1rem; margin-bottom:1.1rem;
+    display:flex; align-items:center; gap:.75rem;
+}
+.prompt-therapist-pill .pt-ava {
+    width:38px; height:38px; background:var(--green-soft);
+    border-radius:11px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'DM Serif Display',serif; font-size:.9rem; color:var(--green);
+}
+.prompt-therapist-pill .pt-name { font-size:.85rem; font-weight:600; color:var(--text); }
+.prompt-therapist-pill .pt-fee  { font-size:.73rem; color:var(--green); }
+.prompt-info {
+    font-size:.82rem; color:var(--text-muted);
+    text-align:center; margin-bottom:1.25rem; line-height:1.6;
+}
+.prompt-btns { display:flex; gap:.6rem; }
+.prompt-btn-main {
+    flex:1; background:var(--green); color:#fff;
+    border:none; padding:.8rem; border-radius:40px;
+    font-size:.85rem; font-weight:700;
+    cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s;
+}
+.prompt-btn-main:hover { background:var(--green-mid); }
+.prompt-btn-cancel {
+    flex:1; background:var(--bg); color:var(--text-muted);
+    border:1.5px solid var(--border-mid); padding:.8rem; border-radius:40px;
+    font-size:.82rem; font-weight:600;
+    cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s;
+}
+.prompt-btn-cancel:hover { background:var(--green-pale); color:var(--green); border-color:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     NAVBAR
+══════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="homepage.html" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+            <span class="nav-logo-text">RAHA</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="homepage.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="ourtherapists.html" class="active">Therapists</a></li>
+            <li><a href="howitworks.html">How it works</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="login.html" class="btn-login">Log in</a>
+            <a href="signup.html" class="btn-signup">Get started</a>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+        <a href="homepage.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="ourtherapists.html">Therapists</a>
+        <a href="howitworks.html">How it works</a>
+        <a href="contact.html">Contact</a>
+        <div class="mobile-drawer-actions">
+            <a href="login.html" class="m-login">Log in</a>
+            <a href="signup.html" class="m-signup">Get started — it's free</a>
+        </div>
+    </nav>
+</nav>
+
+<!-- ══════════════════════════════════
+     PAGE HEADER
+══════════════════════════════════ -->
+<div class="page-header">
+    <div class="page-header-inner">
+        <div class="page-header-text">
+            <div class="page-eyebrow">Our therapists</div>
+            <h1 class="page-h1">Find your perfect match.</h1>
+            <p class="page-sub">Browse verified, licensed therapists across Algeria. Every professional is credential-checked before joining RAHA.</p>
+        </div>
+        <div class="page-header-stats">
+            <div class="ph-stat">
+                <span class="n">500+</span>
+                <span class="l">Verified therapists</span>
+            </div>
+            <div class="ph-stat">
+                <span class="n">4.9★</span>
+                <span class="l">Average rating</span>
+            </div>
+            <div class="ph-stat">
+                <span class="n">28</span>
+                <span class="l">Wilayas covered</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & filter bar -->
+    <div class="search-bar-wrap" style="position:relative;top:0;background:transparent;border-bottom:none;padding:1.1rem 0 0;">
+        <div class="search-bar-inner">
+            <div class="search-wrap">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" class="search-input" id="searchInput"
+                       placeholder="Search by name or specialty…">
+            </div>
+            <select class="filter-select" id="specialtyFilter">
+                <option value="">All specialties</option>
+                <option value="Anxiety">Anxiety &amp; Stress</option>
+                <option value="Depression">Depression</option>
+                <option value="Trauma">Trauma &amp; PTSD</option>
+                <option value="Family">Family Therapy</option>
+                <option value="Burnout">Burnout</option>
+                <option value="CBT">Cognitive Behavioral</option>
+                <option value="Sleep">Sleep Disorders</option>
+                <option value="Couples">Couples Therapy</option>
+            </select>
+            <select class="filter-select" id="cityFilter">
+                <option value="">All wilayas</option>
+                <option value="Algiers">Algiers</option>
+                <option value="Oran">Oran</option>
+                <option value="Constantine">Constantine</option>
+                <option value="Annaba">Annaba</option>
+                <option value="Blida">Blida</option>
+                <option value="Sétif">Sétif</option>
+                <option value="Tizi Ouzou">Tizi Ouzou</option>
+            </select>
+            <span class="results-count"><span id="resultNum">6</span> therapists</span>
+        </div>
+        <div class="active-chips" id="activeChips"></div>
+    </div>
+    <!-- spacer so content doesn't hide under sticky nav -->
+    <div style="height:1rem;"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     THERAPISTS GRID
+══════════════════════════════════ -->
+<div class="grid-wrap">
+    <div class="therapists-grid" id="therapistsGrid"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     PROFILE MODAL
+══════════════════════════════════ -->
+<div class="modal-backdrop" id="profileModal">
+    <div class="modal-box" id="profileModalBox">
+        <!-- injected by JS -->
+    </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SIGN-UP PROMPT MODAL
+══════════════════════════════════ -->
+<div class="modal-backdrop" id="promptModal">
+    <div class="prompt-box" id="promptBox">
+        <!-- injected by JS -->
+    </div>
+</div>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="footer-logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <span class="footer-logo-text">RAHA</span>
+            </div>
+            <p class="footer-tagline">National Algerian platform for mental health and well-being. AI-assisted therapy with verified therapists, total privacy, and secure sessions.</p>
+            <div class="footer-socials">
+                <a href="#" class="footer-social"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>For patients</h4>
+            <a href="ourtherapists.html">Find a therapist</a>
+            <a href="howitworks.html">How it works</a>
+            <a href="signup.html">Book a session</a>
+            <a href="contact.html">Support</a>
+        </div>
+        <div class="footer-col">
+            <h4>For therapists</h4>
+            <a href="signup.html">Join the platform</a>
+            <a href="therapistsub.html">Subscriptions</a>
+            <a href="howitworks.html">Verification process</a>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact</a>
+            <a href="terms.html">Terms of service</a>
+            <a href="privacy.html">Privacy policy</a>
+        </div>
+    </div>
+    <div class="emergency-bar">
+        <strong>⚠ Important:</strong> RAHA is not an emergency service. If you are in immediate danger, call
+        <strong>Police 17</strong> · <strong>Ambulance 14</strong> · <strong>Gendarmerie 1055</strong>.
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 RAHA — University project by Boulaloua Anfel, Boulahlib Malak, Boumekah Roumaissa</span>
+        <div class="footer-legal">
+            <a href="privacy.html">Privacy policy</a>
+            <a href="terms.html">Terms of service</a>
+        </div>
+    </div>
+</footer>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+/* ─── Static seed data (always shown) ─── */
+const STATIC_THERAPISTS = [
+    {
+        id:'s1', name:"Dr. Amina Benamar", initials:"AB",
+        title:"Clinical Psychologist", city:"Algiers", experience:12,
+        languages:["Arabic","French","English"],
+        specialties:["Anxiety & Stress","Cognitive Therapy","Burnout"],
+        fee:1500, rating:4.9, reviewCount:127,
+        available:true, nextIn:5,
+        bio:"Specialised in anxiety disorders and cognitive behavioural therapy. Passionate about helping patients build resilience and lasting coping strategies through evidence-based approaches.",
+        reviews:[
+            { text:"Dr. Amina helped me manage my anxiety effectively — truly compassionate.", author:"Sarah M.", rating:5 },
+            { text:"Practical tools and a very safe space. Life-changing.", author:"Karim B.", rating:5 }
+        ]
+    },
+    {
+        id:'s2', name:"Dr. Karim Meziane", initials:"KM",
+        title:"CBT Therapist", city:"Oran", experience:8,
+        languages:["Arabic","French"],
+        specialties:["Burnout","Couples Therapy","Depression"],
+        fee:1200, rating:4.8, reviewCount:98,
+        available:true, nextIn:6,
+        bio:"Focused on workplace burnout and relationship counselling. Helping individuals and couples rebuild connection and find balance with a warm, structured approach.",
+        reviews:[
+            { text:"Dr. Karim helped my wife and I communicate so much better.", author:"Ahmed R.", rating:5 }
+        ]
+    },
+    {
+        id:'s3', name:"Dr. Sarah Lounès", initials:"SL",
+        title:"Stress & Sleep Specialist", city:"Constantine", experience:15,
+        languages:["Arabic","French","English"],
+        specialties:["Sleep Disorders","Anxiety","Trauma"],
+        fee:1800, rating:4.9, reviewCount:156,
+        available:true, nextIn:4,
+        bio:"Specialist in sleep disorders and anxiety management using evidence-based approaches including CBT-I for insomnia and mindfulness-based stress reduction.",
+        reviews:[
+            { text:"After years of insomnia, Dr. Sarah finally helped me sleep.", author:"Leila K.", rating:5 }
+        ]
+    },
+    {
+        id:'s4', name:"Dr. Youcef Boudiaf", initials:"YB",
+        title:"Family Therapist", city:"Annaba", experience:10,
+        languages:["Arabic","French"],
+        specialties:["Family Therapy","Depression","CBT"],
+        fee:1000, rating:4.7, reviewCount:82,
+        available:false, nextIn:12,
+        bio:"Dedicated to helping families heal and individuals overcome depression. Compassionate, patient-centred approach with a focus on systemic family dynamics.",
+        reviews:[]
+    },
+    {
+        id:'s5', name:"Dr. Leila Messaoudi", initials:"LM",
+        title:"Trauma Specialist · EMDR Certified", city:"Blida", experience:18,
+        languages:["Arabic","French","English","Spanish"],
+        specialties:["Trauma","Depression","Anxiety"],
+        fee:2000, rating:5.0, reviewCount:203,
+        available:true, nextIn:5,
+        bio:"Expert in trauma recovery and depression treatment. EMDR certified with extensive experience in complex PTSD. Creates a deeply safe and supportive therapeutic space.",
+        reviews:[
+            { text:"Dr. Leila changed my life. Her trauma approach helped me heal.", author:"Nadia F.", rating:5 }
+        ]
+    },
+    {
+        id:'s6', name:"Dr. Rachid Khelifa", initials:"RK",
+        title:"Addiction & Behavioural Therapist", city:"Sétif", experience:7,
+        languages:["Arabic","French"],
+        specialties:["Burnout","CBT","Sleep Disorders"],
+        fee:800, rating:4.6, reviewCount:67,
+        available:true, nextIn:7,
+        bio:"Specialised in substance abuse and behavioural addictions. Certified in motivational interviewing and relapse prevention with a non-judgmental, compassionate approach.",
+        reviews:[]
+    }
+];
+
+/* ─── State (starts with static list, DB entries appended on load) ─── */
+let therapists = [...STATIC_THERAPISTS];
+let search    = '';
+let specialty = '';
+let city      = '';
+
+/* ─── Auth check — checks both currentUser (login) and tempUserData (signup) ─── */
+function isLoggedIn() {
+    try {
+        const u = localStorage.getItem('currentUser') || localStorage.getItem('tempUserData');
+        return !!(u && JSON.parse(u));
+    } catch { return false; }
+}
+
+/* ─── Load therapists from API and merge with static list ─── */
+async function loadTherapists() {
+    try {
+        const res  = await fetch('/api/therapists');
+        const data = await res.json();
+        const fromDB = data.therapists || [];
+        // Append only DB therapists whose name doesn't already exist in the static list
+        // Replace static entries with real DB ones (same name), append genuinely new ones
+        const merged = [...STATIC_THERAPISTS];
+        fromDB.forEach(dbT => {
+            if (dbT.fee !== undefined) dbT.fee = Math.min(2000, Math.max(500, dbT.fee));
+            const idx = merged.findIndex(s => s.name.toLowerCase() === dbT.name.toLowerCase());
+            if (idx !== -1) {
+                merged[idx] = { ...merged[idx], ...dbT };
+            } else {
+                merged.push(dbT);
+            }
+        });
+        therapists = merged;
+    } catch {
+        // API unavailable — static list already shown, nothing to do
+    }
+    populateCityFilter();
+    render();
+}
+
+function populateCityFilter() {
+    const sel    = document.getElementById('cityFilter');
+    const cities = [...new Set(therapists.map(t => t.city).filter(Boolean))].sort();
+    while (sel.options.length > 1) sel.remove(1);
+    cities.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+    });
+}
+
+
+/* ─── Render stars ─── */
+function stars(n) {
+    return '★'.repeat(Math.floor(n)) + (n % 1 >= .5 ? '½' : '') ;
+}
+
+/* ─── Filter ─── */
+function filtered() {
+    return therapists.filter(t => {
+        const q = search.toLowerCase();
+        const matchSearch = !q ||
+            t.name.toLowerCase().includes(q) ||
+            t.specialties.some(s => s.toLowerCase().includes(q));
+        const matchSpec = !specialty ||
+            t.specialties.some(s => s.toLowerCase().includes(specialty.toLowerCase()));
+        const matchCity = !city || t.city === city;
+        return matchSearch && matchSpec && matchCity;
+    });
+}
+
+/* ─── Render grid ─── */
+function render() {
+    const list  = filtered();
+    const grid  = document.getElementById('therapistsGrid');
+    document.getElementById('resultNum').textContent = list.length;
+
+    if (!list.length) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-user-slash"></i></div>
+                <h3>No therapists match your search</h3>
+                <p>Try adjusting your filters or search term.</p>
+                <button class="btn-clear" onclick="clearAll()">Clear filters</button>
+            </div>`;
+        return;
+    }
+
+    grid.innerHTML = list.map((t, i) => `
+        <div class="t-card" style="animation-delay:${i * 55}ms">
+            <div class="t-card-top">
+                <div class="t-avatar">${t.initials}</div>
+                <div class="t-header-info">
+                    <div class="t-name">${t.name}</div>
+                    <div class="t-title">${t.title} · ${t.experience} yrs exp.</div>
+                    <div class="t-badges">
+                        <span class="badge-verified"><i class="fas fa-circle-check"></i> Verified</span>
+                        ${t.available
+                            ? `<span class="badge-avail">Available</span>`
+                            : `<span class="badge-full">Fully booked</span>`}
+                    </div>
+                </div>
+                <div class="t-rating">
+                    <i class="fas fa-star"></i>
+                    <span class="r-val">${t.rating}</span>
+                    <span class="r-cnt">(${t.reviewCount})</span>
+                </div>
+            </div>
+
+            <div class="t-card-body">
+                <div class="t-meta">
+                    <span class="t-meta-item"><i class="fas fa-location-dot"></i>${t.city}</span>
+                    <span class="t-meta-item"><i class="fas fa-language"></i>${t.languages.join(', ')}</span>
+                    <span class="t-meta-item"><i class="fas fa-calendar"></i>Next in ${t.nextIn} days</span>
+                </div>
+                <div class="t-tags">
+                    ${t.specialties.map(s => `<span class="t-tag">${s}</span>`).join('')}
+                </div>
+            </div>
+
+            <div class="t-card-foot">
+                <div>
+                    <div class="t-price">
+                        <span class="amount">${t.fee.toLocaleString()} DA</span>
+                        <span class="unit"> / session</span>
+                    </div>
+                </div>
+                <div class="t-actions">
+                    <button class="btn-profile" onclick="openProfile('${t.id}')">Profile</button>
+                    <button class="btn-book"    onclick="handleBook('${t.id}')">Book</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* ─── Profile modal ─── */
+function openProfile(id) {
+    const t = therapists.find(x => String(x.id) === String(id));
+    if (!t) return;
+
+    const reviewsHTML = t.reviews.length
+        ? t.reviews.map(r => `
+            <div class="review-item">
+                <div class="review-text">"${r.text}"</div>
+                <div class="review-author">— ${r.author} · ${'★'.repeat(r.rating)}</div>
+            </div>`).join('')
+        : `<p style="font-size:.78rem;color:var(--text-muted);">No reviews yet.</p>`;
+
+    document.getElementById('profileModalBox').innerHTML = `
+        <div class="modal-top">
+            <button class="modal-close" onclick="closeProfile()"><i class="fas fa-xmark"></i></button>
+            <div class="modal-avatar">${t.initials}</div>
+            <div>
+                <div class="modal-name">${t.name}</div>
+                <div class="modal-title">${t.title}</div>
+                <div class="modal-rating">
+                    <i class="fas fa-star"></i>
+                    <span class="rv">${t.rating}</span>
+                    <span class="rc">(${t.reviewCount} reviews)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-body">
+            <div class="modal-section">
+                <div class="modal-section-label">Details</div>
+                <div class="modal-detail-row"><i class="fas fa-location-dot"></i>${t.city}</div>
+                <div class="modal-detail-row"><i class="fas fa-briefcase"></i>${t.experience} years of experience</div>
+                <div class="modal-detail-row"><i class="fas fa-language"></i>${t.languages.join(', ')}</div>
+                <div class="modal-detail-row"><i class="fas fa-graduation-cap"></i>${t.education}</div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-label">Specialties</div>
+                <div class="modal-tags">${t.specialties.map(s => `<span class="modal-tag">${s}</span>`).join('')}</div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-label">About</div>
+                <div class="modal-bio">${t.bio}</div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-label">Patient reviews</div>
+                <div class="modal-reviews-list">${reviewsHTML}</div>
+            </div>
+        </div>
+
+        <div class="modal-foot">
+            <button class="modal-btn-book" onclick="closeProfile(); handleBook('${t.id}')">
+                <i class="fas fa-calendar-plus"></i> Book a session
+            </button>
+            <button class="modal-btn-close" onclick="closeProfile()">Close</button>
+        </div>
+    `;
+
+    document.getElementById('profileModal').classList.add('open');
+}
+
+function closeProfile() {
+    document.getElementById('profileModal').classList.remove('open');
+}
+
+/* ─── Book handler ─── */
+function handleBook(id) {
+    const t = therapists.find(x => String(x.id) === String(id));
+    if (!t) return;
+
+    if (isLoggedIn()) {
+        localStorage.setItem('selectedTherapist', JSON.stringify(t));
+        window.location.href = 'patientbooking.html';
+    } else {
+        showPrompt(t);
+    }
+}
+
+function showPrompt(t) {
+    localStorage.setItem('pendingTherapist', JSON.stringify(t));
+    document.getElementById('promptBox').innerHTML = `
+        <div class="prompt-top">
+            <div class="pt-icon"><i class="fas fa-lock"></i></div>
+            <h3>Sign in to book</h3>
+            <p>You need an account to book a session</p>
+        </div>
+        <div class="prompt-body">
+            <div class="prompt-therapist-pill">
+                <div class="pt-ava">${t.initials}</div>
+                <div>
+                    <div class="pt-name">${t.name}</div>
+                    <div class="pt-fee">${t.fee.toLocaleString()} DA / session</div>
+                </div>
+            </div>
+            <p class="prompt-info">
+                Already have an account? Sign in to continue. New here? Create a free account in under 2 minutes.
+            </p>
+            <div class="prompt-btns">
+                <button class="prompt-btn-main" onclick="goLogin()">Sign in</button>
+                <button class="prompt-btn-signup" onclick="goSignup()">Create account</button>
+            </div>
+            <div style="text-align:center;margin-top:.6rem;">
+                <button class="prompt-btn-cancel" onclick="closePrompt()">Cancel</button>
+            </div>
+        </div>
+    `;
+    document.getElementById('promptModal').classList.add('open');
+}
+
+function closePrompt() { document.getElementById('promptModal').classList.remove('open'); }
+
+function goLogin() {
+    localStorage.setItem('pendingTherapist', localStorage.getItem('pendingTherapist'));
+    localStorage.setItem('redirectAfterLogin', 'ourtherapists');
+    window.location.href = 'login.html';
+}
+
+function goSignup() {
+    localStorage.setItem('redirectAfterSignup', 'ourtherapists');
+    window.location.href = 'signup.html';
+}
+
+/* ─── Filters ─── */
+document.getElementById('searchInput').addEventListener('input', e => {
+    search = e.target.value;
+    updateChips();
+    render();
+});
+
+document.getElementById('specialtyFilter').addEventListener('change', e => {
+    specialty = e.target.value;
+    updateChips();
+    render();
+});
+
+document.getElementById('cityFilter').addEventListener('change', e => {
+    city = e.target.value;
+    updateChips();
+    render();
+});
+
+function updateChips() {
+    const wrap = document.getElementById('activeChips');
+    const chips = [];
+    if (specialty) chips.push({ label:specialty, clear:() => { specialty=''; document.getElementById('specialtyFilter').value=''; } });
+    if (city)      chips.push({ label:city,      clear:() => { city='';      document.getElementById('cityFilter').value=''; } });
+
+    wrap.innerHTML = chips.map((c, i) => `
+        <div class="chip-tag">
+            ${c.label}
+            <button onclick="clearChip(${i})">✕</button>
+        </div>`).join('');
+
+    // Store clear callbacks
+    wrap._callbacks = chips.map(c => c.clear);
+}
+
+function clearChip(i) {
+    const wrap = document.getElementById('activeChips');
+    wrap._callbacks[i]();
+    updateChips();
+    render();
+}
+
+function clearAll() {
+    search   = ''; specialty = ''; city = '';
+    document.getElementById('searchInput').value     = '';
+    document.getElementById('specialtyFilter').value = '';
+    document.getElementById('cityFilter').value      = '';
+    updateChips();
+    render();
+}
+
+/* ─── Close modals on backdrop click ─── */
+document.getElementById('profileModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('profileModal')) closeProfile();
+});
+document.getElementById('promptModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('promptModal')) closePrompt();
+});
+
+/* ─── Mobile menu ─── */
+const hamburger    = document.getElementById('hamburger');
+const mobileDrawer = document.getElementById('mobileDrawer');
+hamburger.addEventListener('click', () => {
+    mobileDrawer.classList.toggle('open');
+    hamburger.querySelector('i').className =
+        mobileDrawer.classList.contains('open') ? 'fas fa-xmark' : 'fas fa-bars';
+});
+document.addEventListener('click', e => {
+    if (!hamburger.contains(e.target) && !mobileDrawer.contains(e.target)) {
+        mobileDrawer.classList.remove('open');
+        hamburger.querySelector('i').className = 'fas fa-bars';
+    }
+});
+
+/* ─── Navbar shadow ─── */
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.boxShadow =
+        window.scrollY > 20 ? '0 2px 20px rgba(26,37,24,.08)' : 'none';
+});
+
+/* ─── Check pending booking after login or signup ─── */
+(function checkPending() {
+    const pending     = localStorage.getItem('pendingTherapist');
+    const afterSignup = localStorage.getItem('redirectAfterSignup');
+    const afterLogin  = localStorage.getItem('redirectAfterLogin');
+    const fromUs = afterSignup === 'ourtherapists' || afterLogin === 'ourtherapists';
+
+    if (fromUs && pending && isLoggedIn()) {
+        localStorage.removeItem('redirectAfterSignup');
+        localStorage.removeItem('redirectAfterLogin');
+        localStorage.setItem('selectedTherapist', pending);
+        localStorage.removeItem('pendingTherapist');
+        window.location.href = 'patientbooking.html';
+    }
+})();
+
+/* ─── Init: show static cards immediately, then merge DB entries ─── */
+render();
+loadTherapists();
+</script>
+</body>
+</html>

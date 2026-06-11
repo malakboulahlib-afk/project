@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | My Wellness</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.75rem 1.25rem;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin-bottom: 2.5rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 36px; height: 36px;
+            background: var(--green);
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: var(--green);
+            letter-spacing: -0.02em;
+        }
+
+        /* User profile pill */
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.7rem 0.9rem;
+            background: var(--green-pale);
+            border-radius: 14px;
+            margin-bottom: 2rem;
+        }
+
+        .user-avatar {
+            width: 36px; height: 36px;
+            background: var(--green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-info h4 {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .user-info span {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Nav */
+        .nav-section-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.65rem 0.9rem;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-mid);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-item i {
+            width: 18px;
+            font-size: 0.95rem;
+            opacity: 0.7;
+        }
+
+        .nav-item:hover {
+            background: var(--green-pale);
+            color: var(--green);
+        }
+
+        .nav-item:hover i { opacity: 1; }
+
+        .nav-item.active {
+            background: var(--green);
+            color: white;
+        }
+
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--gold);
+            color: white;
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+        }
+
+        .nav-item.active .nav-badge {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .sidebar-footer {
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── Main content ── */
+        .main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            padding: 2rem 2rem 4rem;
+            max-width: calc(1200px + var(--sidebar-w));
+        }
+
+        /* Top bar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .topbar-greeting h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .topbar-greeting p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .topbar-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: white;
+            border: 1px solid var(--border-mid);
+            padding: 0.5rem 0.9rem;
+            border-radius: 40px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* ── Wellness check strip ── */
+        .wellness-strip {
+            background: var(--green);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wellness-strip::before {
+            content: '';
+            position: absolute;
+            right: -60px; top: -60px;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .wellness-strip::after {
+            content: '';
+            position: absolute;
+            right: 60px; bottom: -80px;
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .wellness-text h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .wellness-text p {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.75);
+        }
+
+        .wellness-actions {
+            display: flex;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--green);
+            border: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 40px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+
+        .btn-ghost-white {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 0.65rem 1.25rem;
+            border-radius: 40px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-ghost-white:hover {
+            background: rgba(255,255,255,0.22);
+        }
+
+        /* ── Stats row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-mid);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-2px);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-icon {
+            width: 36px; height: 36px;
+            background: var(--green-pale);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--green);
+            font-size: 0.95rem;
+        }
+
+        .stat-trend {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 20px;
+        }
+
+        .trend-up { background: #eaf5e8; color: #3a7a35; }
+        .trend-neutral { background: var(--gold-pale); color: #8a6a30; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            line-height: 1;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* ── Two-column layout ── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Section heading */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-head h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .section-link {
+            font-size: 0.78rem;
+            color: var(--green);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .section-link:hover { text-decoration: underline; }
+
+        /* ── Upcoming session card ── */
+        .sessions-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .session-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem;
+            border-radius: 14px;
+            transition: background 0.2s ease;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .session-item:last-child { margin-bottom: 0; }
+
+        .session-item:hover { background: var(--green-pale); }
+
+        .session-date-block {
+            min-width: 44px;
+            text-align: center;
+            background: var(--green-pale);
+            border-radius: 12px;
+            padding: 0.5rem 0.3rem;
+        }
+
+        .session-date-block .day {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem;
+            color: var(--green);
+            line-height: 1;
+        }
+
+        .session-date-block .month {
+            font-size: 0.62rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .session-details {
+            flex: 1;
+        }
+
+        .session-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .session-details p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .session-type-pill {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .pill-video { background: var(--green-soft); color: var(--green); }
+        .pill-audio { background: var(--gold-pale); color: #7a6030; }
+
+        .session-action {
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .session-action:hover {
+            background: var(--green-mid);
+            transform: scale(1.03);
+        }
+
+        /* Empty state */
+        .empty-sessions {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-sessions i { font-size: 2rem; opacity: 0.35; margin-bottom: 0.75rem; }
+        .empty-sessions p { font-size: 0.82rem; margin-bottom: 1rem; }
+
+        .btn-green {
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 0.65rem 1.5rem;
+            border-radius: 40px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-green:hover {
+            background: var(--green-mid);
+            transform: translateY(-2px);
+        }
+
+        /* ── Progress card ── */
+        .progress-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .progress-item {
+            margin-bottom: 1.1rem;
+        }
+
+        .progress-item:last-child { margin-bottom: 0; }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .progress-meta span:first-child {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .progress-meta span:last-child {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .progress-bar-bg {
+            height: 7px;
+            background: var(--green-pale);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--green-light));
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(.4,0,.2,1);
+        }
+
+        /* ── Therapist mini-card ── */
+        .therapist-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .therapist-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .therapist-avatar {
+            width: 52px; height: 52px;
+            background: var(--green-soft);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem;
+            color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .therapist-info h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .therapist-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .therapist-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .therapist-rating i { color: var(--gold); font-size: 0.7rem; }
+        .therapist-rating span { font-size: 0.72rem; color: var(--text-muted); }
+
+        .therapist-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-outline {
+            flex: 1;
+            background: transparent;
+            color: var(--green);
+            border: 1.5px solid var(--border-mid);
+            padding: 0.6rem;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+
+        .btn-outline:hover {
+            background: var(--green-pale);
+            border-color: var(--green);
+        }
+
+        .btn-primary-sm {
+            flex: 1;
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 0.6rem;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+
+        .btn-primary-sm:hover {
+            background: var(--green-mid);
+        }
+
+        /* ── Note from therapist ── */
+        .note-card {
+            background: var(--gold-pale);
+            border: 1px solid rgba(188,158,108,0.2);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .note-header h4 {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-mid);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .note-header i { color: var(--gold); }
+
+        .note-date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .note-text {
+            font-size: 0.82rem;
+            color: var(--text-mid);
+            line-height: 1.6;
+        }
+
+        /* ── Divider ── */
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1.5rem 0;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 860px) {
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: var(--shadow-md);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem; }
+            .mobile-menu-btn { display: block; }
+            .stats-row { grid-template-columns: repeat(3, 1fr); }
+            .wellness-strip {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .stats-row { grid-template-columns: 1fr 1fr; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+            .topbar-greeting h1 { font-size: 1.35rem; }
+            .wellness-actions { flex-direction: column; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar">MA</div>
+        <div class="user-info">
+            <h4>Mohammed A.</h4>
+            <span>Patient since 2024</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu" id="navMenu">
+        <span class="nav-section-label">My Space</span>
+        <a href="patientdashboard.html" class="nav-item active">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="patient-history.html" class="nav-item">
+            <i class="fas fa-clock-rotate-left"></i> My Sessions
+        </a>
+        <a href="ourtherapists.html" class="nav-item">
+            <i class="fas fa-user-doctor"></i> Find Therapist
+        </a>
+    <a href="patient-profile.html" class="nav-item">
+      <i class="fas fa-user-circle"></i> My Profile
+    </a>
+
+        <div style="height: 1rem;"></div>
+        <span class="nav-section-label">Support</span>
+        <a href="contact.html" class="nav-item">
+            <i class="fas fa-circle-question"></i> Help Center
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color: #c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-greeting">
+                <h1>Good morning, Mohammed 🌿</h1>
+                <p>Your next session is in <strong>4 days</strong> · Keep going.</p>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <span class="topbar-date" id="dateDisplay"></span>
+        </div>
+    </div>
+
+    <!-- Wellness strip -->
+    <div class="wellness-strip">
+        <div class="wellness-text">
+            <h2>How are you feeling today?</h2>
+            <p>Take your AI vocal check-in — it only takes 3 minutes.</p>
+        </div>
+        <div class="wellness-actions">
+            <a href="chat.html" class="btn-white">
+                <i class="fas fa-microphone-alt"></i> Start AI Check-in
+            </a>
+            <a href="ourtherapists.html" class="btn-ghost-white">
+                Find a Therapist
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <span class="stat-trend trend-up">↑ +3</span>
+            </div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Total sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <span class="stat-trend trend-up">+25%</span>
+            </div>
+            <div class="stat-value">75<span style="font-size:1rem;color:var(--text-muted);">%</span></div>
+            <div class="stat-label">Overall progress</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <span class="stat-trend trend-neutral">Mar 28</span>
+            </div>
+            <div class="stat-value">4</div>
+            <div class="stat-label">Days to next session</div>
+        </div>
+    </div>
+    <!-- Two-column -->
+    <div class="grid-2">
+
+        <!-- LEFT: Upcoming sessions -->
+        <div>
+            <div class="sessions-card">
+                <div class="section-head">
+                    <h3>Upcoming Sessions</h3>
+                    <a href="patient-history.html" class="section-link">View all →</a>
+                </div>
+
+                <div id="upcomingSessionsList"></div>
+
+                <div class="empty-sessions" id="upcomingSessionsEmpty" style="display:none;">
+                    <i class="fas fa-calendar-plus"></i>
+                    <p>You do not have any upcoming sessions yet.</p>
+                    <a href="ourtherapists.html" class="session-action" style="display:inline-flex;">
+                        <i class="fas fa-search"></i> Find a therapist
+                    </a>
+                </div>
+
+                <div class="section-divider" style="margin: 1rem 0 0.75rem;"></div>
+
+                <!-- Past session -->
+                <div class="section-head" style="margin-bottom:0.75rem;">
+                    <h3 style="font-size:0.82rem;color:var(--text-muted);font-weight:500;">Last session</h3>
+                </div>
+
+                <div class="session-item" style="opacity:0.7;">
+                    <div class="session-date-block" style="background:#f3f4f3;">
+                        <div class="day" style="color:var(--text-muted);">21</div>
+                        <div class="month">Mar</div>
+                    </div>
+                    <div class="session-details">
+                        <h4>Dr. Amina Benamar</h4>
+                        <p>
+                            <i class="fas fa-headphones" style="font-size:0.65rem;"></i>
+                            Anxiety &amp; Stress
+                            &nbsp;<span class="session-type-pill pill-audio">Audio</span>
+                        </p>
+                    </div>
+                    <a href="patient-history.html" class="session-action" style="background:transparent;color:var(--text-muted);border:1px solid var(--border-mid);">
+                        Notes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT column -->
+        <div>
+            <!-- My therapist -->
+            <div class="therapist-card">
+                <div class="section-head">
+                    <h3>My Therapist</h3>
+                    <a href="ourtherapists.html" class="section-link">Change →</a>
+                </div>
+
+                <div class="therapist-profile">
+                    <div class="therapist-avatar">AB</div>
+                    <div class="therapist-info">
+                        <h4>Dr. Amina Benamar</h4>
+                        <p>Clinical Psychologist · Algiers</p>
+                        <div class="therapist-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                            <span>4.9 · 127 reviews</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="therapist-actions">
+                    <a href="patientbooking.html" class="btn-primary-sm">
+                        <i class="fas fa-calendar-plus"></i> Book
+                    </a>
+                    <a href="patient-history.html" class="btn-outline">
+                        <i class="fas fa-file-lines"></i> View notes
+                    </a>
+                </div>
+            </div>
+
+            <!-- Latest therapist note -->
+            <div class="note-card">
+                <div class="note-header">
+                    <h4><i class="fas fa-pen-to-square"></i> Therapist note · Mar 21</h4>
+                    <span class="note-date">Dr. Benamar</span>
+                </div>
+                <p class="note-text">"Session focused on breathing techniques. Mohammed is making good progress — anxiety levels are decreasing. Keep practicing mindfulness daily."</p>
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-card">
+                <div class="section-head">
+                    <h3>Your Progress</h3>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Anxiety management</span>
+                        <span>75%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width:75%"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Stress reduction</span>
+                        <span>60%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width:60%"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Sleep quality</span>
+                        <span>80%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width:80%"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<script>
+    // Date display
+    const d = new Date();
+    document.getElementById('dateDisplay').textContent =
+        d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    // Mobile menu
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const sidebar   = document.getElementById('sidebar');
+    if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    }
+    document.addEventListener('click', e => {
+        if (window.innerWidth <= 860 &&
+            !sidebar.contains(e.target) &&
+            !mobileBtn.contains(e.target)) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    // Animate progress bars on load
+    window.addEventListener('load', () => {
+        document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+            const w = bar.style.width;
+            bar.style.width = '0';
+            requestAnimationFrame(() => setTimeout(() => bar.style.width = w, 100));
+        });
+    });
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

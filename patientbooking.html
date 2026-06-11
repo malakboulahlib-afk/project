@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Book a Session</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="bookpay.css">
+
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+    <a href="homepage.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="nav-logo-text">RAHA</span>
+    </a>
+    <a href="#" class="back-link" id="backLink">
+        <i class="fas fa-chevron-left"></i>
+        <span id="backLinkText">Back</span>
+    </a>
+    <div class="secure-badge">
+        <i class="fas fa-lock"></i> Secure booking
+    </div>
+</nav>
+
+<!-- ── Steps ── -->
+<div class="steps-bar">
+    <div class="step-item done">
+        <span class="step-label"><span class="step-dot">1</span> Choose therapist</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item active">
+        <span class="step-label"><span class="step-dot">2</span> Book session</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+        <span class="step-label"><span class="step-dot">3</span> Payment</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+        <span class="step-label"><span class="step-dot">4</span> Confirmed</span>
+    </div>
+</div>
+
+<!-- ── Page body ── -->
+<div class="page-body">
+
+    <!-- LEFT: booking form -->
+    <div class="left-col">
+
+        <!-- Therapist strip -->
+        <div class="therapist-strip">
+            <div class="t-avatar" id="tAvatar">AB</div>
+            <div class="t-info">
+                <h4 id="tName">Dr. Amina Benamar</h4>
+                <div class="t-meta">
+                    <i class="fas fa-map-marker-alt" style="font-size:.6rem;"></i>
+                    <span id="tCity">Algiers</span>
+                    &nbsp;·&nbsp;
+                    <span id="tExp">12 yrs exp.</span>
+                    &nbsp;·&nbsp;
+                    <i class="fas fa-star" style="color:#f59e0b;font-size:.6rem;"></i>
+                    <span id="tRating">4.9</span>
+                </div>
+                <div class="t-tags" id="tTags"></div>
+            </div>
+            <a href="ourtherapists.html" class="change-link">Change</a>
+        </div>
+
+        <!-- Single card with all booking steps -->
+        <div class="card">
+
+            <!-- 1. Date -->
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-calendar-alt"></i> Select a date</p>
+                <div class="cal-nav">
+                    <span class="cal-month" id="monthLabel">May 2026</span>
+                    <div class="cal-nav-btns">
+                        <button class="cal-nav-btn" id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                        <button class="cal-nav-btn" id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="cal-weekdays">
+                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span>
+                    <span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="cal-days" id="calDays"></div>
+            </div>
+
+            <!-- 2. Time -->
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-clock"></i> Select a time</p>
+                <div class="time-grid" id="timeGrid"></div>
+            </div>
+
+            <!-- 3. Format -->
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-video"></i> Session format</p>
+                <div class="type-grid">
+                    <button class="type-btn selected" data-type="video">
+                        <i class="fas fa-video"></i>
+                        <div class="type-name">Video</div>
+                        <div class="type-desc">Face-to-face secure video call</div>
+                    </button>
+                    <button class="type-btn" data-type="audio">
+                        <i class="fas fa-headphones"></i>
+                        <div class="type-name">Audio only</div>
+                        <div class="type-desc">Voice call for maximum privacy</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Notes -->
+            <div class="card-section">
+                <p class="sec-label">
+                    <i class="fas fa-pen-nib"></i> Notes
+                    <span class="opt-tag">(optional)</span>
+                </p>
+                <textarea class="notes-textarea" id="sessionNotes"
+                    placeholder="Tell your therapist what you'd like to focus on in this session…"></textarea>
+            </div>
+
+        </div>
+    </div><!-- /left -->
+
+    <!-- RIGHT: summary + CTA -->
+    <div class="right-col">
+        <div class="card">
+            <div class="card-header">
+                <h2>Session summary</h2>
+            </div>
+            <div class="card-body">
+
+                <div class="summary-row empty-val" id="rowDate">
+                    <span class="lbl">Date</span>
+                    <span class="val" id="sumDate">Not selected</span>
+                </div>
+                <div class="summary-row empty-val" id="rowTime">
+                    <span class="lbl">Time</span>
+                    <span class="val" id="sumTime">Not selected</span>
+                </div>
+                <div class="summary-row">
+                    <span class="lbl">Format</span>
+                    <span class="val" id="sumType">Video · 50 min</span>
+                </div>
+                <div class="summary-row">
+                    <span class="lbl">Therapist</span>
+                    <span class="val" id="sumTherapist">—</span>
+                </div>
+
+                <div class="sep"></div>
+
+                <div class="summary-row">
+                    <span class="lbl">Session fee</span>
+                    <span class="val" id="sumFee">— DA</span>
+                </div>
+                <div class="summary-row">
+                    <span class="lbl">Platform fee (5%)</span>
+                    <span class="val" id="sumPlatform">— DA</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="lbl">Total</span>
+                    <span class="val" id="sumTotal">— DA</span>
+                </div>
+
+                <button class="continue-btn" id="continueBtn" disabled>
+                    <i class="fas fa-arrow-right"></i> Continue to Payment
+                </button>
+
+                <p class="pay-note">
+                    Free cancellation up to 24 h before your session.<br>
+                    By continuing you agree to our
+                    <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a>.
+                </p>
+
+                <div class="trust-strip">
+                    <div class="trust-item"><i class="fas fa-lock"></i> SSL secured</div>
+                    <div class="trust-item"><i class="fas fa-shield-halved"></i> PCI compliant</div>
+                    <div class="trust-item"><i class="fas fa-clock"></i> Cancel 24 h free</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- What's next card -->
+        <div class="card" style="margin-top:1rem;">
+            <div class="card-body" style="padding:1.1rem 1.4rem;">
+                <p style="font-size:0.78rem;font-weight:600;color:var(--text);margin-bottom:0.75rem;">
+                    <i class="fas fa-circle-info" style="color:var(--green);margin-right:5px;"></i>
+                    What happens after booking?
+                </p>
+                <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                    <div class="next-item"><div class="next-icon"><i class="fas fa-credit-card"></i></div>Secure payment — session confirmed instantly</div>
+                    <div class="next-item"><div class="next-icon"><i class="fas fa-envelope"></i></div>Confirmation email sent to your inbox</div>
+                    <div class="next-item"><div class="next-icon"><i class="fas fa-bell"></i></div>Reminder 1 hour before your session</div>
+                    <div class="next-item"><div class="next-icon"><i class="fas fa-video"></i></div>Join directly from your dashboard</div>
+                </div>
+            </div>
+        </div>
+    </div><!-- /right -->
+
+</div><!-- /page-body -->
+
+
+<!-- ══════════════════════════════════════
+     AUTH GATE  — shown only to guests
+     when they click "Continue to Payment"
+══════════════════════════════════════ -->
+<div class="auth-gate" id="authGate">
+    <div class="auth-gate-box">
+
+        <div class="gate-header">
+            <i class="fas fa-calendar-check"></i>
+            <h2>Almost there!</h2>
+            <p>Create a free account to lock in your booking — it only takes 2 minutes.</p>
+        </div>
+
+        <div class="gate-body">
+
+            <!-- Snapshot of what they're booking -->
+            <div class="gate-snapshot">
+                <div class="gate-avatar" id="gateAvatar">AB</div>
+                <div>
+                    <div class="gate-name" id="gateName">Dr. Amina Benamar</div>
+                    <div class="gate-sub"  id="gateSub">—</div>
+                </div>
+            </div>
+
+            <!-- 3-step flow illustration -->
+            <div class="gate-steps">
+                <div class="gate-step">
+                    <div class="gate-step-dot">1</div>
+                    <div class="gate-step-lbl">Sign up</div>
+                </div>
+                <div class="gate-step">
+                    <div class="gate-step-dot">2</div>
+                    <div class="gate-step-lbl">Pay securely</div>
+                </div>
+                <div class="gate-step">
+                    <div class="gate-step-dot">3</div>
+                    <div class="gate-step-lbl">Confirmed!</div>
+                </div>
+            </div>
+
+            <button class="gate-btn-primary" onclick="goSignup()">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </button>
+            <button class="gate-btn-secondary" onclick="closeGate()">
+                Keep browsing
+            </button>
+
+            <p class="gate-login-hint">
+                Already have an account?
+                <a href="login.html">Log in</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     SCRIPT
+     Shared utilities loaded first, then
+     page-specific logic below.
+══════════════════════════════════════ -->
+<script>
+/* ============================================================
+   bookpay.js — RAHA Shared JavaScript
+   Covers: patientbooking.html + payment.html
+
+   Load BEFORE each page's own <script> block:
+     <script src="bookpay.js"><\/script>
+
+   Exports (globals available to both pages):
+     - isLoggedIn()
+     - fmtTime(t)
+     - MONTH_NAMES   (full names, Jan–Dec)
+     - MONTHS_SHORT  (3-letter abbreviations)
+     - saveSessionHistory(entry)
+     - readBooking()
+     - readSelectedTherapist()
+   ============================================================ */
+
+
+/* ══════════════════════════════════════════════════════════════
+   1. AUTH HELPER
+   Checks localStorage for any active patient session.
+   Used in patientbooking.html  : gates the Continue button flow
+   Used in payment.html         : (available for future guard use)
+   ══════════════════════════════════════════════════════════════ */
+/**
+ * Returns true if a patient is currently logged in.
+ * Checks both legacy key (patientData) and current key (currentUser).
+ * @returns {boolean}
+ */
+function isLoggedIn() {
+    return !!(
+        localStorage.getItem('patientData') ||
+        localStorage.getItem('currentUser') ||
+        localStorage.getItem('authUser')
+    );
+}
+
+async function refreshAuthMarker() {
+    try {
+        const response = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!response.ok) {
+            localStorage.removeItem('authUser');
+            return;
+        }
+        const data = await response.json();
+        if (data?.user) {
+            localStorage.setItem('authUser', JSON.stringify(data.user));
+        }
+    } catch {
+        localStorage.removeItem('authUser');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', refreshAuthMarker);
+
+
+/* ══════════════════════════════════════════════════════════════
+   2. TIME FORMATTER
+   Converts a 24-hour "HH:MM" string to "H:MM AM/PM".
+   Used in patientbooking.html  : summary panel + auth-gate sub-line
+   Used in payment.html         : session summary strip + success modal
+   ══════════════════════════════════════════════════════════════ */
+/**
+ * Format a "HH:MM" 24-h string as "H:MM AM/PM".
+ * Returns null if input is falsy.
+ * @param {string} t  e.g. "14:30"
+ * @returns {string|null}  e.g. "2:30 PM"
+ */
+function fmtTime(t) {
+    if (!t) return null;
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   3. DATE FORMATTER
+   Converts a "YYYY-MM-DD" string to a short readable date.
+   Used in patientbooking.html  : summary panel + auth-gate sub-line
+   ══════════════════════════════════════════════════════════════ */
+/**
+ * Format a "YYYY-MM-DD" string as "Fri, 28 Mar 2026".
+ * Returns null if input is falsy.
+ * @param {string} str  e.g. "2026-03-28"
+ * @returns {string|null}
+ */
+function fmtDate(str) {
+    if (!str) return null;
+    const d = new Date(str + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   4. MONTH NAME ARRAYS
+   Defined once here; referenced by both pages.
+   patientbooking.html : calendar header + date formatting
+   payment.html        : session summary strip + success modal
+   ══════════════════════════════════════════════════════════════ */
+/** Full month names, index 0 = January. */
+const MONTH_NAMES = [
+    'January', 'February', 'March', 'April',
+    'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December'
+];
+
+/** 3-letter month abbreviations, index 0 = Jan. */
+const MONTHS_SHORT = [
+    'Jan', 'Feb', 'Mar', 'Apr',
+    'May', 'Jun', 'Jul', 'Aug',
+    'Sep', 'Oct', 'Nov', 'Dec'
+];
+
+
+/* ══════════════════════════════════════════════════════════════
+   5. LOCALSTORAGE HELPERS
+   Thin wrappers around the three localStorage keys both pages
+   share, with safe JSON parsing and sensible defaults.
+   ══════════════════════════════════════════════════════════════ */
+
+/**
+ * Read and parse the currentBooking object from localStorage.
+ * Returns an empty object if the key is missing or invalid.
+ * @returns {Object}
+ */
+function readBooking() {
+    try {
+        return JSON.parse(localStorage.getItem('currentBooking') || '{}');
+    } catch {
+        return {};
+    }
+}
+
+/**
+ * Read and parse the selectedTherapist object from localStorage.
+ * Returns null if the key is missing or invalid.
+ * @returns {Object|null}
+ */
+function readSelectedTherapist() {
+    try {
+        return JSON.parse(localStorage.getItem('selectedTherapist') || 'null');
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Append a session entry to the sessionHistory array in localStorage.
+ * Used by payment.html after a successful payment.
+ * @param {{ status: string, date: string, therapist: string, amount: number }} entry
+ */
+function saveSessionHistory(entry) {
+    try {
+        const history = JSON.parse(localStorage.getItem('sessionHistory') || '[]');
+        history.push(entry);
+        localStorage.setItem('sessionHistory', JSON.stringify(history));
+    } catch {
+        console.error('bookpay.js: could not write sessionHistory');
+    }
+}
+
+/**
+ * Read the full sessionHistory array from localStorage.
+ * Returns an empty array if the key is missing or invalid.
+ * @returns {Array}
+ */
+function readSessionHistory() {
+    try {
+        return JSON.parse(localStorage.getItem('sessionHistory') || '[]');
+    } catch {
+        return [];
+    }
+}
+</script>
+<script src="auth-client.js"></script>
+<script>
+
+/* ─────────────────────────────────────────
+   THERAPIST DATA
+   Written by ourtherapists.html before
+   redirecting here.
+   readSelectedTherapist() comes from bookpay.js
+────────────────────────────────────────── */
+const DEFAULT_THERAPIST = {
+    id: 1, initials: 'AB',
+    name: 'Dr. Amina Benamar',
+    city: 'Algiers', experience: 12,
+    specialties: ['Anxiety & Stress', 'Cognitive Therapy'],
+    fee: 1500, rating: 4.9
+};
+
+const therapist = readSelectedTherapist() || DEFAULT_THERAPIST;
+
+/* Guard: if there's no selectedTherapist in storage, send visitor to choose one */
+if (!localStorage.getItem('selectedTherapist')) {
+    window.location.replace('ourtherapists.html');
+}
+
+const BASE_FEE     = therapist.fee || 1500;
+const PLATFORM_FEE = Math.round(BASE_FEE * 0.05);
+const TOTAL_FEE    = BASE_FEE + PLATFORM_FEE;
+
+/* ── Populate therapist strip & summary ── */
+document.getElementById('tAvatar').textContent      = therapist.initials || '??';
+document.getElementById('tName').textContent        = therapist.name;
+document.getElementById('tCity').textContent        = therapist.city || '';
+document.getElementById('tExp').textContent         = (therapist.experience || '') + ' yrs exp.';
+document.getElementById('tRating').textContent      = therapist.rating || '4.9';
+document.getElementById('sumTherapist').textContent = therapist.name;
+document.getElementById('sumFee').textContent       = BASE_FEE.toLocaleString() + ' DA';
+document.getElementById('sumPlatform').textContent  = PLATFORM_FEE.toLocaleString() + ' DA';
+document.getElementById('sumTotal').textContent     = TOTAL_FEE.toLocaleString() + ' DA';
+
+/* Tags */
+const tagsEl = document.getElementById('tTags');
+if (therapist.specialties && therapist.specialties.length) {
+    tagsEl.innerHTML = therapist.specialties
+        .slice(0, 3)
+        .map(s => `<span class="t-tag">${s}</span>`).join('');
+}
+
+/* Gate snapshot */
+document.getElementById('gateAvatar').textContent = therapist.initials || '??';
+document.getElementById('gateName').textContent   = therapist.name;
+
+/* ── Back link: dashboard for logged-in, therapists page for guest ── */
+const backLink = document.getElementById('backLink');
+if (isLoggedIn()) {
+    backLink.href = 'patientdashboard.html';
+    document.getElementById('backLinkText').textContent = 'Back to Dashboard';
+} else {
+    backLink.href = 'ourtherapists.html';
+    document.getElementById('backLinkText').textContent = 'Back to Therapists';
+}
+
+/* ─────────────────────────────────────────
+   STATE
+   MONTH_NAMES and MONTHS_SHORT come from bookpay.js
+────────────────────────────────────────── */
+let selectedDate = null;
+let selectedTime = null;
+let selectedType = 'video';
+
+/* Start calendar at today's month */
+let viewYear  = new Date().getFullYear();
+let viewMonth = new Date().getMonth();
+
+/* All available time slots */
+const ALL_TIMES     = ['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00'];
+/* Simulate already-booked slots */
+const BOOKED_TIMES  = ['09:30','15:00'];
+
+/* ─────────────────────────────────────────
+   CALENDAR
+────────────────────────────────────────── */
+function renderCalendar() {
+    document.getElementById('monthLabel').textContent = MONTH_NAMES[viewMonth] + ' ' + viewYear;
+
+    const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth  = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const today        = new Date(); today.setHours(0,0,0,0);
+
+    const grid = document.getElementById('calDays');
+    grid.innerHTML = '';
+
+    /* Leading empty cells */
+    for (let i = 0; i < firstWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day disabled';
+        grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const cell    = document.createElement('div');
+        const dateObj = new Date(viewYear, viewMonth, d);
+        const dateStr = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+        cell.className   = 'cal-day';
+        cell.textContent = d;
+
+        if (dateObj < today) {
+            cell.classList.add('disabled');
+        } else {
+            if (dateObj.toDateString() === today.toDateString()) cell.classList.add('today');
+            if (dateStr === selectedDate) cell.classList.add('selected');
+
+            cell.addEventListener('click', () => {
+                selectedDate = dateStr;
+                renderCalendar();
+                renderTimeSlots();
+                updateSummary();
+            });
+        }
+        grid.appendChild(cell);
+    }
+}
+
+/* ─────────────────────────────────────────
+   TIME SLOTS
+────────────────────────────────────────── */
+function renderTimeSlots() {
+    const grid = document.getElementById('timeGrid');
+    grid.innerHTML = '';
+    ALL_TIMES.forEach(t => {
+        const slot    = document.createElement('button');
+        slot.type     = 'button';
+        slot.className   = 'time-slot';
+        slot.textContent = t;
+
+        if (BOOKED_TIMES.includes(t)) {
+            slot.classList.add('booked');
+            slot.disabled = true;
+            slot.title = 'Already booked';
+        } else {
+            if (t === selectedTime) slot.classList.add('selected');
+            slot.addEventListener('click', () => {
+                selectedTime = t;
+                renderTimeSlots();
+                updateSummary();
+            });
+        }
+        grid.appendChild(slot);
+    });
+}
+
+/* ─────────────────────────────────────────
+   SESSION TYPE
+────────────────────────────────────────── */
+document.querySelectorAll('.type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedType = btn.dataset.type;
+        updateSummary();
+    });
+});
+
+/* ─────────────────────────────────────────
+   CALENDAR NAV
+────────────────────────────────────────── */
+document.getElementById('prevMonth').addEventListener('click', () => {
+    const nowYear  = new Date().getFullYear();
+    const nowMonth = new Date().getMonth();
+    /* don't go before current month */
+    if (viewYear > nowYear || (viewYear === nowYear && viewMonth > nowMonth)) {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+    }
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+});
+
+/* ─────────────────────────────────────────
+   SUMMARY UPDATE
+   fmtDate() and fmtTime() come from bookpay.js
+────────────────────────────────────────── */
+function updateSummary() {
+    const dateEl  = document.getElementById('sumDate');
+    const rowDate = document.getElementById('rowDate');
+
+    if (selectedDate) {
+        dateEl.textContent = fmtDate(selectedDate);
+        rowDate.classList.remove('empty-val');
+    } else {
+        dateEl.textContent = 'Not selected';
+        rowDate.classList.add('empty-val');
+    }
+
+    const timeEl  = document.getElementById('sumTime');
+    const rowTime = document.getElementById('rowTime');
+    if (selectedTime) {
+        timeEl.textContent = fmtTime(selectedTime);
+        rowTime.classList.remove('empty-val');
+    } else {
+        timeEl.textContent = 'Not selected';
+        rowTime.classList.add('empty-val');
+    }
+
+    document.getElementById('sumType').textContent =
+        (selectedType === 'video' ? 'Video' : 'Audio only') + ' · 50 min';
+    if (selectedDate && selectedTime) {
+        document.getElementById('gateSub').textContent =
+            `${fmtDate(selectedDate)} at ${fmtTime(selectedTime)} · ${TOTAL_FEE.toLocaleString()} DA`;
+    }
+    
+    document.getElementById('continueBtn').disabled = !(selectedDate && selectedTime);
+}
+
+/* ─────────────────────────────────────────
+   CONTINUE BUTTON — two paths:
+   1. Logged-in  → straight to payment.html
+   2. Guest      → save intent + show auth gate
+────────────────────────────────────────── */
+document.getElementById('continueBtn').addEventListener('click', () => {
+    if (!selectedDate || !selectedTime) return;
+
+    /* Build booking object that payment.html will read */
+    const booking = {
+        therapist:    therapist.name,
+        therapistObj: therapist,
+        date:         selectedDate,
+        time:         selectedTime,
+        type:         selectedType,   /* 'video' | 'audio' */
+        notes:        document.getElementById('sessionNotes').value.trim(),
+        baseFee:      BASE_FEE,
+        svcFee:       PLATFORM_FEE,
+        total:        TOTAL_FEE
+    };
+
+    /* Always write currentBooking so payment.html always finds it */
+    localStorage.setItem('currentBooking', JSON.stringify(booking));
+
+    if (isLoggedIn()) {
+        /* ── Logged-in: persist session before payment ── */
+        window.RAHAAuth.request('/api/sessions', {
+            method: 'POST',
+            body: JSON.stringify({
+                date: selectedDate,
+                time: selectedTime,
+                type: selectedType,
+                notes: booking.notes,
+                baseFee: booking.baseFee,
+                svcFee: booking.svcFee,
+                total: booking.total,
+                therapistName: therapist.name,
+                therapistInitials: therapist.initials,
+                therapistCity: therapist.city,
+            }),
+        }).then(result => {
+            const savedBooking = { ...booking, sessionId: result.session.id };
+            localStorage.setItem('currentBooking', JSON.stringify(savedBooking));
+            window.location.href = 'payment.html';
+        }).catch(() => {
+            window.location.href = 'payment.html';
+        });
+    } else {
+        /* ── Guest: save pending intent, show gate ── */
+        localStorage.setItem('pendingBooking', JSON.stringify(booking));
+        localStorage.setItem('redirectAfterSignup', 'payment');
+        openGate();
+    }
+});
+
+/* ─────────────────────────────────────────
+   AUTH GATE HELPERS
+────────────────────────────────────────── */
+function openGate()  { document.getElementById('authGate').classList.add('open'); }
+function closeGate() { document.getElementById('authGate').classList.remove('open'); }
+
+function goSignup() {
+    /* currentBooking + pendingBooking are already in storage.
+       After signup → patient-onboarding → this page is reloaded
+       and checkReturnFromSignup() picks up automatically. */
+    window.location.href = 'signup.html';
+}
+
+/* ─────────────────────────────────────────
+   RETURN FROM SIGNUP
+   After a guest creates an account and the
+   page reloads, we detect the flag and
+   send them straight to payment.html
+────────────────────────────────────────── */
+function checkReturnFromSignup() {
+    const flag    = localStorage.getItem('redirectAfterSignup');
+    const pending = localStorage.getItem('pendingBooking');
+
+    if (flag === 'payment' && pending && isLoggedIn()) {
+        localStorage.removeItem('redirectAfterSignup');
+
+        const b = JSON.parse(pending);
+
+        /* Restore booking to currentBooking for payment.html */
+        localStorage.setItem('currentBooking', JSON.stringify(b));
+        localStorage.removeItem('pendingBooking');
+
+        /* Restore therapist in case they changed page */
+        if (b.therapistObj) {
+            localStorage.setItem('selectedTherapist', JSON.stringify(b.therapistObj));
+        }
+
+        /* Go to payment immediately — no extra click needed */
+        window.location.href = 'payment.html';
+    }
+}
+
+/* ─────────────────────────────────────────
+   INIT
+────────────────────────────────────────── */
+checkReturnFromSignup();   /* run before render to catch redirect ASAP */
+renderCalendar();
+renderTimeSlots();
+updateSummary();
+</script>
+</body>
+</html>

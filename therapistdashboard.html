@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Therapist Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --gold-soft:   #f0e5d0;
+            --red:         #c0392b;
+            --red-pale:    #fdecea;
+            --sidebar-w:   260px;
+            --radius:      16px;
+            --radius-lg:   22px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none; margin-bottom: 1.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 34px; height: 34px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 0.95rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .user-pill {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.75rem 0.9rem; background: var(--green-pale);
+            border-radius: 14px; margin-bottom: 1.5rem;
+        }
+
+        .user-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.85rem; font-weight: 600; flex-shrink: 0;
+        }
+
+        .user-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .user-info span { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* Status dot */
+        .status-row {
+            display: flex; align-items: center; gap: 5px; margin-top: 3px;
+        }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .dot-available { background: #4ade80; }
+        .dot-busy      { background: var(--gold); }
+        .status-text   { font-size: 0.68rem; color: var(--text-muted); }
+
+        .nav-section-label {
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.4rem; margin-top: 0.5rem;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.6rem 0.85rem; border-radius: 11px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.2s ease; position: relative;
+        }
+
+        .nav-item i { width: 17px; font-size: 0.88rem; opacity: 0.7; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        .nav-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+
+        .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+        /* ══ MAIN ══ */
+        .main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            padding: 1.75rem 1.75rem 4rem;
+        }
+
+        /* ══ TOPBAR ══ */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 1.5rem;
+            gap: 1rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-greeting h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem; color: var(--text);
+            letter-spacing: -0.02em; line-height: 1.2;
+        }
+
+        .topbar-greeting p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.1rem; color: var(--text); cursor: pointer;
+        }
+
+        .topbar-right { display: flex; align-items: center; gap: 0.6rem; }
+
+        .topbar-date {
+            font-size: 0.76rem; color: var(--text-muted);
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 0.45rem 0.85rem; border-radius: 30px;
+        }
+
+        .avail-toggle-btn {
+            display: flex; align-items: center; gap: 6px;
+            padding: 0.45rem 0.9rem; border-radius: 30px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            font-size: 0.74rem; font-weight: 600; cursor: pointer;
+            font-family: inherit; transition: all 0.2s;
+        }
+
+        .avail-toggle-btn.on  { color: #2e7d32; border-color: rgba(46,125,50,0.25); background: #f0f9f0; }
+        .avail-toggle-btn.off { color: #b45309; border-color: rgba(180,83,9,0.25);  background: #fef9ed; }
+
+        /* ══ HERO STRIP ══ */
+        .hero-strip {
+            background: var(--green);
+            border-radius: var(--radius-lg);
+            padding: 1.4rem 1.75rem;
+            margin-bottom: 1.25rem;
+            display: flex; align-items: center;
+            justify-content: space-between; gap: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+
+        .hero-deco {
+            position: absolute; border-radius: 50%;
+            background: rgba(255,255,255,0.06); pointer-events: none;
+        }
+
+        .hero-deco-1 { width: 200px; height: 200px; right: -60px; top: -70px; }
+        .hero-deco-2 { width: 100px; height: 100px; right: 140px; bottom: -35px; }
+
+        .hero-text { position: relative; z-index: 1; }
+
+        .hero-text h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.15rem; color: white; margin-bottom: 3px;
+        }
+
+        .hero-text p { font-size: 0.78rem; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+        .hero-actions {
+            display: flex; gap: 0.6rem;
+            position: relative; z-index: 1; flex-shrink: 0;
+        }
+
+        .btn-white-sm {
+            background: white; color: var(--green); border: none;
+            padding: 0.55rem 1.1rem; border-radius: 30px;
+            font-size: 0.8rem; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.2s ease; font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+        }
+
+        .btn-white-sm:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(0,0,0,0.14); }
+
+        .btn-ghost-white-sm {
+            background: rgba(255,255,255,0.15); color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 0.55rem 1.1rem; border-radius: 30px;
+            font-size: 0.8rem; font-weight: 500; cursor: pointer;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.2s ease; font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+        }
+
+        .btn-ghost-white-sm:hover { background: rgba(255,255,255,0.22); }
+
+        /* ══ STAT CARDS ══ */
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 1.25rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.1rem 1.25rem;
+            transition: all 0.2s ease; cursor: default;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 0.65rem;
+        }
+
+        .stat-icon {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+        }
+
+        .icon-green  { background: var(--green-pale); color: var(--green); }
+        .icon-gold   { background: var(--gold-pale);  color: var(--gold); }
+        .icon-blue   { background: #e8f4fd;            color: #2563eb; }
+        .icon-purple { background: #f3e8ff;            color: #7c3aed; }
+
+        .stat-trend {
+            font-size: 0.68rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 20px;
+        }
+
+        .trend-up   { background: #eaf5e8; color: #3a7a35; }
+        .trend-flat { background: var(--gold-pale); color: #8a6a30; }
+        .trend-warn { background: var(--red-pale); color: var(--red); }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem; color: var(--text);
+            letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px;
+        }
+
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* ══ GRID LAYOUTS ══ */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* ══ CARD BASE ══ */
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+
+        .card-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+        }
+
+        .card-head-title { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+
+        .card-link {
+            font-size: 0.73rem; color: var(--green); font-weight: 500;
+            text-decoration: none; cursor: pointer; background: none; border: none;
+            font-family: inherit; transition: opacity 0.15s;
+        }
+
+        .card-link:hover { opacity: 0.75; }
+
+        /* ══ TODAY'S SCHEDULE ══ */
+        .schedule-list { padding: 0.5rem 0.75rem 0.75rem; }
+
+        .schedule-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.7rem 0.6rem; border-radius: var(--radius);
+            transition: background 0.15s; cursor: pointer;
+            margin-bottom: 2px;
+        }
+
+        .schedule-item:hover { background: var(--green-pale); }
+
+        .schedule-time {
+            width: 52px; text-align: right; flex-shrink: 0;
+        }
+
+        .schedule-time .time-main { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+        .schedule-time .time-dur  { font-size: 0.63rem; color: var(--text-muted); }
+
+        .schedule-divider { width: 1px; height: 34px; background: var(--border); flex-shrink: 0; }
+
+        .schedule-patient { flex: 1; min-width: 0; }
+        .schedule-patient .pat-name { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .schedule-patient .pat-cond { font-size: 0.7rem; color: var(--text-muted); }
+
+        .format-pill {
+            font-size: 0.62rem; font-weight: 700; padding: 2px 7px;
+            border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+        }
+
+        .fpill-video { background: var(--green-soft); color: var(--green); }
+        .fpill-audio { background: var(--gold-pale); color: #7a6030; }
+
+        .join-btn-sm {
+            background: var(--green); color: white; border: none;
+            padding: 5px 12px; border-radius: 20px;
+            font-size: 0.7rem; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+            transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+            flex-shrink: 0; white-space: nowrap;
+        }
+
+        .join-btn-sm:hover { background: var(--green-mid); transform: scale(1.03); }
+
+        .details-btn-sm {
+            background: transparent; color: var(--text-muted);
+            border: 1px solid var(--border-mid); padding: 5px 10px;
+            border-radius: 20px; font-size: 0.7rem; font-weight: 600;
+            cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 4px;
+            transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+            flex-shrink: 0; white-space: nowrap;
+        }
+
+        .details-btn-sm:hover { background: var(--green-pale); color: var(--green); }
+
+        .schedule-empty {
+            padding: 2rem 1rem; text-align: center;
+        }
+
+        .schedule-empty i { font-size: 1.5rem; color: var(--text-muted); opacity: 0.3; display: block; margin-bottom: 0.5rem; }
+        .schedule-empty p { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* ══ BOOKING REQUESTS ══ */
+        .requests-list { padding: 0.5rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 6px; }
+
+        .request-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.7rem 0.75rem; border: 1px solid var(--border);
+            border-radius: var(--radius); background: var(--bg);
+            cursor: pointer; transition: all 0.18s;
+        }
+
+        .request-row:hover { border-color: var(--border-mid); background: var(--green-pale); }
+        .request-row.accepted { border-color: rgba(74,112,67,0.25); opacity: 0.7; }
+        .request-row.declined { border-color: rgba(192,57,43,0.15); opacity: 0.5; }
+
+        .req-ava {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.82rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .req-info { flex: 1; min-width: 0; }
+        .req-name { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+
+        .req-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .req-meta span { font-size: 0.68rem; color: var(--text-muted); }
+        .req-concern {
+            font-size: 0.62rem; font-weight: 600; padding: 1px 7px;
+            border-radius: 20px; background: var(--gold-pale); color: #7a6030;
+        }
+
+        .new-badge {
+            font-size: 0.58rem; font-weight: 700; padding: 1px 6px;
+            border-radius: 8px; background: #fef3c7; color: #b45309;
+            text-transform: uppercase; letter-spacing: 0.04em;
+        }
+
+        .req-btns { display: flex; gap: 5px; flex-shrink: 0; }
+
+        .req-accept {
+            padding: 4px 11px; border-radius: 20px; border: none;
+            background: var(--green); color: white;
+            font-size: 0.68rem; font-weight: 700; cursor: pointer;
+            font-family: inherit; transition: all 0.15s;
+        }
+
+        .req-accept:hover { background: var(--green-mid); }
+
+        .req-decline {
+            padding: 4px 9px; border-radius: 20px;
+            border: 1px solid rgba(192,57,43,0.2);
+            background: var(--red-pale); color: var(--red);
+            font-size: 0.68rem; font-weight: 700; cursor: pointer;
+            font-family: inherit; transition: all 0.15s;
+        }
+
+        .req-decline:hover { background: var(--red); color: white; }
+
+        .req-status-pill {
+            font-size: 0.65rem; font-weight: 700; padding: 3px 9px;
+            border-radius: 20px;
+        }
+
+        .status-accepted { background: var(--green-pale); color: var(--green); }
+        .status-declined  { background: var(--red-pale); color: var(--red); }
+
+        /* ══ RECENT ACTIVITY ══ */
+        .activity-list { padding: 0.5rem 1.25rem 1rem; }
+
+        .activity-item {
+            display: flex; align-items: flex-start; gap: 9px;
+            padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+
+        .act-dot {
+            width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+        }
+
+        .dot-green { background: var(--green); }
+        .dot-gold  { background: var(--gold); }
+        .dot-blue  { background: #3b82f6; }
+        .dot-red   { background: var(--red); }
+
+        .act-text { font-size: 0.78rem; color: var(--text-mid); line-height: 1.45; flex: 1; }
+        .act-text strong { color: var(--text); font-weight: 600; }
+        .act-time { font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; }
+
+        /* ══ PATIENTS OVERVIEW ══ */
+        .patients-list { padding: 0.5rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 4px; }
+
+        .patient-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.65rem 0.6rem; border-radius: var(--radius);
+            cursor: pointer; transition: background 0.15s;
+        }
+
+        .patient-row:hover { background: var(--green-pale); }
+
+        .pat-ava {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: var(--green-pale); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.82rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .pat-info { flex: 1; min-width: 0; }
+        .pat-name { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pat-cond { font-size: 0.68rem; color: var(--text-muted); }
+
+        .pat-progress-col { text-align: right; flex-shrink: 0; }
+        .pat-pct { font-size: 0.72rem; font-weight: 700; color: var(--green); }
+        .pat-bar-bg { width: 50px; height: 4px; background: var(--green-pale); border-radius: 10px; overflow: hidden; margin-top: 3px; }
+        .pat-bar-fill { height: 100%; background: var(--green); border-radius: 10px; }
+
+        .pat-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .psdot-active   { background: #4ade80; }
+        .psdot-risk     { background: var(--red); }
+        .psdot-improving{ background: var(--gold); }
+
+        /* ══ NOTES PREVIEW ══ */
+        .notes-preview { padding: 0.75rem 1.25rem 1rem; display: flex; flex-direction: column; gap: 8px; }
+
+        .note-item {
+            background: var(--green-pale); border-radius: 12px;
+            padding: 0.75rem 0.9rem; cursor: pointer; transition: all 0.15s;
+        }
+
+        .note-item:hover { background: var(--green-soft); }
+
+        .note-item-head {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .note-item-patient { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+        .note-item-date { font-size: 0.65rem; color: var(--text-muted); }
+        .note-item-text { font-size: 0.73rem; color: var(--text-mid); line-height: 1.4; display: -webkit-box;  -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* ══ REVENUE STRIP ══ */
+        .revenue-strip {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; padding: 1rem 1.25rem;
+        }
+
+        .rev-stat {
+            text-align: center; padding: 0.65rem;
+            background: var(--bg); border-radius: 12px; border: 1px solid var(--border);
+        }
+
+        .rev-stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.25rem; color: var(--text); line-height: 1; margin-bottom: 3px;
+        }
+
+        .rev-stat-lbl { font-size: 0.62rem; color: var(--text-muted); }
+
+        /* ══ QUICK ACTIONS ══ */
+        .quick-actions-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 8px; padding: 0.75rem 1.25rem 1rem;
+        }
+
+        .qa-btn {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0.7rem 0.85rem; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--bg);
+            cursor: pointer; text-decoration: none; color: var(--text-mid);
+            font-size: 0.78rem; font-weight: 500; font-family: inherit;
+            transition: all 0.18s;
+        }
+
+        .qa-btn:hover { background: var(--green-pale); border-color: var(--border-mid); color: var(--green); }
+        .qa-btn i { color: var(--green); font-size: 0.85rem; }
+
+        /* ══ LAST SESSION NOTE CARD ══ */
+        .last-note-card {
+            margin: 0 1.25rem 1.25rem;
+            background: var(--gold-pale); border: 1px solid rgba(188,158,108,0.22);
+            border-radius: var(--radius); padding: 1rem 1.1rem;
+        }
+
+        .lnc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .lnc-title { font-size: 0.75rem; font-weight: 700; color: var(--text-mid); display: flex; align-items: center; gap: 6px; }
+        .lnc-title i { color: var(--gold); }
+        .lnc-date { font-size: 0.65rem; color: var(--text-muted); }
+        .lnc-text { font-size: 0.78rem; color: var(--text-mid); line-height: 1.55; font-style: italic; }
+
+        /* ══ PATIENT DRAWER (slide-in) ══ */
+        .drawer-overlay {
+            position: fixed; inset: 0;
+            background: rgba(26,37,24,0.38);
+            backdrop-filter: blur(5px);
+            z-index: 500; display: none;
+            align-items: center; justify-content: flex-end;
+        }
+
+        .drawer-overlay.open { display: flex; }
+
+        .patient-drawer {
+            width: 440px; max-width: 95vw; height: 100vh;
+            background: var(--bg-card); border-left: 1px solid var(--border);
+            display: flex; flex-direction: column; overflow: hidden;
+            animation: slideInRight 0.3s cubic-bezier(.34,1.1,.64,1) both;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        .drawer-head {
+            padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .drawer-head h3 { font-family: 'DM Serif Display', serif; font-size: 1.05rem; color: var(--text); }
+
+        .drawer-close {
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 1px solid var(--border); background: none;
+            cursor: pointer; color: var(--text-muted); font-size: 0.85rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .drawer-close:hover { background: var(--red-pale); color: var(--red); border-color: rgba(192,57,43,0.2); }
+
+        .drawer-hero {
+            padding: 1.25rem 1.4rem; border-bottom: 1px solid var(--border);
+            background: var(--green-pale);
+            display: flex; align-items: flex-start; gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .drawer-ava {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: var(--green); color: white; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif; font-size: 1.2rem;
+        }
+
+        .drawer-hero-info h4 { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+        .drawer-hero-info p  { font-size: 0.73rem; color: var(--text-mid); margin-bottom: 5px; }
+        .drawer-hero-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+        .dr-tag {
+            font-size: 0.62rem; font-weight: 700; padding: 2px 7px;
+            border-radius: 20px; background: white; color: var(--green);
+        }
+        .dr-tag.gold { background: var(--gold-pale); color: #7a5828; }
+        .dr-tag.red  { background: var(--red-pale); color: var(--red); }
+
+        .drawer-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.4rem; }
+
+        .dr-section { margin-bottom: 1.25rem; }
+
+        .dr-section-label {
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem;
+        }
+
+        .dr-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+        .dr-info-cell {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 11px; padding: 0.6rem 0.8rem;
+        }
+
+        .dr-info-cell .lbl { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; }
+        .dr-info-cell .val { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+
+        .severity-wrap {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 12px; padding: 0.8rem 0.9rem;
+        }
+
+        .sev-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .sev-header span:first-child { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+        .sev-val { font-size: 0.75rem; font-weight: 700; }
+        .sev-bar-bg { height: 7px; background: var(--green-pale); border-radius: 10px; overflow: hidden; }
+        .sev-bar-fill { height: 100%; border-radius: 10px; transition: width 0.7s cubic-bezier(.4,0,.2,1); }
+        .sev-low  { background: var(--green); }
+        .sev-mid  { background: var(--gold); }
+        .sev-high { background: #f97316; }
+
+        .patient-statement {
+            background: var(--gold-pale); border: 1px solid rgba(188,158,108,0.2);
+            border-radius: 12px; padding: 0.85rem 1rem;
+            font-size: 0.8rem; color: var(--text-mid); line-height: 1.65; font-style: italic;
+        }
+
+        .drawer-footer {
+            padding: 0.9rem 1.4rem; border-top: 1px solid var(--border);
+            display: flex; gap: 8px; flex-shrink: 0;
+        }
+
+        .drawer-btn {
+            flex: 1; padding: 0.65rem; border-radius: 11px;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            border: none; font-family: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            text-decoration: none; transition: all 0.2s;
+        }
+
+        .drawer-btn-accept { background: var(--green); color: white; }
+        .drawer-btn-accept:hover { background: var(--green-mid); }
+        .drawer-btn-decline { background: var(--red-pale); color: var(--red); border: 1px solid rgba(192,57,43,0.15); }
+        .drawer-btn-decline:hover { background: var(--red); color: white; }
+        .drawer-btn-ghost { background: var(--bg); color: var(--text-mid); border: 1px solid var(--border-mid); }
+        .drawer-btn-ghost:hover { background: var(--green-pale); color: var(--green); }
+
+        /* ══ TOAST ══ */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 10px 20px; border-radius: 40px;
+            font-size: 0.8rem; font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 7px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.is-error i { color: #f87171; }
+
+        /* ══ SCROLLBAR ══ */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 1200px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .three-col { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 1000px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .three-col { grid-template-columns: 1fr; }
+            .hero-strip { flex-direction: column; align-items: flex-start; }
+            .hero-actions { width: 100%; }
+        }
+        @media (max-width: 580px) {
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar"></div>
+        <div class="user-info">
+            <h4></h4>
+            <div class="status-row">
+                <div class="status-dot dot-available" id="sidebarStatusDot"></div>
+                <span class="status-text" id="sidebarStatusText">Available</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html" class="nav-item active">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="therapist-agenda.html" class="nav-item">
+            <i class="fas fa-calendar-alt"></i> My Agenda
+        </a>
+        <a href="therapist-patients.html" class="nav-item">
+            <i class="fas fa-users"></i> My Patients
+        </a>
+        <a href="therapist-session-notes.html" class="nav-item">
+            <i class="fas fa-pen-nib"></i> Session Notes
+        </a>
+        <a href="therapist-revenue.html" class="nav-item">
+            <i class="fas fa-chart-simple"></i> Revenue
+        </a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile.html" class="nav-item "><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+        <a href="therapist-renew-sub.html"    class="nav-item "><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html" class="nav-item">
+            <i class="fas fa-circle-question"></i> Help Center
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-greeting">
+                <h1 id="greeting">Good morning… 🌿</h1>
+                <p>You have <strong>4 sessions</strong> today · <strong id="pendingCount">3 pending</strong> requests</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-date" id="dateDisplay"></span>
+            <button class="avail-toggle-btn on" id="availBtn" onclick="toggleAvailability()">
+                <span id="availDot">●</span>
+                <span id="availLabel">Available</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero strip -->
+    <div class="hero-strip">
+        <div class="hero-deco hero-deco-1"></div>
+        <div class="hero-deco hero-deco-2"></div>
+        <div class="hero-text">
+            <h2>Next session: Mohammed Amrani — 10:00 AM</h2>
+            <p>Session 8 of 12 · Anxiety &amp; Stress Management · Video call · Starts in <strong style="color:rgba(255,255,255,0.9)" id="sessionCountdown">—</strong></p>
+        </div>
+        <div class="hero-actions">
+            <a href="therapistlobby.html" class="btn-white-sm">
+                <i class="fas fa-video"></i> Join Session
+            </a>
+            <a href="therapist-session-notes.html" class="btn-ghost-white-sm">
+                <i class="fas fa-pen-nib"></i> Write Note
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-calendar-check"></i></div>
+                <span class="stat-trend trend-up">+12% vs last mo</span>
+            </div>
+            <div class="stat-value">38</div>
+            <div class="stat-label">Sessions this month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-blue"><i class="fas fa-users"></i></div>
+                <span class="stat-trend trend-up">+3 this month</span>
+            </div>
+            <div class="stat-value">24</div>
+            <div class="stat-label">Active patients</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-gold"><i class="fas fa-coins"></i></div>
+                <span class="stat-trend trend-up">+18%</span>
+            </div>
+            <div class="stat-value">4.2K</div>
+            <div class="stat-label">Revenue (DZD) · May</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-purple"><i class="fas fa-star"></i></div>
+                <span class="stat-trend trend-flat">127 reviews</span>
+            </div>
+            <div class="stat-value">4.9</div>
+            <div class="stat-label">Average rating</div>
+        </div>
+    </div>
+
+    <!-- Main two-column grid -->
+    <div class="main-grid">
+
+        <!-- LEFT COLUMN -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+            <!-- TODAY'S SCHEDULE -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title"><i class="fas fa-calendar-day" style="color:var(--green);font-size:0.8rem;margin-right:6px;"></i>Today's Schedule</div>
+                    <a href="therapist-agenda.html" class="card-link">View full agenda →</a>
+                </div>
+                <div class="schedule-list" id="scheduleList"></div>
+            </div>
+
+            <!-- BOOKING REQUESTS -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title" style="display:flex;align-items:center;gap:6px;">
+                        <i class="fas fa-inbox" style="color:var(--green);font-size:0.8rem;"></i>
+                        Booking Requests
+                        <span style="background:var(--gold);color:white;font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:20px;" id="reqBadge">3</span>
+                    </div>
+                    <span style="font-size:0.7rem;color:var(--text-muted);">Review and respond</span>
+                </div>
+                <div class="requests-list" id="requestsList"></div>
+            </div>
+
+            <!-- PATIENT PROGRESS OVERVIEW -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title"><i class="fas fa-chart-line" style="color:var(--green);font-size:0.8rem;margin-right:6px;"></i>Patient Progress</div>
+                    <a href="therapist-patients.html" class="card-link">All patients →</a>
+                </div>
+                <div class="patients-list" id="patientsList"></div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+            <!-- QUICK ACTIONS -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title">Quick Actions</div>
+                </div>
+                <div class="quick-actions-grid">
+                    <a href="therapistlobby.html" class="qa-btn">
+                        <i class="fas fa-video"></i> Join session
+                    </a>
+                    <a href="therapist-session-notes.html" class="qa-btn">
+                        <i class="fas fa-pen-nib"></i> Write note
+                    </a>
+                    <a href="therapist-agenda.html" class="qa-btn">
+                        <i class="fas fa-calendar-plus"></i> View agenda
+                    </a>
+                    <a href="therapist-patients.html" class="qa-btn">
+                        <i class="fas fa-users"></i> My patients
+                    </a>
+                    <a href="therapist-revenue.html" class="qa-btn">
+                        <i class="fas fa-chart-simple"></i> Revenue
+                    </a>
+                    <a href="therapistsub.html" class="qa-btn">
+                        <i class="fas fa-tag"></i> Subscription
+                    </a>
+                </div>
+            </div>
+
+            <!-- REVENUE SNAPSHOT -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title"><i class="fas fa-coins" style="color:var(--gold);font-size:0.8rem;margin-right:6px;"></i>Revenue · May</div>
+                    <a href="therapist-revenue.html" class="card-link">Details →</a>
+                </div>
+                <div class="revenue-strip">
+                    <div class="rev-stat">
+                        <div class="rev-stat-val">4,200</div>
+                        <div class="rev-stat-lbl">Total (DZD)</div>
+                    </div>
+                    <div class="rev-stat">
+                        <div class="rev-stat-val">350</div>
+                        <div class="rev-stat-lbl">Pending</div>
+                    </div>
+                    <div class="rev-stat">
+                        <div class="rev-stat-val">38</div>
+                        <div class="rev-stat-lbl">Sessions</div>
+                    </div>
+                </div>
+                <div style="padding:0 1.25rem 1rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                        <span style="font-size:0.73rem;color:var(--text-muted);">Payout threshold</span>
+                        <span style="font-size:0.73rem;font-weight:600;color:var(--gold);">350 / 500 DZD</span>
+                    </div>
+                    <div style="height:5px;background:var(--gold-pale);border-radius:10px;overflow:hidden;">
+                        <div style="height:100%;width:70%;background:var(--gold);border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECENT SESSION NOTES -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title"><i class="fas fa-pen-nib" style="color:var(--green);font-size:0.8rem;margin-right:6px;"></i>Recent Notes</div>
+                    <a href="therapist-session-notes.html" class="card-link">All notes →</a>
+                </div>
+                <div class="notes-preview" id="notesList"></div>
+            </div>
+
+            <!-- RECENT ACTIVITY -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title">Recent Activity</div>
+                </div>
+                <div class="activity-list" id="activityList"></div>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+
+<!-- ══ PATIENT DRAWER ══ -->
+<div class="drawer-overlay" id="drawerOverlay">
+    <div class="patient-drawer">
+        <div class="drawer-head">
+            <h3>Patient Request</h3>
+            <button class="drawer-close" onclick="closeDrawer()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="drawer-hero" id="drawerHero"></div>
+        <div class="drawer-body" id="drawerBody"></div>
+        <div class="drawer-footer" id="drawerFooter"></div>
+    </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+/* ════════════════════════════
+   DATA
+════════════════════════════ */
+const SCHEDULE = [
+    { id:1, time:'10:00', ampm:'AM', patient:'Mohammed Amrani', initials:'MA', condition:'Anxiety & Stress', type:'video', status:'now' },
+    { id:2, time:'2:00',  ampm:'PM', patient:'Leila Khelifa',   initials:'LK', condition:'Depression',       type:'video', status:'upcoming' },
+    { id:3, time:'4:00',  ampm:'PM', patient:'Sarah Moussaoui', initials:'SM', condition:'Stress Mgmt',      type:'audio', status:'upcoming' },
+    { id:4, time:'6:00',  ampm:'PM', patient:'Youssef Djebbari',initials:'YD', condition:'Trauma Recovery',  type:'video', status:'upcoming' },
+];
+
+const STATIC_REQUESTS = [
+    {
+        id:'REQ-001', initials:'YB', name:'Yasmine Boudjemaa',
+        age:28, gender:'Female', city:'Algiers', occupation:'Marketing Manager',
+        primaryConcern:'Anxiety & Panic',
+        symptoms:['Anxiety','Panic attacks','Work stress'],
+        severity:'moderate', severityPct:72, severityClass:'sev-mid',
+        statement:'I have been experiencing frequent panic attacks at work for the past year. Simple tasks feel overwhelming. I need help understanding what is happening to me and developing coping strategies.',
+        preferredFormat:'Video', language:'Français', budget:'3,000–4,000 DZD',
+        requestedAt:'2h ago', status:'pending', isNew:true,
+    },
+    {
+        id:'REQ-002', initials:'KB', name:'Karim Benseghir',
+        age:35, gender:'Male', city:'Oran', occupation:'Civil Engineer',
+        primaryConcern:'Depression',
+        symptoms:['Depression','Low motivation','Insomnia'],
+        severity:'moderate', severityPct:58, severityClass:'sev-mid',
+        statement:'I was doing better after previous therapy but relapsed over the past few months. I lost my job and struggle to get back on track. I want to rebuild structure in my life.',
+        preferredFormat:'Audio', language:'Arabic', budget:'2,000–3,000 DZD',
+        requestedAt:'5h ago', status:'pending', isNew:true,
+    },
+    {
+        id:'REQ-003', initials:'NR', name:'Nour El Houda Rezki',
+        age:22, gender:'Female', city:'Constantine', occupation:'Medical student',
+        primaryConcern:'Burnout & Self-esteem',
+        symptoms:['Burnout','Self-esteem','Perfectionism'],
+        severity:'mild', severityPct:38, severityClass:'sev-low',
+        statement:'I am a final-year medical student and the pressure has become too much. I constantly feel like I am not good enough. I need help managing perfectionism.',
+        preferredFormat:'Video', language:'Bilingual', budget:'2,000–3,000 DZD',
+        requestedAt:'Yesterday', status:'pending', isNew:false,
+    },
+];
+
+const PATIENTS = [
+    { initials:'MA', name:'Mohammed Amrani', cond:'Anxiety & Stress', pct:75, status:'active' },
+    { initials:'LK', name:'Leila Khelifa',   cond:'Depression',       pct:60, status:'improving' },
+    { initials:'SM', name:'Sarah Moussaoui', cond:'Stress Management',pct:85, status:'active' },
+    { initials:'AL', name:'Amina Lounis',    cond:'Self-Esteem',      pct:90, status:'active' },
+    { initials:'YD', name:'Youssef Djebbari',cond:'Trauma Recovery',  pct:35, status:'risk' },
+    { initials:'RB', name:'Rachid Belkacem', cond:'Relationship Issues',pct:80, status:'improving' },
+];
+
+const NOTES = [
+    { patient:'Mohammed Amrani', date:'May 21', text:'Patient making good progress with breathing techniques. Anxiety levels decreasing. Homework: 10 min mindfulness before sleep.' },
+    { patient:'Leila Khelifa',   date:'May 20', text:'Behavioral activation log reviewed — 4/7 planned activities completed. Noticeable improvement in mood and social engagement.' },
+    { patient:'Amina Lounis',    date:'May 22', text:'Core belief work: shifting "I am worthless" → "I have value independent of others\' approval." Strong progress. 14 evidence entries.' },
+];
+
+const ACTIVITY = [
+    { dot:'dot-green', text:'<strong>Mohammed Amrani</strong> confirmed session for 10:00 AM', time:'30 min ago' },
+    { dot:'dot-blue',  text:'New booking request from <strong>Yasmine Boudjemaa</strong>',     time:'2h ago' },
+    { dot:'dot-gold',  text:'Payout of <strong>2,200 DZD</strong> processed to your account',  time:'3h ago' },
+    { dot:'dot-green', text:'Session note saved for <strong>Amina Lounis</strong>',             time:'4h ago' },
+    { dot:'dot-blue',  text:'New booking request from <strong>Karim Benseghir</strong>',        time:'5h ago' },
+    { dot:'dot-red',   text:'Session cancelled by <strong>Rachid Belkacem</strong> (24h notice)',time:'Yesterday' },
+];
+
+/* ════════════════════════════
+   STATE
+════════════════════════════ */
+let requests = JSON.parse(JSON.stringify(STATIC_REQUESTS));
+let isAvailable = true;
+let activeDrawerId = null;
+
+/* ════════════════════════════
+   TOPBAR
+════════════════════════════ */
+const now = new Date();
+const hour = now.getHours();
+// greetWord() is defined in dashboard-client.js
+// greeting is set by dashboard-client.js
+document.getElementById('dateDisplay').textContent =
+    now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+/* Session countdown to 10:00 */
+(function tickCountdown() {
+    const target = new Date(); target.setHours(10,0,0,0);
+    const diff = Math.max(0, Math.floor((target - new Date()) / 1000));
+    if (diff <= 0) { document.getElementById('sessionCountdown').textContent = 'Starting now'; return; }
+    const h = Math.floor(diff / 3600);
+    const m = String(Math.floor((diff % 3600) / 60)).padStart(2,'0');
+    const s = String(diff % 60).padStart(2,'0');
+    document.getElementById('sessionCountdown').textContent = (h ? h+'h ' : '') + m + 'm ' + s + 's';
+    setTimeout(tickCountdown, 1000);
+})();
+
+/* ════════════════════════════
+   AVAILABILITY TOGGLE
+════════════════════════════ */
+function toggleAvailability() {
+    isAvailable = !isAvailable;
+    const btn  = document.getElementById('availBtn');
+    const dot  = document.getElementById('sidebarStatusDot');
+    const text = document.getElementById('sidebarStatusText');
+    const lbl  = document.getElementById('availLabel');
+
+    btn.className  = 'avail-toggle-btn ' + (isAvailable ? 'on' : 'off');
+    lbl.textContent = isAvailable ? 'Available' : 'Busy';
+    dot.className  = 'status-dot ' + (isAvailable ? 'dot-available' : 'dot-busy');
+    text.textContent = isAvailable ? 'Available' : 'Busy';
+    showToast(isAvailable ? 'You are now available for new sessions.' : 'You are now marked as busy.');
+}
+
+/* ════════════════════════════
+   RENDER SCHEDULE
+════════════════════════════ */
+function renderSchedule() {
+    const el = document.getElementById('scheduleList');
+    if (!SCHEDULE.length) {
+        el.innerHTML = `<div class="schedule-empty"><i class="fas fa-calendar-xmark"></i><p>No sessions today</p></div>`;
+        return;
+    }
+    el.innerHTML = SCHEDULE.map(s => {
+        const isNow = s.status === 'now';
+        const typeClass = s.type === 'video' ? 'fpill-video' : 'fpill-audio';
+        const typeLabel = s.type === 'video' ? '<i class="fas fa-video" style="font-size:.55rem;"></i> Video' : '<i class="fas fa-headphones" style="font-size:.55rem;"></i> Audio';
+        const actionBtn = isNow
+            ? `<a href="therapistlobby.html" class="join-btn-sm"><i class="fas fa-video" style="font-size:.58rem;"></i> Join</a>`
+            : `<a href="therapist-agenda.html" class="details-btn-sm">Details</a>`;
+        return `
+        <div class="schedule-item" style="${isNow ? 'background:var(--green-pale);border:1px solid var(--border-mid);' : ''}">
+            <div class="schedule-time">
+                <div class="time-main">${s.time}</div>
+                <div class="time-dur">${s.ampm}</div>
+            </div>
+            <div class="schedule-divider"></div>
+            <div class="schedule-patient">
+                <div class="pat-name">${s.patient}</div>
+                <div class="pat-cond" style="display:flex;align-items:center;gap:5px;">
+                    ${s.condition} <span class="format-pill ${typeClass}">${typeLabel}</span>
+                    ${isNow ? '<span style="font-size:.6rem;font-weight:700;color:#2e7d32;background:#d1fae5;padding:1px 6px;border-radius:20px;">NOW</span>' : ''}
+                </div>
+            </div>
+            ${actionBtn}
+        </div>`;
+    }).join('');
+}
+
+/* ════════════════════════════
+   RENDER REQUESTS
+════════════════════════════ */
+function renderRequests() {
+    const pending = requests.filter(r => r.status === 'pending').length;
+    document.getElementById('reqBadge').textContent = pending;
+    document.getElementById('pendingCount').textContent = pending + ' pending';
+
+    const el = document.getElementById('requestsList');
+    el.innerHTML = requests.map(r => {
+        const isDone = r.status !== 'pending';
+        return `
+        <div class="request-row ${isDone ? r.status : ''}" onclick="openDrawer('${r.id}')">
+            <div class="req-ava">${r.initials}</div>
+            <div class="req-info">
+                <div class="req-name">
+                    ${r.name}
+                    ${r.isNew && !isDone ? '<span class="new-badge">New</span>' : ''}
+                </div>
+                <div class="req-meta">
+                    <span>${r.age} yrs · ${r.city}</span>
+                    <span class="req-concern">${r.primaryConcern}</span>
+                    <span>${r.requestedAt}</span>
+                </div>
+            </div>
+            <div class="req-btns">
+                ${!isDone
+                    ? `<button class="req-accept"  onclick="event.stopPropagation();handleRequest('${r.id}','accepted')">Accept</button>
+                       <button class="req-decline" onclick="event.stopPropagation();handleRequest('${r.id}','declined')">Decline</button>`
+                    : `<span class="req-status-pill ${r.status === 'accepted' ? 'status-accepted' : 'status-declined'}">
+                           ${r.status === 'accepted' ? '✓ Accepted' : '✕ Declined'}
+                       </span>`
+                }
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function handleRequest(id, action, fromDrawer = false) {
+    const r = requests.find(x => x.id === id);
+    if (!r) return;
+
+    // For real DB sessions (numeric-string ids), call the API
+    if (!String(id).startsWith('REQ-')) {
+        try {
+            await fetch(`/api/sessions/${id}/status`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: action === 'accepted' ? 'confirmed' : 'cancelled' }),
+            });
+        } catch { /* optimistic update regardless */ }
+    }
+
+    r.status = action;
+    renderRequests();
+    if (fromDrawer || activeDrawerId === id) buildDrawerFooter(r);
+    showToast(action === 'accepted'
+        ? `Booking accepted — ${r.name} notified.`
+        : `Booking declined — ${r.name} notified.`,
+        action === 'declined'
+    );
+}
+
+/* ════════════════════════════
+   DRAWER
+════════════════════════════ */
+function openDrawer(id) {
+    const r = requests.find(x => x.id === id);
+    if (!r) return;
+    activeDrawerId = id;
+
+    document.getElementById('drawerHero').innerHTML = `
+        <div class="drawer-ava">${r.initials}</div>
+        <div class="drawer-hero-info">
+            <h4>${r.name}</h4>
+            <p>${r.age} yrs · ${r.gender} · ${r.city} · ${r.occupation}</p>
+            <div class="drawer-hero-tags">
+                ${r.symptoms.map((s, i) => `<span class="dr-tag ${i===2?'gold':''}">${s}</span>`).join('')}
+            </div>
+        </div>`;
+
+    document.getElementById('drawerBody').innerHTML = `
+        <div class="dr-section">
+            <div class="dr-section-label">Personal Information</div>
+            <div class="dr-info-grid">
+                <div class="dr-info-cell"><div class="lbl">Primary concern</div><div class="val">${r.primaryConcern}</div></div>
+                <div class="dr-info-cell"><div class="lbl">Severity</div><div class="val">${r.severity.charAt(0).toUpperCase()+r.severity.slice(1)}</div></div>
+                <div class="dr-info-cell"><div class="lbl">Preferred format</div><div class="val">${r.preferredFormat}</div></div>
+                <div class="dr-info-cell"><div class="lbl">Language</div><div class="val">${r.language}</div></div>
+                <div class="dr-info-cell"><div class="lbl">Budget</div><div class="val">${r.budget}</div></div>
+                <div class="dr-info-cell"><div class="lbl">Request</div><div class="val">${r.requestedAt}</div></div>
+            </div>
+        </div>
+        <div class="dr-section">
+            <div class="dr-section-label">Symptom Severity</div>
+            <div class="severity-wrap">
+                <div class="sev-header">
+                    <span>${r.primaryConcern}</span>
+                    <span class="sev-val" style="color:${r.severity==='mild'?'var(--green)':r.severity==='moderate'?'#d97706':'#f97316'}">
+                        ${r.severity.charAt(0).toUpperCase()+r.severity.slice(1)}
+                    </span>
+                </div>
+                <div class="sev-bar-bg">
+                    <div class="sev-bar-fill ${r.severityClass}" style="width:0%" data-w="${r.severityPct}%"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:0.58rem;color:var(--text-muted);">
+                    <span>Mild</span><span>Moderate</span><span>Severe</span><span>Crisis</span>
+                </div>
+            </div>
+        </div>
+        <div class="dr-section">
+            <div class="dr-section-label">In their own words</div>
+            <div class="patient-statement">"${r.statement}"</div>
+        </div>`;
+
+    buildDrawerFooter(r);
+    document.getElementById('drawerOverlay').classList.add('open');
+
+    // Animate severity bar
+    requestAnimationFrame(() => setTimeout(() => {
+        document.querySelectorAll('.sev-bar-fill').forEach(b => b.style.width = b.dataset.w);
+    }, 100));
+}
+
+function buildDrawerFooter(r) {
+    const footer = document.getElementById('drawerFooter');
+    if (r.status === 'pending') {
+        footer.innerHTML = `
+            <button class="drawer-btn drawer-btn-decline" onclick="handleRequest('${r.id}','declined',true);closeDrawer()">
+                <i class="fas fa-times"></i> Decline
+            </button>
+            <button class="drawer-btn drawer-btn-accept" onclick="handleRequest('${r.id}','accepted',true);closeDrawer()">
+                <i class="fas fa-check"></i> Accept &amp; Schedule
+            </button>`;
+    } else {
+        footer.innerHTML = `
+            <div style="flex:1;text-align:center;font-size:.8rem;font-weight:600;color:${r.status==='accepted'?'var(--green)':'var(--red)'};">
+                ${r.status === 'accepted' ? '✓ Accepted' : '✕ Declined'}
+            </div>
+            <button class="drawer-btn drawer-btn-ghost" onclick="closeDrawer()">Close</button>`;
+    }
+}
+
+function closeDrawer() {
+    document.getElementById('drawerOverlay').classList.remove('open');
+    activeDrawerId = null;
+}
+
+document.getElementById('drawerOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('drawerOverlay')) closeDrawer();
+});
+
+/* ════════════════════════════
+   RENDER PATIENTS
+════════════════════════════ */
+function renderPatients() {
+    const statusMap = { active:'psdot-active', improving:'psdot-improving', risk:'psdot-risk' };
+    document.getElementById('patientsList').innerHTML = PATIENTS.map(p => `
+        <div class="patient-row" onclick="window.location.href='therapist-patients.html'">
+            <div class="pat-ava">${p.initials}</div>
+            <div class="pat-info">
+                <div class="pat-name">${p.name}</div>
+                <div class="pat-cond">${p.cond}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <div class="pat-status-dot ${statusMap[p.status]}"></div>
+                <div class="pat-progress-col">
+                    <div class="pat-pct">${p.pct}%</div>
+                    <div class="pat-bar-bg"><div class="pat-bar-fill" style="width:${p.pct}%"></div></div>
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+/* ════════════════════════════
+   RENDER NOTES PREVIEW
+════════════════════════════ */
+function renderNotes() {
+    document.getElementById('notesList').innerHTML = NOTES.map(n => `
+        <div class="note-item" onclick="window.location.href='therapist-session-notes.html'">
+            <div class="note-item-head">
+                <span class="note-item-patient">${n.patient}</span>
+                <span class="note-item-date">${n.date}</span>
+            </div>
+            <div class="note-item-text">${n.text}</div>
+        </div>`).join('');
+}
+
+/* ════════════════════════════
+   RENDER ACTIVITY
+════════════════════════════ */
+function renderActivity() {
+    document.getElementById('activityList').innerHTML = ACTIVITY.map(a => `
+        <div class="activity-item">
+            <div class="act-dot ${a.dot}"></div>
+            <div class="act-text">${a.text}</div>
+            <div class="act-time">${a.time}</div>
+        </div>`).join('');
+}
+
+/* ════════════════════════════
+   TOAST
+════════════════════════════ */
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('i').className = isError ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('is-error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ════════════════════════════
+   MOBILE SIDEBAR
+════════════════════════════ */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ════════════════════════════
+   INIT
+════════════════════════════ */
+renderSchedule();
+renderRequests();
+renderPatients();
+renderNotes();
+renderActivity();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js">
+/* ════════════════════════════
+   LOAD REAL BOOKING REQUESTS
+   Fetches pending sessions from the API and merges
+   with static demo requests (keeping static ones visible always).
+════════════════════════════ */
+async function loadRealRequests() {
+    try {
+        const res  = await fetch('/api/therapist/sessions', { credentials: 'include' });
+        if (!res.ok) return;
+        const { sessions } = await res.json();
+
+        const pending = sessions.filter(s => s.status === 'pending');
+        // Keep static ones, append real ones that aren't already in the list
+        const existingIds = new Set(requests.map(r => String(r.id)));
+        const newOnes = pending.filter(s => !existingIds.has(String(s.id)));
+
+        // Map API session shape to request shape
+        const mapped = newOnes.map(s => ({
+            id:             String(s.id),
+            initials:       s.initials,
+            name:           s.name,
+            age:            s.age || null,
+            gender:         s.gender || '—',
+            city:           s.city || '—',
+            occupation:     s.occupation || '—',
+            primaryConcern: s.primaryConcern,
+            symptoms:       Array.isArray(s.symptoms) ? s.symptoms : [],
+            severity:       s.severity,
+            severityPct:    s.severityPct,
+            severityClass:  s.severityClass,
+            statement:      s.notes || 'No additional notes provided.',
+            preferredFormat:s.preferredFormat,
+            language:       s.language,
+            budget:         s.budget,
+            requestedAt:    s.requestedAt,
+            status:         'pending',
+            isNew:          s.isNew,
+        }));
+
+        if (mapped.length) {
+            requests = [...requests, ...mapped];
+            renderRequests();
+        }
+    } catch { /* keep static requests */ }
+}
+
+loadRealRequests();
+</script>
+</body>
+</html>

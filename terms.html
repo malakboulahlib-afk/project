@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Terms of Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="raha-shared.css">
+    <style>
+
+
+
+/* ── Page layout ── */
+
+
+.page-wrap {
+    max-width:1240px; margin:0 auto;
+    padding:calc(68px + 4rem) 2rem 6rem;
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:4rem;
+    align-items:start;
+}
+@media(max-width:900px){ .page-wrap{grid-template-columns:1fr; gap:2.5rem;} }
+
+/* ── Sidebar / TOC ── */
+.toc-sidebar {
+    position:sticky; top:calc(68px + 2rem);
+    opacity:0; animation:fadeUp .6s .1s ease both;
+}
+.toc-header {
+    font-size:.68rem; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--text-muted);
+    margin-bottom:1rem; padding-left:.25rem;
+}
+.toc-list { display:flex; flex-direction:column; gap:.15rem; }
+.toc-link {
+    display:flex; align-items:center; gap:.55rem;
+    padding:.55rem .8rem; border-radius:10px;
+    font-size:.8rem; font-weight:500; color:var(--text-muted);
+    transition:all .2s; border-left:2px solid transparent;
+    cursor:pointer;
+}
+.toc-link:hover { color:var(--text-mid); background:var(--green-pale); }
+.toc-link.active {
+    color:var(--green); background:var(--green-pale);
+    border-left-color:var(--green); font-weight:600;
+}
+.toc-link i { font-size:.65rem; width:14px; text-align:center; }
+
+.toc-divider { height:1px; background:var(--border); margin:.6rem 0; }
+
+.toc-meta {
+    margin-top:1.25rem; padding:.9rem 1rem;
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius); font-size:.75rem;
+    color:var(--text-muted); line-height:1.65;
+}
+.toc-meta strong { color:var(--text-mid); display:block; margin-bottom:.2rem; }
+
+/* ── Main content ── */
+.terms-main {
+    opacity:0; animation:fadeUp .65s .2s ease both;
+    min-width:0;
+}
+
+/* Hero strip */
+.terms-hero {
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:2.5rem 2.5rem 2rem;
+    margin-bottom:2rem; position:relative; overflow:hidden;
+}
+.terms-hero::after {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--green), var(--green-light));
+}
+.terms-eyebrow {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--green); margin-bottom:1rem;
+}
+.terms-eyebrow::before {
+    content:''; width:14px; height:2px;
+    background:var(--green); border-radius:2px;
+}
+.terms-hero h1 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(1.9rem,3.5vw,2.6rem);
+    color:var(--text); letter-spacing:-.03em;
+    line-height:1.15; margin-bottom:.85rem;
+}
+.terms-hero p {
+    font-size:.88rem; color:var(--text-mid);
+    line-height:1.75; max-width:600px;
+}
+.terms-hero-meta {
+    display:flex; gap:1.5rem; margin-top:1.5rem;
+    padding-top:1.25rem; border-top:1px solid var(--border);
+    flex-wrap:wrap;
+}
+.meta-item {
+    display:flex; align-items:center; gap:.5rem;
+    font-size:.75rem; color:var(--text-muted);
+}
+.meta-item i { color:var(--green); font-size:.7rem; }
+.meta-item strong { color:var(--text-mid); font-weight:600; }
+
+/* ── Sections ── */
+.terms-section {
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:2rem 2.5rem;
+    margin-bottom:1rem; scroll-margin-top:calc(68px + 1.5rem);
+    transition:border-color .2s;
+}
+.terms-section:hover { border-color:var(--border-mid); }
+
+.section-label {
+    display:flex; align-items:center; gap:.65rem;
+    margin-bottom:1rem;
+}
+.section-num {
+    width:28px; height:28px; border-radius:8px;
+    background:var(--green-pale); color:var(--green);
+    font-size:.78rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+}
+.section-icon {
+    width:28px; height:28px; border-radius:8px;
+    background:var(--green-pale); color:var(--green);
+    font-size:.72rem;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+}
+
+.terms-section h2 {
+    font-size:1.05rem; font-weight:700;
+    color:var(--text); letter-spacing:-.01em;
+}
+.terms-section p {
+    font-size:.86rem; color:var(--text-mid);
+    line-height:1.78; margin-bottom:.75rem;
+}
+.terms-section p:last-child { margin-bottom:0; }
+.terms-section strong { color:var(--text); font-weight:600; }
+
+/* Inline list */
+.terms-list {
+    display:flex; flex-direction:column; gap:.5rem;
+    margin:.75rem 0;
+}
+.terms-list-item {
+    display:flex; align-items:flex-start; gap:.7rem;
+    font-size:.84rem; color:var(--text-mid); line-height:1.65;
+}
+.terms-list-item::before {
+    content:'';
+    width:5px; height:5px; border-radius:50%;
+    background:var(--green); flex-shrink:0;
+    margin-top:.52em;
+}
+
+/* Highlight box */
+.terms-box {
+    background:var(--green-pale); border-left:3px solid var(--green);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:.9rem 1.2rem; margin:.85rem 0;
+    font-size:.82rem; color:var(--text-mid); line-height:1.7;
+}
+.terms-box strong { color:var(--green); }
+
+/* Warning box */
+.terms-warn {
+    background:#fef9ec; border-left:3px solid var(--gold);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:.9rem 1.2rem; margin:.85rem 0;
+    font-size:.82rem; color:#7a6030; line-height:1.7;
+}
+.terms-warn strong { color:#8a6c20; }
+
+/* Divider inside section */
+.s-divider { height:1px; background:var(--border); margin:1.25rem 0; }
+
+/* ── Contact strip ── */
+.contact-strip {
+    background:var(--green); border-radius:var(--radius-lg);
+    padding:1.75rem 2.5rem; margin-bottom:1rem;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:1.5rem; flex-wrap:wrap;
+}
+.contact-strip-text h3 {
+    font-size:1rem; font-weight:700; color:#fff; margin-bottom:.25rem;
+}
+.contact-strip-text p { font-size:.8rem; color:rgba(255,255,255,.72); }
+.contact-strip-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+    color:#fff; font-size:.83rem; font-weight:700;
+    padding:.65rem 1.4rem; border-radius:40px;
+    transition:all .2s; white-space:nowrap;
+    font-family:'DM Sans',sans-serif;
+}
+.contact-strip-btn:hover { background:rgba(255,255,255,.25); }
+</style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="homepage.html" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+            <span class="nav-logo-text">RAHA</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="homepage.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="ourtherapists.html">Therapists</a></li>
+            <li><a href="howitworks.html">How it works</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="login.html"  class="btn-login">Log in</a>
+            <a href="signup.html" class="btn-signup">Get started</a>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+        <a href="homepage.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="ourtherapists.html">Therapists</a>
+        <a href="howitworks.html">How it works</a>
+        <a href="contact.html">Contact</a>
+        <div class="mobile-drawer-actions">
+            <a href="login.html"  class="m-login">Log in</a>
+            <a href="signup.html" class="m-signup">Get started — it's free</a>
+        </div>
+    </nav>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page-wrap">
+
+    <!-- Sidebar TOC -->
+    <aside class="toc-sidebar" id="tocSidebar">
+        <div class="toc-header">Contents</div>
+        <nav class="toc-list" id="tocList">
+            <a class="toc-link active" data-target="s-scope">
+                <i class="fas fa-circle-dot"></i> Scope &amp; acceptance
+            </a>
+            <a class="toc-link" data-target="s-accounts">
+                <i class="fas fa-user"></i> Accounts
+            </a>
+            <a class="toc-link" data-target="s-services">
+                <i class="fas fa-stethoscope"></i> Our services
+            </a>
+            <a class="toc-link" data-target="s-therapists">
+                <i class="fas fa-id-badge"></i> Therapist obligations
+            </a>
+            <a class="toc-link" data-target="s-payments">
+                <i class="fas fa-credit-card"></i> Payments &amp; refunds
+            </a>
+            <a class="toc-link" data-target="s-privacy">
+                <i class="fas fa-lock"></i> Privacy &amp; data
+            </a>
+            <a class="toc-link" data-target="s-conduct">
+                <i class="fas fa-shield-halved"></i> Acceptable use
+            </a>
+            <a class="toc-link" data-target="s-liability">
+                <i class="fas fa-scale-balanced"></i> Liability
+            </a>
+            <a class="toc-link" data-target="s-changes">
+                <i class="fas fa-rotate"></i> Changes &amp; termination
+            </a>
+            <a class="toc-link" data-target="s-contact">
+                <i class="fas fa-envelope"></i> Contact
+            </a>
+        </nav>
+
+        <div class="toc-divider"></div>
+
+        <div class="toc-meta">
+            <strong>Related documents</strong>
+            <a href="privacy.html"  style="color:var(--green);font-size:.76rem;display:block;padding:.2rem 0;transition:opacity .2s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'"><i class="fas fa-arrow-right" style="font-size:.6rem;margin-right:4px;"></i> Privacy Policy</a>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="terms-main">
+
+        <!-- Hero strip -->
+        <div class="terms-hero">
+            <div class="terms-eyebrow"><i class="fas fa-file-contract" style="font-size:.75rem;"></i> Legal</div>
+            <h1>Terms of Service</h1>
+            <p>These terms govern your use of the RAHA platform. Please read them carefully — by creating an account or booking a session, you agree to everything below.</p>
+            <div class="terms-hero-meta">
+                <div class="meta-item"><i class="fas fa-calendar-alt"></i> <strong>Effective:</strong> January 1, 2026</div>
+                <div class="meta-item"><i class="fas fa-rotate"></i> <strong>Last updated:</strong> May 1, 2026</div>
+                <div class="meta-item"><i class="fas fa-globe-africa"></i> <strong>Jurisdiction:</strong> Algeria (DZ)</div>
+            </div>
+        </div>
+
+        <!-- 1. Scope -->
+        <div class="terms-section" id="s-scope">
+            <div class="section-label">
+                <div class="section-num">1</div>
+                <h2>Scope &amp; acceptance</h2>
+            </div>
+            <p>These Terms of Service ("Terms") constitute a legally binding agreement between you and RAHA ("the Platform", "we", "us"). They apply to all users — patients, therapists, and visitors — who access or use the RAHA website or application.</p>
+            <div class="terms-box">
+                <strong>By registering an account or booking a session, you confirm that you have read, understood, and accept these Terms in full.</strong> If you do not agree, you may not use the Platform.
+            </div>
+            <p>You must be at least 18 years old to create an account. Minors may only access RAHA with the consent and direct supervision of a legal guardian.</p>
+        </div>
+
+        <!-- 2. Accounts -->
+        <div class="terms-section" id="s-accounts">
+            <div class="section-label">
+                <div class="section-num">2</div>
+                <h2>Accounts</h2>
+            </div>
+            <p>You are responsible for maintaining the confidentiality of your login credentials and for all activity that occurs under your account. You agree to:</p>
+            <div class="terms-list">
+                <div class="terms-list-item">Provide accurate and complete information during registration.</div>
+                <div class="terms-list-item">Keep your contact details and profile information up to date.</div>
+                <div class="terms-list-item">Notify us immediately at <a href="mailto:support@raha.dz" style="color:var(--green);font-weight:600;">support@raha.dz</a> if you suspect unauthorised access.</div>
+                <div class="terms-list-item">Not share your account with any other person.</div>
+            </div>
+            <p>We reserve the right to suspend or permanently delete accounts found to contain false information or that violate these Terms.</p>
+        </div>
+
+        <!-- 3. Services -->
+        <div class="terms-section" id="s-services">
+            <div class="section-label">
+                <div class="section-num">3</div>
+                <h2>Our services</h2>
+            </div>
+            <p>RAHA is a digital platform that connects patients with licensed mental health professionals in Algeria. Our services include:</p>
+            <div class="terms-list">
+                <div class="terms-list-item">AI-assisted therapist matching based on a brief voice assessment.</div>
+                <div class="terms-list-item">Secure video and audio therapy sessions.</div>
+                <div class="terms-list-item">Online booking, scheduling, and payment processing.</div>
+                <div class="terms-list-item">Session notes, progress tracking, and communication tools.</div>
+            </div>
+            <div class="terms-warn">
+                <strong>Important:</strong> RAHA is not a medical provider, emergency service, or crisis line. Therapy delivered through RAHA supplements — but does not replace — urgent clinical or psychiatric care. If you are in immediate danger, call <strong>Police 17 · Ambulance 14 · Gendarmerie 1055</strong>.
+            </div>
+            <p>We do not guarantee continuous, uninterrupted availability of the Platform and may perform maintenance with or without prior notice. Significant outages will be communicated via email where possible.</p>
+        </div>
+
+        <!-- 4. Therapist obligations -->
+        <div class="terms-section" id="s-therapists">
+            <div class="section-label">
+                <div class="section-num">4</div>
+                <h2>Therapist obligations</h2>
+            </div>
+            <p>Therapists on RAHA are independent professionals, not employees of RAHA. By joining the Platform, each therapist agrees to:</p>
+            <div class="terms-list">
+                <div class="terms-list-item">Submit a valid diploma, professional licence, and government-issued ID for verification before activation.</div>
+                <div class="terms-list-item">Maintain a current, valid licence throughout their time on the Platform.</div>
+                <div class="terms-list-item">Comply with the ethical standards of the Algerian Order of Psychologists and applicable professional codes.</div>
+                <div class="terms-list-item">Honour confirmed session bookings and notify patients promptly of any cancellation.</div>
+                <div class="terms-list-item">Maintain accurate availability in their dashboard to avoid misleading patients.</div>
+            </div>
+            <div class="terms-box">
+                RAHA reserves the right to suspend or permanently remove a therapist profile at any time if verification documents are found to be false, a licence lapses, or serious professional misconduct is reported.
+            </div>
+        </div>
+
+        <!-- 5. Payments -->
+        <div class="terms-section" id="s-payments">
+            <div class="section-label">
+                <div class="section-num">5</div>
+                <h2>Payments &amp; refunds</h2>
+            </div>
+            <p>Session fees are set by each therapist and displayed clearly before booking. A platform fee of <strong>5–10%</strong> is added at checkout. All amounts are in <strong>Algerian Dinar (DZD)</strong>.</p>
+            <p>Accepted payment methods: <strong>CIB card · Edahabia · BaridiMob</strong>. All transactions are processed securely over encrypted connections.</p>
+            <div class="s-divider"></div>
+            <p><strong>Cancellation &amp; refunds</strong></p>
+            <div class="terms-list">
+                <div class="terms-list-item"><strong>Free cancellation:</strong> Cancel at least 24 hours before the session for a full refund.</div>
+                <div class="terms-list-item"><strong>Late cancellation or no-show:</strong> The full session fee is charged and is non-refundable.</div>
+                <div class="terms-list-item"><strong>Therapist cancellation:</strong> You receive a full refund plus a session credit if your therapist cancels within 24 hours of the session.</div>
+            </div>
+            <div class="terms-box">
+                <strong>Welcome offer:</strong> New patients receive 50% off their first two sessions within their first month. This discount is applied automatically and cannot be combined with other promotional codes.
+            </div>
+        </div>
+
+        <!-- 6. Privacy -->
+        <div class="terms-section" id="s-privacy">
+            <div class="section-label">
+                <div class="section-num">6</div>
+                <h2>Privacy &amp; data</h2>
+            </div>
+            <p>Your privacy is foundational to how RAHA operates. All sessions and messages are protected with <strong>AES-256 end-to-end encryption</strong>. We never sell, lease, or trade your personal or health data to third parties.</p>
+            <p>We collect only the data necessary to operate the Platform — account details, session history, and payment records — and retain it in accordance with Algerian data protection law.</p>
+            <p>Full details of how we collect, store, and protect your information are set out in our <a href="privacy.html" style="color:var(--green);font-weight:600;">Privacy Policy</a>, which forms part of these Terms.</p>
+        </div>
+
+        <!-- 7. Acceptable use -->
+        <div class="terms-section" id="s-conduct">
+            <div class="section-label">
+                <div class="section-num">7</div>
+                <h2>Acceptable use</h2>
+            </div>
+            <p>You agree not to use the Platform in any way that is unlawful, harmful, or disruptive. Prohibited activities include:</p>
+            <div class="terms-list">
+                <div class="terms-list-item">Impersonating another person or creating a false identity.</div>
+                <div class="terms-list-item">Uploading false credentials or misrepresenting your professional qualifications.</div>
+                <div class="terms-list-item">Harassing, threatening, or abusing any other user or RAHA staff.</div>
+                <div class="terms-list-item">Attempting to circumvent the Platform's security or payment systems.</div>
+                <div class="terms-list-item">Recording any session without the explicit written consent of all parties.</div>
+                <div class="terms-list-item">Using RAHA for any purpose other than lawful mental health support.</div>
+            </div>
+            <p>Violations may result in immediate account suspension without refund and, where appropriate, referral to relevant authorities.</p>
+        </div>
+
+        <!-- 8. Liability -->
+        <div class="terms-section" id="s-liability">
+            <div class="section-label">
+                <div class="section-num">8</div>
+                <h2>Liability</h2>
+            </div>
+            <p>RAHA acts as an intermediary between patients and independent therapists. We are not liable for the clinical advice, recommendations, or conduct of therapists beyond our verification obligations.</p>
+            <p>The Platform is provided <strong>"as is"</strong> without warranties of any kind, express or implied, including uninterrupted availability or fitness for a particular purpose. To the fullest extent permitted by law, RAHA's aggregate liability to any user is limited to the amount paid by that user in the 30 days preceding the event giving rise to the claim.</p>
+            <div class="terms-warn">
+                Nothing in these Terms limits our liability for fraud, gross negligence, death, or personal injury caused by our direct actions.
+            </div>
+        </div>
+
+        <!-- 9. Changes & termination -->
+        <div class="terms-section" id="s-changes">
+            <div class="section-label">
+                <div class="section-num">9</div>
+                <h2>Changes &amp; termination</h2>
+            </div>
+            <p>We may update these Terms at any time. When we do, we will update the "Last updated" date at the top of this page and, for material changes, send a notification to the email address on your account. Continued use of the Platform after a change constitutes acceptance of the revised Terms.</p>
+            <p><strong>You</strong> may close your account at any time from your account settings or by contacting us. Sessions already paid for and scheduled will be honoured or refunded per our cancellation policy.</p>
+            <p><strong>We</strong> may suspend or terminate your account if you breach these Terms, with or without prior notice depending on the severity of the breach.</p>
+        </div>
+
+        <!-- 10. Contact -->
+        <div class="terms-section" id="s-contact">
+            <div class="section-label">
+                <div class="section-num">10</div>
+                <h2>Contact</h2>
+            </div>
+            <p>For questions about these Terms, disputes, or legal notices, please contact our team:</p>
+            <div class="terms-list">
+                <div class="terms-list-item"><strong>Email:</strong> <a href="mailto:legal@raha.dz" style="color:var(--green);font-weight:600;">legal@raha.dz</a></div>
+                <div class="terms-list-item"><strong>Support:</strong> <a href="mailto:support@raha.dz" style="color:var(--green);font-weight:600;">support@raha.dz</a></div>
+                <div class="terms-list-item"><strong>Office:</strong> Annaba, Algeria (by appointment — <a href="contact.html" style="color:var(--green);font-weight:600;">contact us</a>)</div>
+            </div>
+            <p>These Terms are governed by the laws of Algeria. Any dispute not resolved through direct contact shall be submitted to the competent courts of Annaba, Algeria.</p>
+        </div>
+
+        <!-- Contact CTA strip -->
+        <div class="contact-strip">
+            <div class="contact-strip-text">
+                <h3>Have a question about these Terms?</h3>
+                <p>Our team is happy to clarify anything — reply within one business day.</p>
+            </div>
+            <a href="contact.html" class="contact-strip-btn">
+                <i class="fas fa-envelope"></i> Get in touch
+            </a>
+        </div>
+
+    </main>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div>
+            <div class="footer-logo">
+                <div class="footer-logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <span class="footer-logo-text">RAHA</span>
+            </div>
+            <p class="footer-tagline">National Algerian platform for mental health and well-being. AI-assisted therapy with verified therapists, total privacy, and secure sessions.</p>
+            <div class="footer-socials">
+                <a href="#" class="footer-social"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>For patients</h4>
+            <a href="ourtherapists.html">Find a therapist</a>
+            <a href="howitworks.html">How it works</a>
+            <a href="signup.html">Book a session</a>
+            <a href="contact.html">Support</a>
+        </div>
+        <div class="footer-col">
+            <h4>For therapists</h4>
+            <a href="signup.html">Join the platform</a>
+            <a href="therapistsub.html">Subscriptions</a>
+            <a href="howitworks.html">Verification process</a>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact</a>
+            <a href="terms.html">Terms of service</a>
+            <a href="privacy.html">Privacy policy</a>
+        </div>
+    </div>
+    <div class="emerg-bar">
+        <strong>⚠ Important:</strong> RAHA is not an emergency service. If you are in immediate danger, call
+        <strong>Police 17</strong> · <strong>Ambulance 14</strong> · <strong>Gendarmerie 1055</strong>.
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 RAHA — University project by Boulaloua Anfel, Boulahlib Malak, Boumekah Roumaissa</span>
+        <div class="footer-legal">
+            <a href="privacy.html">Privacy policy</a>
+            <a href="terms.html">Terms of service</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ── TOC active on scroll ── */
+
+
+</script>
+<script src="raha-shared.js"></script>
+</body>
+</html>

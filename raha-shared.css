@@ -1,0 +1,685 @@
+
+:root {
+    --green:        #4A7043;
+    --green-mid:    #5a8452;
+    --green-light:  #689F6E;
+    --green-pale:   #f0f5ee;
+    --green-soft:   #e4ede2;
+    --bg:           #FAF7F0;
+    --bg-off:       #F5F0E8;
+    --white:        #ffffff;
+    --text:         #1a2518;
+    --text-mid:     #4a5e47;
+    --text-muted:   #8a9e87;
+    --border:       rgba(74,112,67,0.13);
+    --border-mid:   rgba(74,112,67,0.22);
+    --gold:         #bc9e6c;
+    --gold-pale:    #f7f1e8;
+    --radius:       18px;
+    --radius-lg:    26px;
+    --shadow-sm:    0 2px 14px rgba(26,37,24,0.06);
+    --shadow-md:    0 10px 36px rgba(26,37,24,0.10);
+}
+
+
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawerIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatBob {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+}
+
+
+
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .65s ease, transform .65s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+
+.navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    background: rgba(250, 247, 240, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow .3s;
+}
+
+.nav-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* Logo */
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.nav-logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: .9rem;
+}
+
+.nav-logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem;
+    color: var(--green);
+    letter-spacing: -.02em;
+}
+
+
+
+/* Nav links */
+.nav-links {
+    display: flex;
+    gap: .25rem;
+    margin-left: auto;
+}
+
+.nav-links a {
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    padding: .45rem .9rem;
+    border-radius: 40px;
+    transition: all .2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--green);
+    background: var(--green-pale);
+}
+
+/* Nav action buttons */
+.nav-actions {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+}
+
+.btn-login {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--green);
+    padding: .5rem 1.1rem;
+    border-radius: 40px;
+    border: 1.5px solid var(--border-mid);
+    transition: all .2s;
+}
+
+.btn-login:hover {
+    background: var(--green-pale);
+}
+
+.btn-signup {
+    font-size: .82rem;
+    font-weight: 700;
+    color: #fff;
+    padding: .5rem 1.25rem;
+    border-radius: 40px;
+    background: var(--green);
+    transition: all .2s;
+}
+
+.btn-signup:hover {
+    background: var(--green-mid);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(74, 112, 67, .22);
+}
+
+/* Hamburger (mobile) */
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: auto;
+    padding: .4rem;
+}
+
+/* Mobile drawer */
+.mobile-drawer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    top: 68px;
+    background: var(--bg);
+    z-index: 999;
+    padding: 1.5rem 2rem 3rem;
+    flex-direction: column;
+    gap: .5rem;
+    border-top: 1px solid var(--border);
+    animation: drawerIn .25s ease both;
+}
+
+.mobile-drawer.open {
+    display: flex;
+}
+
+.mobile-drawer a {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    padding: .75rem 1rem;
+    border-radius: 14px;
+    transition: all .2s;
+}
+
+.mobile-drawer a:hover {
+    background: var(--green-pale);
+    color: var(--green);
+}
+
+.mobile-drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.mobile-drawer-actions a {
+    text-align: center;
+    padding: .85rem;
+    border-radius: 40px;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.m-login {
+    border: 1.5px solid var(--border-mid);
+    color: var(--green);
+}
+
+.m-signup {
+    background: var(--green);
+    color: #fff;
+}
+
+@media (max-width: 780px) {
+    .nav-links,
+    .nav-actions {
+        display: none;
+    }
+    .hamburger {
+        display: block;
+    }
+}
+
+
+/* ================================================================
+   6. FOOTER
+   Present in every file — identical structure and styling.
+================================================================ */
+.footer {
+    background: #141f12;
+    padding: 4rem 2rem 2rem;
+}
+
+.footer-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 1rem;
+}
+
+.footer-logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--green);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: .85rem;
+}
+
+.footer-logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: #fff;
+    letter-spacing: -.02em;
+}
+
+.footer-tagline {
+    font-size: .8rem;
+    color: rgba(255, 255, 255, .45);
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+    max-width: 280px;
+}
+
+.footer-socials {
+    display: flex;
+    gap: .6rem;
+}
+
+.footer-social {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, .07);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, .5);
+    font-size: .8rem;
+    transition: all .2s;
+}
+
+.footer-social:hover {
+    background: var(--green);
+    color: #fff;
+}
+
+.footer-col h4 {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .35);
+    margin-bottom: 1.1rem;
+}
+
+.footer-col a,
+.footer-col span {
+    display: block;
+    font-size: .82rem;
+    color: rgba(255, 255, 255, .55);
+    padding: .3rem 0;
+    transition: color .2s;
+}
+
+.footer-col a:hover {
+    color: #fff;
+}
+
+/* Emergency bar — present in every file */
+/* NOTE: some files use .emergency-bar, some use .emerg-bar,
+   and contact.html uses .footer-emerg — all three are included below */
+.emergency-bar,
+.emerg-bar,
+.footer-emerg {
+    background: rgba(220, 38, 38, .12);
+    border: 1px solid rgba(220, 38, 38, .2);
+    border-radius: var(--radius);
+    padding: 1rem 1.4rem;
+    margin: 2rem auto;
+    max-width: 1240px;
+    font-size: .78rem;
+    color: rgba(255, 255, 255, .6);
+    line-height: 1.7;
+}
+
+.emergency-bar strong,
+.emerg-bar strong,
+.footer-emerg strong {
+    color: #f87171;
+}
+
+.footer-bottom {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding-top: 1.5rem;
+    font-size: .75rem;
+    color: rgba(255, 255, 255, .3);
+}
+
+.footer-legal {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.footer-legal a {
+    color: rgba(255, 255, 255, .3);
+    transition: color .2s;
+}
+
+.footer-legal a:hover {
+    color: rgba(255, 255, 255, .65);
+}
+
+/* Footer responsive */
+@media (max-width: 860px) {
+    .footer-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    .footer-brand,
+    .footer-inner > div:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 500px) {
+    .footer-inner {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ================================================================
+   7. SHARED BUTTON STYLES
+   Used across multiple pages.
+================================================================ */
+
+/* Green filled button — homepage, howitworks, about, ai-assistant */
+.btn-green {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--green);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 700;
+    padding: .8rem 1.6rem;
+    border-radius: 40px;
+    transition: all .22s;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.btn-green:hover {
+    background: var(--green-mid);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(74, 112, 67, .22);
+}
+
+/* Ghost / outline button */
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    color: var(--text-mid);
+    font-size: .88rem;
+    font-weight: 600;
+    padding: .8rem 1.5rem;
+    border-radius: 40px;
+    border: 1.5px solid var(--border-mid);
+    transition: all .22s;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.btn-ghost:hover {
+    background: var(--green-pale);
+    color: var(--green);
+    border-color: var(--green);
+}
+
+/* Solid green button (about, homepage therapist section) */
+.btn-solid {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--green);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 700;
+    padding: .75rem 1.5rem;
+    border-radius: 40px;
+    transition: all .22s;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.btn-solid:hover {
+    background: var(--green-mid);
+    transform: translateY(-2px);
+}
+
+/* Small outline button */
+.btn-outline-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    color: var(--text-mid);
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .75rem 1.4rem;
+    border-radius: 40px;
+    border: 1.5px solid var(--border-mid);
+    transition: all .22s;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.btn-outline-sm:hover {
+    background: var(--green-pale);
+    color: var(--green);
+    border-color: var(--green);
+}
+
+
+/* ================================================================
+   8. SECTION EYEBROW / LABEL
+   Used in homepage, about, howitworks, ourtherapists.
+================================================================ */
+.section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: .75rem;
+}
+
+.section-eyebrow::before {
+    content: '';
+    width: 18px;
+    height: 2px;
+    background: var(--green);
+    border-radius: 2px;
+}
+
+/* Section heading */
+.section-h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    color: var(--text);
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    margin-bottom: .75rem;
+}
+
+/* Section paragraph */
+.section-p {
+    font-size: .92rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+
+/* ================================================================
+   9. FAQ ACCORDION
+   Present in homepage, howitworks, contact.
+   NOTE: contact.html uses slightly different class names
+   (.faq-chevron vs .faq-chev) — both are included.
+================================================================ */
+.faq-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s;
+}
+
+.faq-item.open {
+    border-color: var(--border-mid);
+}
+
+.faq-q {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.05rem 1.35rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: left;
+    gap: 1rem;
+    transition: color .2s;
+    border-radius: var(--radius);
+}
+
+.faq-q:hover {
+    color: var(--green);
+}
+
+/* Both chevron class names used across files */
+.faq-chevron,
+.faq-chev {
+    color: var(--text-muted);
+    font-size: .7rem;
+    flex-shrink: 0;
+    transition: transform .3s ease;
+}
+
+.faq-item.open .faq-chevron,
+.faq-item.open .faq-chev {
+    transform: rotate(180deg);
+    color: var(--green);
+}
+
+.faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .38s ease, padding .28s;
+    font-size: .83rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    padding: 0 1.35rem;
+}
+
+.faq-item.open .faq-a {
+    max-height: 400px;
+    padding-bottom: 1.15rem;
+}
+
+
+/* ================================================================
+   10. ICON COLOUR THEMES
+   Used in homepage features section and other tiles.
+================================================================ */
+.ic-green { background: #e8f5e4; color: #3a7035; }
+.ic-gold  { background: #faf0de; color: #8a6528; }
+.ic-sky   { background: #e4f0f8; color: #2a6e9a; }
+.ic-rose  { background: #fce8ec; color: #a03050; }
+.ic-sage  { background: #eaf0e8; color: #4a6a44; }
+.ic-amber { background: #fdf3e0; color: #8a6020; }
+
+
+/* ================================================================
+   11. SCROLLBAR
+   Present in every file — identical.
+================================================================ */
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-mid);
+    border-radius: 10px;
+}

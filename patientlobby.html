@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHA | Joining Session</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+  <a href="homepage.html" class="nav-logo">
+    <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+    <span class="nav-logo-text">RAHA</span>
+  </a>
+
+  <div class="nav-session-info">
+    <div class="live-dot"></div>
+    <span class="nav-session-text">Session preparation</span>
+  </div>
+
+  <a href="patientdashboard.html" class="nav-back-btn">
+    <i class="fas fa-arrow-left"></i> Back to dashboard
+  </a>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page">
+  <div class="lobby-grid">
+
+    <!-- ── Therapist profile ── -->
+    <div class="therapist-profile-card">
+      <div class="profile-hero">
+        <div class="profile-verified-badge">
+          <i class="fas fa-circle-check" style="font-size:.65rem;"></i> Verified Therapist
+        </div>
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="therapistAvatar">AB</div>
+          <div class="profile-hero-info">
+            <div class="profile-name" id="therapistName">Dr. Amina Benamar</div>
+            <div class="profile-title" id="therapistTitle">Clinical Psychologist · Algiers</div>
+            <div class="profile-rating">
+              <span class="profile-stars">★★★★★</span>
+              <span class="profile-rating-text">4.9 · 127 reviews</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-body">
+
+        <!-- Stats -->
+        <div class="profile-section">
+          <div class="profile-section-label">At a glance</div>
+          <div class="profile-stats-grid">
+            <div class="profile-stat">
+              <div class="profile-stat-val">127</div>
+              <div class="profile-stat-lbl">Sessions</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-val">12</div>
+              <div class="profile-stat-lbl">Years exp.</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-val">98%</div>
+              <div class="profile-stat-lbl">Satisfaction</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="profile-section">
+          <div class="profile-section-label">About your therapist</div>
+          <div class="profile-bio" id="therapistBio">
+            Specialised in anxiety disorders and cognitive behavioural therapy. I believe in creating a safe, non-judgmental space where patients can explore their experiences and develop lasting coping strategies. My approach is warm, evidence-based, and deeply collaborative.
+          </div>
+        </div>
+
+        <!-- Specialties -->
+        <div class="profile-section">
+          <div class="profile-section-label">Specialties</div>
+          <div class="profile-tags" id="therapistTags">
+            <span class="profile-tag"><i class="fas fa-brain"></i> Anxiety & Stress</span>
+            <span class="profile-tag"><i class="fas fa-comments"></i> Cognitive Therapy</span>
+            <span class="profile-tag"><i class="fas fa-fire-alt"></i> Burnout</span>
+            <span class="profile-tag"><i class="fas fa-heart"></i> Trauma</span>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="profile-section">
+          <div class="profile-section-label">Details</div>
+          <div class="profile-info-list">
+            <div class="profile-info-item">
+              <i class="fas fa-graduation-cap"></i>
+              PhD in Clinical Psychology · University of Algiers
+            </div>
+            <div class="profile-info-item">
+              <i class="fas fa-language"></i>
+              Arabic, Français, English
+            </div>
+            <div class="profile-info-item">
+              <i class="fas fa-location-dot"></i>
+              Algiers (online sessions available)
+            </div>
+            <div class="profile-info-item">
+              <i class="fas fa-certificate"></i>
+              Credential verified by RAHA · Algerian Psychology Council
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Right: session info + controls ── -->
+    <div class="lobby-right" id="lobbyRight">
+
+      <!-- Session details -->
+      <div class="session-card">
+        <div class="session-card-header">
+          <div class="session-header-eyebrow">Your session</div>
+          <div class="session-header-title" id="sessionTitle">Session 8 of 12</div>
+          <div class="session-header-sub" id="sessionSub">Today · Anxiety & Stress Management</div>
+        </div>
+        <div class="session-card-body">
+          <div class="session-detail-row">
+            <i class="fas fa-clock"></i>
+            Time
+            <strong id="sessionTime">2:00 PM</strong>
+          </div>
+          <div class="session-detail-row">
+            <i class="fas fa-hourglass-half"></i>
+            Duration
+            <strong>50 minutes</strong>
+          </div>
+          <div class="session-detail-row" id="sessionTypeRow">
+            <i class="fas fa-video"></i>
+            Format
+            <strong id="sessionFormat">Video call</strong>
+          </div>
+          <div class="session-detail-row">
+            <i class="fas fa-lock"></i>
+            Privacy
+            <strong>End-to-end encrypted</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device checks -->
+      <div class="device-card">
+        <div class="device-card-title">
+          <i class="fas fa-shield-halved"></i> Device checks
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="micCheck"><i class="fas fa-circle"></i></div>
+          <span>Microphone</span>
+          <span class="check-status" id="micStatus">Checking…</span>
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="camCheck"><i class="fas fa-circle"></i></div>
+          <span>Camera</span>
+          <span class="check-status" id="camStatus">Checking…</span>
+        </div>
+        <div class="device-check-row">
+          <div class="check-dot pending" id="netCheck"><i class="fas fa-circle"></i></div>
+          <span>Network</span>
+          <span class="check-status" id="netStatus">Checking…</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-card">
+        <div class="controls-title">Audio & Video</div>
+
+        <div class="controls-row">
+          <button class="ctrl-toggle" id="micToggle" onclick="toggleMic()">
+            <i class="fas fa-microphone" id="micIcon"></i>
+            <span id="micLabel">Mic on</span>
+          </button>
+          <button class="ctrl-toggle" id="camToggle" onclick="toggleCam()">
+            <i class="fas fa-video" id="camIcon"></i>
+            <span id="camLabel">Camera on</span>
+          </button>
+        </div>
+
+        <div class="mic-visual" id="micVisual">
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <span class="mic-visual-label">Mic active</span>
+        </div>
+
+        <button class="join-btn" id="joinBtn" disabled onclick="joinSession()">
+          <i class="fas fa-spinner fa-spin" id="joinSpinner"></i>
+          <span id="joinLabel">Checking devices…</span>
+        </button>
+        <p class="join-note">
+          <i class="fas fa-lock"></i>
+          Your session is private and fully encrypted
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Waiting overlay ── -->
+<div class="waiting-overlay" id="waitingOverlay">
+  <div class="waiting-spinner-ring"></div>
+  <div class="waiting-title">Waiting for your therapist…</div>
+  <div class="waiting-sub">Dr. Benamar will admit you when she's ready</div>
+  <div class="waiting-therapist">
+    <div class="waiting-avatar" id="waitingAvatar">AB</div>
+    <div>
+      <div class="waiting-name" id="waitingName">Dr. Amina Benamar</div>
+      <div class="waiting-status">
+        <div class="waiting-status-dot"></div>
+        Preparing your session
+      </div>
+    </div>
+  </div>
+  <button class="cancel-wait-btn" onclick="cancelWait()">
+    <i class="fas fa-arrow-left" style="font-size:.7rem;margin-right:5px;"></i>
+    Cancel and go back
+  </button>
+</div>
+
+<script src="lobby.js"></script>
+<script>
+/* ────────────────────────────────────────────────────────────────
+   patientlobby.html — page-specific initialisation
+   Shared utilities (getInits, setCheck, toggleMic, toggleCam,
+   setSessionFormat, setSessionTime, initAudioModeUI, saveCallPrefs,
+   booking, patientData, isAudio, micOn, camOn) live in lobby.js.
+──────────────────────────────────────────────────────────────── */
+
+/* ── Additional localStorage data needed only on this page ── */
+const therapistData = JSON.parse(localStorage.getItem('selectedTherapist') || '{}');
+
+/* ── Resolve therapist identity ── */
+const therapistName  = booking.therapist || therapistData.name || 'Dr. Amina Benamar';
+const therapistInits = getInits(therapistName, 'AB');
+
+/* ── Populate therapist profile & waiting overlay ── */
+document.getElementById('therapistAvatar').textContent = therapistInits;
+document.getElementById('therapistName').textContent   = therapistName;
+document.getElementById('waitingAvatar').textContent   = therapistInits;
+document.getElementById('waitingName').textContent     = therapistName;
+
+if (therapistData.title) {
+  document.getElementById('therapistTitle').textContent = therapistData.title;
+}
+if (therapistData.bio) {
+  document.getElementById('therapistBio').textContent = therapistData.bio;
+}
+
+/* ── Shared init calls (from lobby.js) ── */
+setSessionTime();
+setSessionFormat();
+initAudioModeUI();
+
+/* ── Device checks ── */
+setTimeout(() => setCheck('micCheck', 'micStatus', 'ok', 'Detected'), 700);
+setTimeout(() => {
+  setCheck('camCheck', 'camStatus', isAudio ? 'warn' : 'ok', isAudio ? 'Audio mode' : 'Detected');
+}, 1250);
+setTimeout(() => {
+  setCheck('netCheck', 'netStatus', 'ok', 'Excellent');
+  const btn = document.getElementById('joinBtn');
+  btn.disabled = false;
+  document.getElementById('joinSpinner').className = isAudio ? 'fas fa-headphones' : 'fas fa-video';
+  document.getElementById('joinLabel').textContent = isAudio ? 'Join audio session' : 'Join video session';
+}, 1900);
+
+/* ── Join session ── */
+function joinSession() {
+  document.getElementById('waitingOverlay').classList.add('active');
+  saveCallPrefs('patient');
+  setTimeout(() => { window.location.href = 'call.html?role=patient'; }, 3000);
+}
+
+/* ── Cancel waiting overlay ── */
+function cancelWait() {
+  document.getElementById('waitingOverlay').classList.remove('active');
+}
+</script>
+</body>
+</html>

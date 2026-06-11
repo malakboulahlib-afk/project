@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Renew Subscription</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #F7F4EE;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.11);
+            --border-mid:  rgba(74,112,67,0.20);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --red:         #c0392b;
+            --red-pale:    #fdecea;
+            --sidebar-w:   240px;
+            --radius:      14px;
+            --radius-lg:   20px;
+            --shadow-sm:   0 1px 8px rgba(26,37,24,0.05);
+            --shadow-md:   0 6px 24px rgba(26,37,24,0.09);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100; transition: transform 0.3s ease;
+        }
+        .sidebar-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; margin-bottom: 1.75rem; }
+        .sidebar-logo-icon { width: 32px; height: 32px; background: var(--green); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.88rem; }
+        .sidebar-logo-text { font-family: 'DM Serif Display', serif; font-size: 1.35rem; color: var(--green); letter-spacing: -0.02em; }
+        .user-pill { display: flex; align-items: center; gap: 9px; padding: 0.65rem 0.85rem; background: var(--green-pale); border-radius: 12px; margin-bottom: 1.5rem; }
+        .user-avatar { width: 34px; height: 34px; background: var(--green); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.78rem; font-weight: 600; flex-shrink: 0; }
+        .user-info h4 { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+        .user-info span { font-size: 0.68rem; color: var(--text-muted); }
+        .nav-section-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); padding: 0 0.5rem; margin-bottom: 0.35rem; margin-top: 0.5rem; }
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 8px; padding: 0.58rem 0.8rem; border-radius: 10px; text-decoration: none; color: var(--text-mid); font-size: 0.82rem; font-weight: 500; transition: all 0.18s; }
+        .nav-item i { width: 16px; font-size: 0.85rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+        .nav-divider { height: 1px; background: var(--border); margin: 0.6rem 0; }
+        .sidebar-footer { padding-top: 0.85rem; border-top: 1px solid var(--border); }
+
+        /* ══ MAIN ══ */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 5rem; max-width: calc(900px + var(--sidebar-w)); }
+
+        /* ══ TOPBAR ══ */
+        .topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.1rem; color: var(--text); cursor: pointer; }
+        .topbar-text h1 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--text); letter-spacing: -0.02em; }
+        .topbar-text p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* ══ EXPIRY ALERT ══ */
+        .alert-banner {
+            display: flex; align-items: center; gap: 12px;
+            padding: 1rem 1.25rem; border-radius: var(--radius);
+            margin-bottom: 1.75rem;
+            border: 1px solid rgba(192,57,43,0.20);
+            background: var(--red-pale);
+            animation: pulseAlert 3s ease-in-out infinite;
+        }
+        @keyframes pulseAlert { 0%,100% { box-shadow: 0 0 0 0 rgba(192,57,43,0); } 50% { box-shadow: 0 0 0 5px rgba(192,57,43,0.07); } }
+        .alert-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(192,57,43,0.12); color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+        .alert-body { flex: 1; }
+        .alert-body strong { font-size: 0.83rem; font-weight: 700; color: var(--red); display: block; margin-bottom: 2px; }
+        .alert-body span   { font-size: 0.73rem; color: #7a2020; }
+        .alert-days { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+        .alert-days .days-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--red); line-height: 1; letter-spacing: -0.03em; }
+        .alert-days .days-lbl { font-size: 0.62rem; color: var(--red); font-weight: 600; opacity: 0.7; }
+
+        /* ══ STATUS CARD ══ */
+        .status-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+        .status-plan-badge { display: flex; align-items: center; gap: 11px; background: var(--green-pale); border-radius: 12px; padding: 0.9rem 1.1rem; flex: 1; min-width: 200px; }
+        .spb-icon { width: 40px; height: 40px; background: var(--green); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.95rem; flex-shrink: 0; }
+        .spb-info h4 { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+        .spb-info p  { font-size: 0.7rem; color: var(--text-muted); }
+        .status-meta { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+        .meta-item { text-align: center; }
+        .meta-item .mi-val { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px; }
+        .meta-item .mi-lbl { font-size: 0.64rem; color: var(--text-muted); }
+        .meta-sep { width: 1px; background: var(--border); align-self: stretch; }
+
+        /* ══ SECTION TITLE ══ */
+        .section-title { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.85rem; }
+
+        /* ══ BILLING TOGGLE ══ */
+        .billing-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.1rem; }
+        .billing-lbl { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: color 0.18s; }
+        .billing-lbl.active { color: var(--text); font-weight: 600; }
+        .t-track { width: 40px; height: 22px; border-radius: 22px; background: var(--border-mid); cursor: pointer; position: relative; transition: background 0.22s; flex-shrink: 0; }
+        .t-track.on { background: var(--green); }
+        .t-thumb { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: left 0.22s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+        .t-track.on .t-thumb { left: 21px; }
+        .save-badge { font-size: 0.66rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: var(--green-pale); color: var(--green); }
+
+        /* ══ PLAN CARDS ══ */
+        .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+
+        .plan-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem 1.2rem; cursor: pointer; transition: all 0.22s ease; position: relative; display: flex; flex-direction: column; }
+        .plan-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+        .plan-card.selected { border-color: var(--green); box-shadow: 0 0 0 3px rgba(74,112,67,0.1), var(--shadow-md); transform: translateY(-3px); }
+        .plan-card.current { border-color: var(--gold); }
+
+        .plan-current-badge { position: absolute; top: -11px; left: 16px; background: var(--gold); color: white; font-size: 0.6rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.04em; }
+        .plan-popular-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--green); color: white; font-size: 0.6rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.04em; white-space: nowrap; }
+
+        .plan-name-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+        .plan-name { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .plan-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-mid); display: flex; align-items: center; justify-content: center; transition: all 0.18s; }
+        .plan-card.selected .plan-check { background: var(--green); border-color: var(--green); color: white; font-size: 0.6rem; }
+
+        .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 2px; }
+        .plan-price-amt { font-family: 'DM Serif Display', serif; font-size: 1.9rem; color: var(--text); letter-spacing: -0.03em; }
+        .plan-price-unit { font-size: 0.72rem; color: var(--text-muted); }
+
+        .plan-orig { font-size: 0.76rem; color: var(--text-muted); text-decoration: line-through; min-height: 1.1em; }
+        .plan-divider { height: 1px; background: var(--border); margin: 0.85rem 0; }
+
+        .plan-features { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+        .feat-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.77rem; color: var(--text-mid); }
+        .feat-check { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; background: var(--green-pale); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 0.5rem; }
+        .feat-item.dim { color: var(--text-muted); }
+        .feat-item.dim .feat-check { background: #eeeeee; color: var(--text-muted); }
+
+        .plan-select-btn { margin-top: 1.1rem; width: 100%; padding: 0.58rem; border-radius: 10px; border: 1.5px solid var(--border-mid); background: none; font-size: 0.76rem; font-weight: 600; color: var(--text-mid); cursor: pointer; font-family: inherit; transition: all 0.18s; }
+        .plan-card.selected .plan-select-btn { background: var(--green); color: white; border-color: var(--green); }
+        .plan-select-btn:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+        .plan-card.selected .plan-select-btn:hover { background: var(--green-mid); }
+
+        /* ══ CHECKOUT GRID ══ */
+        .checkout-grid { display: grid; grid-template-columns: 1fr 310px; gap: 1.25rem; align-items: start; }
+
+        /* ══ PAYMENT CARD ══ */
+        .pay-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+        .pay-card-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 9px; }
+        .pay-card-head-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--green-pale); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 0.76rem; }
+        .pay-card-head h3 { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+        .pay-body { padding: 1.25rem; }
+
+        .method-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+        .method-btn { flex: 1; padding: 0.6rem 0.4rem; border-radius: 10px; border: 1.5px solid var(--border); background: none; cursor: pointer; font-family: inherit; transition: all 0.18s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .method-btn i { font-size: 1rem; color: var(--text-muted); }
+        .method-btn span { font-size: 0.62rem; font-weight: 500; color: var(--text-muted); }
+        .method-btn:hover { border-color: var(--border-mid); }
+        .method-btn.active { border-color: var(--green); background: var(--green-pale); }
+        .method-btn.active i, .method-btn.active span { color: var(--green); }
+
+        /* Saved card */
+        .saved-card-row { display: flex; align-items: center; gap: 10px; padding: 0.8rem 1rem; background: var(--bg); border: 1.5px solid var(--border-mid); border-radius: var(--radius); margin-bottom: 1rem; cursor: pointer; transition: all 0.18s; }
+        .saved-card-row.selected { border-color: var(--green); background: var(--green-pale); }
+        .saved-card-row:hover { border-color: var(--green-light); }
+        .sc-icon { width: 38px; height: 24px; background: linear-gradient(135deg, #1a1f71, #2a52be); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 0.58rem; font-weight: 800; color: white; letter-spacing: 0.05em; flex-shrink: 0; }
+        .sc-info { flex: 1; }
+        .sc-num { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        .sc-exp { font-size: 0.66rem; color: var(--text-muted); }
+        .sc-radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-mid); transition: all 0.15s; flex-shrink: 0; }
+        .saved-card-row.selected .sc-radio { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 3px white; }
+
+        .or-divider { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+        .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .or-divider span { font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; }
+
+        .field { margin-bottom: 0.85rem; }
+        .field-label { display: block; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+        .field-input { width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid var(--border-mid); border-radius: var(--radius); background: var(--bg); font-size: 0.82rem; color: var(--text); font-family: inherit; outline: none; transition: all 0.18s; }
+        .field-input:focus { border-color: var(--green); background: var(--bg-card); box-shadow: 0 0 0 3px rgba(74,112,67,0.08); }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .fields-block { display: none; }
+        .fields-block.visible { display: block; }
+
+        .renew-btn { width: 100%; padding: 0.85rem; background: var(--green); color: white; border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 0.75rem; }
+        .renew-btn:hover { background: var(--green-mid); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(74,112,67,0.25); }
+        .renew-note { text-align: center; font-size: 0.67rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+        /* ══ SUMMARY CARD ══ */
+        .summary-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.35rem; position: sticky; top: 1.5rem; }
+        .summary-title { font-size: 0.84rem; font-weight: 600; color: var(--text); margin-bottom: 1.1rem; }
+        .summary-plan-block { background: var(--green-pale); border-radius: var(--radius); padding: 0.9rem 1rem; margin-bottom: 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .spb-name { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+        .spb-meta { font-size: 0.66rem; color: var(--text-muted); }
+        .spb-price { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--green); white-space: nowrap; }
+        .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.77rem; }
+        .sum-row:last-of-type { border-bottom: none; }
+        .sum-lbl { color: var(--text-muted); }
+        .sum-val { font-weight: 500; color: var(--text); }
+        .sum-discount { font-weight: 600; color: var(--green); }
+        .sum-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+        .sum-total-row { display: flex; justify-content: space-between; align-items: flex-end; }
+        .sum-total-lbl { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+        .sum-total-val { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--text); letter-spacing: -0.02em; }
+        .sum-total-note { font-size: 0.62rem; color: var(--text-muted); text-align: right; margin-top: 2px; }
+
+        .whats-included { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .wi-title { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.6rem; }
+        .wi-item { display: flex; align-items: center; gap: 7px; font-size: 0.75rem; color: var(--text-mid); margin-bottom: 0.4rem; }
+        .wi-item i { font-size: 0.68rem; color: var(--green-light); width: 12px; text-align: center; }
+
+        .trust-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); justify-content: center; }
+        .trust-item { display: flex; align-items: center; gap: 4px; font-size: 0.62rem; color: var(--text-muted); }
+        .trust-item i { font-size: 0.62rem; color: var(--green-light); }
+
+        /* ══ BILLING HISTORY ══ */
+        .history-section { margin-top: 2rem; }
+        .history-table { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+        .ht-head { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 100px; padding: 0.6rem 1.25rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+        .ht-head span { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .ht-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 100px; padding: 0.7rem 1.25rem; border-bottom: 1px solid var(--border); align-items: center; transition: background 0.15s; }
+        .ht-row:last-child { border-bottom: none; }
+        .ht-row:hover { background: var(--green-pale); }
+        .ht-cell { font-size: 0.78rem; color: var(--text-mid); }
+        .ht-cell.bold { font-weight: 600; color: var(--text); }
+        .invoice-dl { font-size: 0.7rem; font-weight: 600; color: var(--green); background: var(--green-pale); padding: 3px 10px; border-radius: 20px; text-decoration: none; transition: background 0.15s; display: inline-block; }
+        .invoice-dl:hover { background: var(--green-soft); }
+        .status-paid   { color: #3a7a35; background: #eaf5e8; font-size: 0.64rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+        .status-refund { color: var(--red); background: var(--red-pale); font-size: 0.64rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+
+        /* ══ CANCEL SECTION ══ */
+        .cancel-section { margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+        .cancel-info h4 { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+        .cancel-info p  { font-size: 0.7rem; color: var(--text-muted); }
+        .cancel-btn { padding: 0.5rem 1.1rem; border-radius: 8px; border: 1px solid rgba(192,57,43,0.2); background: none; font-size: 0.74rem; font-weight: 600; color: var(--red); cursor: pointer; font-family: inherit; transition: all 0.18s; white-space: nowrap; }
+        .cancel-btn:hover { background: var(--red); color: white; }
+
+        /* ══ MODAL ══ */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(26,37,24,0.35); backdrop-filter: blur(6px); z-index: 400; display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--bg-card); border-radius: var(--radius-lg); width: 100%; max-width: 400px; animation: popIn 0.22s cubic-bezier(.34,1.4,.64,1) both; overflow: hidden; }
+        @keyframes popIn { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+        .modal-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+        .modal-head-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--green-pale); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .modal-head h3 { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+        .modal-body { padding: 1.25rem; }
+        .modal-body p { font-size: 0.82rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 1rem; }
+        .modal-actions { display: flex; gap: 8px; }
+        .modal-btn { flex: 1; padding: 0.65rem; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: all 0.18s; }
+        .modal-btn-ghost { background: var(--bg); color: var(--text-mid); border: 1px solid var(--border-mid); }
+        .modal-btn-ghost:hover { background: var(--green-pale); color: var(--green); }
+        .modal-btn-danger { background: var(--red-pale); color: var(--red); border: 1px solid rgba(192,57,43,0.18); }
+        .modal-btn-danger:hover { background: var(--red); color: white; }
+
+        /* ══ SUCCESS OVERLAY ══ */
+        .success-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 600; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 2rem; }
+        .success-overlay.show { display: flex; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        .success-ring { width: 76px; height: 76px; border-radius: 50%; background: var(--green-pale); display: flex; align-items: center; justify-content: center; font-size: 1.85rem; color: var(--green); margin-bottom: 1.5rem; animation: ringPop 0.5s cubic-bezier(.34,1.6,.64,1) 0.2s both; }
+        @keyframes ringPop { from { transform:scale(0); } to { transform:scale(1); } }
+        .success-overlay h2 { font-family: 'DM Serif Display', serif; font-size: 1.55rem; color: var(--text); margin-bottom: 0.5rem; }
+        .success-overlay p { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 360px; line-height: 1.6; }
+        .success-detail { display: flex; gap: 2rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .sd-item { text-align: center; }
+        .sd-val { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: var(--text); margin-bottom: 2px; }
+        .sd-lbl { font-size: 0.64rem; color: var(--text-muted); }
+        .success-btn { background: var(--green); color: white; border: none; padding: 0.75rem 2rem; border-radius: var(--radius); font-size: 0.86rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; margin-top: 1.5rem; }
+        .success-btn:hover { background: var(--green-mid); }
+
+        /* ══ TOAST ══ */
+        .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--text); color: white; padding: 0.65rem 1.25rem; border-radius: 40px; font-size: 0.74rem; font-weight: 500; z-index: 500; transition: transform 0.3s cubic-bezier(.34,1.4,.64,1); display: flex; align-items: center; gap: 7px; pointer-events: none; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 1000px) { .plans-grid { grid-template-columns: 1fr 1fr; } .checkout-grid { grid-template-columns: 1fr; } .summary-card { position: static; } }
+        @media (max-width: 860px) { .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; padding: 1.25rem 1rem 5rem; } .mobile-menu-btn { display: block; } .ht-head, .ht-row { grid-template-columns: 1fr 1fr 1fr; } .ht-head span:nth-child(2), .ht-row .ht-cell:nth-child(2) { display: none; } .ht-head span:nth-child(4), .ht-row .ht-cell:nth-child(4) { display: none; } }
+        @media (max-width: 600px) { .plans-grid { grid-template-columns: 1fr; } .status-meta { gap: 0.85rem; } }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+    <div class="user-pill">
+        <div class="user-avatar"></div>
+        <div class="user-info">
+            <h4></h4>
+            <span>Clinical Psychologist</span>
+        </div>
+    </div>
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html" class="nav-item"><i class="fas fa-home"></i> Overview</a>
+        <a href="therapist-agenda.html"   class="nav-item"><i class="fas fa-calendar-alt"></i> My Agenda</a>
+        <a href="therapist-patients.html" class="nav-item"><i class="fas fa-users"></i> My Patients</a>
+        <a href="therapist-session-notes.html" class="nav-item"><i class="fas fa-pen-nib"></i> Session Notes</a>
+        <a href="therapist-revenue.html"  class="nav-item"><i class="fas fa-chart-simple"></i> Revenue</a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile.html"  class="nav-item"><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+        <a href="therapist-renew.html"    class="nav-item active"><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html"            class="nav-item"><i class="fas fa-circle-question"></i> Help Center</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;"><i class="fas fa-arrow-right-from-bracket"></i> Log Out</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <div class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="topbar-text">
+            <h1>My Plan</h1>
+            <p>Manage your subscription, billing, and payment details</p>
+        </div>
+    </div>
+
+    <!-- Expiry alert -->
+    <div class="alert-banner">
+        <div class="alert-icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="alert-body">
+            <strong>Your subscription expires soon</strong>
+            <span>Professional Plan renews on <strong>July 1, 2026</strong>. Renew now to keep your patients and session history without interruption.</span>
+        </div>
+        <div class="alert-days">
+            <span class="days-num" id="daysLeft">—</span>
+            <span class="days-lbl">days left</span>
+        </div>
+    </div>
+
+    <!-- Discount notice -->
+    <!-- Current status card -->
+    <div class="status-card">
+        <div class="status-plan-badge">
+            <div class="spb-icon"><i class="fas fa-star"></i></div>
+            <div class="spb-info">
+                <h4>Professional Plan</h4>
+                <p>Unlimited sessions · Yearly billing · Active since Jan 2024</p>
+            </div>
+        </div>
+        <div class="status-meta">
+            <div class="meta-item">
+                <div class="mi-val">38</div>
+                <div class="mi-lbl">Sessions this mo</div>
+            </div>
+            <div class="meta-sep"></div>
+            <div class="meta-item">
+                <div class="mi-val">8</div>
+                <div class="mi-lbl">Active patients</div>
+            </div>
+            <div class="meta-sep"></div>
+            <div class="meta-item">
+                <div class="mi-val">4.9</div>
+                <div class="mi-lbl">Avg rating</div>
+            </div>
+            <div class="meta-sep"></div>
+            <div class="meta-item">
+                <div class="mi-val" style="color:var(--red);" id="daysLeftStatus">—</div>
+                <div class="mi-lbl">Days remaining</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan selection -->
+    <div class="section-title">Choose your plan</div>
+
+    <div class="billing-row">
+        <span class="billing-lbl" id="lblM" onclick="setBilling('monthly')">Monthly</span>
+        <div class="t-track on" id="tTrack" onclick="toggleBilling()"><div class="t-thumb"></div></div>
+        <span class="billing-lbl active" id="lblY" onclick="setBilling('yearly')">Yearly</span>
+        <span class="save-badge">Best value</span>
+    </div>
+
+    <div class="plans-grid">
+
+        <!-- Essential -->
+        <div class="plan-card" id="card-essential" onclick="selectPlan('essential')">
+            <div class="plan-name-row">
+                <span class="plan-name">Essential</span>
+                <div class="plan-check" id="chk-essential"></div>
+            </div>
+            <div class="plan-price">
+                <span class="plan-price-amt" id="pamt-essential">1,200</span>
+                <span class="plan-price-unit" id="punit-essential">DZD / yr</span>
+            </div>
+            <div class="plan-orig" id="porig-essential"></div>
+            <div class="plan-divider"></div>
+            <div class="plan-features">
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Up to 20 sessions / month</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Secure video &amp; audio</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Session notes</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Patient management</div>
+                <div class="feat-item dim"><div class="feat-check"><i class="fas fa-minus"></i></div>Analytics dashboard</div>
+                <div class="feat-item dim"><div class="feat-check"><i class="fas fa-minus"></i></div>Priority support</div>
+            </div>
+            <button class="plan-select-btn">Select Essential</button>
+        </div>
+
+        <!-- Professional (current + selected) -->
+        <div class="plan-card current selected" id="card-professional" onclick="selectPlan('professional')">
+            <div class="plan-current-badge">Current plan</div>
+            <div class="plan-popular-badge">Most popular</div>
+            <div class="plan-name-row">
+                <span class="plan-name">Professional</span>
+                <div class="plan-check" id="chk-professional"><i class="fas fa-check" style="font-size:.55rem;"></i></div>
+            </div>
+            <div class="plan-price">
+                <span class="plan-price-amt" id="pamt-professional">2,000</span>
+                <span class="plan-price-unit" id="punit-professional">DZD / yr</span>
+            </div>
+            <div class="plan-orig" id="porig-professional"></div>
+            <div class="plan-divider"></div>
+            <div class="plan-features">
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Unlimited sessions</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Secure video &amp; audio</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Full session notes &amp; templates</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Patient management</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Analytics dashboard</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Priority support 24/7</div>
+            </div>
+            <button class="plan-select-btn">Renew Professional</button>
+        </div>
+
+        <!-- Clinic -->
+        <div class="plan-card" id="card-clinic" onclick="selectPlan('clinic')">
+            <div class="plan-name-row">
+                <span class="plan-name">Clinic</span>
+                <div class="plan-check" id="chk-clinic"></div>
+            </div>
+            <div class="plan-price">
+                <span class="plan-price-amt" id="pamt-clinic">3,000</span>
+                <span class="plan-price-unit" id="punit-clinic">DZD / yr</span>
+            </div>
+            <div class="plan-orig" id="porig-clinic"></div>
+            <div class="plan-divider"></div>
+            <div class="plan-features">
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Everything in Professional</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Multi-therapist workspace</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Custom branding</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Dedicated account manager</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>Advanced analytics</div>
+                <div class="feat-item"><div class="feat-check"><i class="fas fa-check"></i></div>API access</div>
+            </div>
+            <button class="plan-select-btn">Upgrade to Clinic</button>
+        </div>
+
+    </div>
+
+    <!-- Checkout grid -->
+    <div class="checkout-grid">
+
+        <!-- Payment form -->
+        <div class="pay-card">
+            <div class="pay-card-head">
+                <div class="pay-card-head-icon"><i class="fas fa-credit-card"></i></div>
+                <h3>Payment details</h3>
+            </div>
+            <div class="pay-body">
+
+                <div class="section-title" style="margin-bottom:.6rem;">Payment method</div>
+                <div class="method-row">
+                    <button class="method-btn active" id="m-card" onclick="setMethod('card')">
+                        <i class="fas fa-credit-card"></i><span>Card</span>
+                    </button>
+                    <button class="method-btn" id="m-edahabia" onclick="setMethod('edahabia')">
+                        <i class="fas fa-id-card"></i><span>Edahabia</span>
+                    </button>
+                    <button class="method-btn" id="m-baridimob" onclick="setMethod('baridimob')">
+                        <i class="fas fa-mobile-alt"></i><span>BaridiMob</span>
+                    </button>
+                </div>
+
+                <!-- Saved card section -->
+                <div id="saved-card-section">
+                    <div class="section-title" style="margin-bottom:.5rem;">Saved card</div>
+                    <div class="saved-card-row selected" id="savedCardRow" onclick="toggleSavedCard()">
+                        <div class="sc-icon">VISA</div>
+                        <div class="sc-info">
+                            <div class="sc-num">•••• •••• •••• 4782</div>
+                            <div class="sc-exp">Expires 09/2027</div>
+                        </div>
+                        <div class="sc-radio"></div>
+                    </div>
+                    <div class="or-divider"><span>or use a new card</span></div>
+                </div>
+
+                <div class="fields-block" id="fields-card">
+                    <div class="field">
+                        <label class="field-label">Cardholder name</label>
+                        <input class="field-input" type="text" placeholder="As shown on card">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Card number</label>
+                        <input class="field-input" type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="field-label">Expiry</label>
+                            <input class="field-input" type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="field">
+                            <label class="field-label">CVV</label>
+                            <input class="field-input" type="password" placeholder="•••" maxlength="4">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fields-block" id="fields-edahabia">
+                    <div class="field">
+                        <label class="field-label">Edahabia card number</label>
+                        <input class="field-input" type="text" placeholder="16-digit number">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">PIN</label>
+                        <input class="field-input" type="password" placeholder="4-digit PIN" maxlength="4">
+                    </div>
+                </div>
+
+                <div class="fields-block" id="fields-baridimob">
+                    <div class="field">
+                        <label class="field-label">Phone number</label>
+                        <input class="field-input" type="tel" placeholder="05XX XX XX XX">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">OTP code</label>
+                        <input class="field-input" type="text" placeholder="Code sent to your phone">
+                    </div>
+                </div>
+
+                <!-- Renew button -->
+                <button class="renew-btn" onclick="handleRenew()">
+                    <i class="fas fa-arrow-rotate-right" style="font-size:.76rem;"></i>
+                    <span id="renewBtnLabel">Renew Professional · 2,000 DZD</span>
+                </button>
+                <div class="renew-note">
+                    <i class="fas fa-shield-alt" style="font-size:.62rem;"></i>
+                    Encrypted &amp; secure · Cancel anytime
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card">
+            <div class="summary-title">Order summary</div>
+
+            <div class="summary-plan-block">
+                <div>
+                    <div class="spb-name" id="sumPlanName">Professional Plan</div>
+                    <div class="spb-meta" id="sumPlanMeta">Unlimited sessions · Yearly</div>
+                </div>
+                <div class="spb-price" id="sumPlanPrice">2,000 DZD</div>
+            </div>
+
+            <div class="sum-row">
+                <span class="sum-lbl">Plan price</span>
+                <span class="sum-val" id="sumFull">2,000 DZD</span>
+            </div>
+
+            <div class="sum-divider"></div>
+
+            <div class="sum-total-row">
+                <span class="sum-total-lbl">Total today</span>
+                <div>
+                    <div class="sum-total-val" id="sumTotal">2,000 DZD</div>
+                    <div class="sum-total-note" id="sumRenewalNote">Renews yearly · Cancel anytime</div>
+                </div>
+            </div>
+
+            <div class="whats-included" id="whatsIncluded">
+                <div class="wi-title">What's included</div>
+            </div>
+
+            <div class="trust-row">
+                <div class="trust-item"><i class="fas fa-lock"></i> Encrypted</div>
+                <div class="trust-item"><i class="fas fa-shield-alt"></i> Secure</div>
+                <div class="trust-item"><i class="fas fa-rotate"></i> Auto-renew</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Billing history -->
+    <div class="history-section">
+        <div class="section-title">Billing history</div>
+        <div class="history-table">
+            <div class="ht-head">
+                <span>Date</span>
+                <span>Description</span>
+                <span>Plan</span>
+                <span>Status</span>
+                <span>Invoice</span>
+            </div>
+            <div class="ht-row">
+                <div class="ht-cell bold">Jan 1, 2026</div>
+                <div class="ht-cell">Annual renewal</div>
+                <div class="ht-cell">Professional</div>
+                <div class="ht-cell"><span class="status-paid">Paid</span></div>
+                <div class="ht-cell"><a href="#" class="invoice-dl" onclick="showToast('Invoice downloaded.');return false;">PDF</a></div>
+            </div>
+            <div class="ht-row">
+                <div class="ht-cell bold">Jan 1, 2025</div>
+                <div class="ht-cell">Annual renewal</div>
+                <div class="ht-cell">Professional</div>
+                <div class="ht-cell"><span class="status-paid">Paid</span></div>
+                <div class="ht-cell"><a href="#" class="invoice-dl" onclick="showToast('Invoice downloaded.');return false;">PDF</a></div>
+            </div>
+            <div class="ht-row">
+                <div class="ht-cell bold">Jan 1, 2024</div>
+                <div class="ht-cell">First subscription</div>
+                <div class="ht-cell">Professional</div>
+                <div class="ht-cell"><span class="status-paid">Paid</span></div>
+                <div class="ht-cell"><a href="#" class="invoice-dl" onclick="showToast('Invoice downloaded.');return false;">PDF</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel section -->
+    <div class="cancel-section">
+        <div class="cancel-info">
+            <h4>Cancel subscription</h4>
+            <p>If you cancel, access continues until July 1, 2026. Your patients and data are preserved for 90 days.</p>
+        </div>
+        <button class="cancel-btn" onclick="openCancelModal()">Cancel subscription</button>
+    </div>
+
+</main>
+
+<!-- Cancel modal -->
+<div class="modal-overlay" id="cancelModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <div class="modal-head-icon" style="background:var(--red-pale);color:var(--red);"><i class="fas fa-triangle-exclamation"></i></div>
+            <h3>Cancel subscription?</h3>
+        </div>
+        <div class="modal-body">
+            <p>Your <strong>Professional Plan</strong> will remain active until <strong>July 1, 2026</strong>. After that, your profile will be deactivated and patients will no longer be able to book sessions.</p>
+            <p>Your data — patients, session notes, and history — will be kept for <strong>90 days</strong> after expiry.</p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-ghost" onclick="closeCancelModal()">Keep my plan</button>
+                <button class="modal-btn modal-btn-danger" onclick="confirmCancel()">Yes, cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-ring"><i class="fas fa-check"></i></div>
+    <h2>Subscription renewed!</h2>
+    <p>Your <strong id="successPlanName">Professional Plan</strong> has been renewed. You now have full access until <strong id="successDate">July 1, 2027</strong>.</p>
+    <div class="success-detail">
+        <div class="sd-item"><div class="sd-val" id="successSessions">∞</div><div class="sd-lbl">Sessions / month</div></div>
+        <div class="sd-item"><div class="sd-val">24/7</div><div class="sd-lbl">Priority support</div></div>
+        <div class="sd-item"><div class="sd-val" id="successCharged">2,000</div><div class="sd-lbl">DZD charged</div></div>
+    </div>
+    <a href="therapistdashboard.html" class="success-btn">
+        <i class="fas fa-home" style="font-size:.76rem;"></i> Back to dashboard
+    </a>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script>
+/*
+  Pricing (yearly = 2,000 DZD total / 167 DZD mo equivalent):
+  Essential:    2,000 DZD/yr  | 200 DZD/mo
+  Professional: 2,000 DZD/yr  | 200 DZD/mo
+  Clinic:       3,000 DZD/yr  | 300 DZD/mo
+  First-month discount: 20% off (RENEW20 auto-suggest)
+*/
+const PLANS = {
+    essential:    { name: 'Essential',    yearlyTotal: 1200, monthlyRate: 120, meta: 'Up to 20 sessions', features: ['Up to 20 sessions / month','Video & audio calls','Session notes','Patient management'] },
+    professional: { name: 'Professional', yearlyTotal: 2000, monthlyRate: 200, meta: 'Unlimited sessions', features: ['Unlimited sessions','Video & audio calls','Notes & templates','Patient management','Analytics dashboard','Priority support 24/7'] },
+    clinic:       { name: 'Clinic',       yearlyTotal: 3000, monthlyRate: 300, meta: 'Multi-therapist',   features: ['Everything in Professional','Multi-therapist workspace','Custom branding','Dedicated account manager','Advanced analytics','API access'] },
+};
+
+let currentPlan   = 'professional';
+let billing       = 'yearly';
+let usingSavedCard = true;
+
+// Days left
+(function() {
+    const expire = new Date('2026-07-01T00:00:00');
+    const days   = Math.max(0, Math.ceil((expire - new Date()) / 86400000));
+    document.getElementById('daysLeft').textContent       = days;
+    document.getElementById('daysLeftStatus').textContent = days;
+})();
+
+function selectPlan(plan) {
+    currentPlan = plan;
+    document.querySelectorAll('.plan-card').forEach(c => { c.classList.remove('selected'); c.querySelector('[id^=chk-]').innerHTML = ''; });
+    const card = document.getElementById('card-' + plan);
+    card.classList.add('selected');
+    document.getElementById('chk-' + plan).innerHTML = '<i class="fas fa-check" style="font-size:.55rem;"></i>';
+    updateSummary();
+}
+
+function toggleBilling() { setBilling(billing === 'monthly' ? 'yearly' : 'monthly'); }
+
+function setBilling(b) {
+    billing = b;
+    document.getElementById('tTrack').classList.toggle('on', b === 'yearly');
+    document.getElementById('lblM').classList.toggle('active', b === 'monthly');
+    document.getElementById('lblY').classList.toggle('active', b === 'yearly');
+    updatePriceCards();
+    updateSummary();
+}
+
+function updatePriceCards() {
+    Object.entries(PLANS).forEach(([key, p]) => {
+        const price     = billing === 'yearly' ? p.yearlyTotal : p.monthlyRate;
+        const unitLabel = billing === 'yearly' ? 'DZD / yr' : 'DZD / mo';
+
+        document.getElementById('pamt-' + key).textContent  = price.toLocaleString();
+        document.getElementById('punit-' + key).textContent = unitLabel;
+
+        const origEl = document.getElementById('porig-' + key);
+        origEl.textContent = billing === 'yearly' ? (p.monthlyRate * 12).toLocaleString() + ' DZD / yr' : '';
+    });
+}
+
+function updateSummary() {
+    const p     = PLANS[currentPlan];
+    const price = billing === 'yearly' ? p.yearlyTotal : p.monthlyRate;
+
+    document.getElementById('sumPlanName').textContent  = p.name + ' Plan';
+    document.getElementById('sumPlanMeta').textContent  = p.meta + (billing === 'yearly' ? ' · Yearly' : ' · Monthly');
+    document.getElementById('sumPlanPrice').textContent = price.toLocaleString() + ' DZD';
+    document.getElementById('sumFull').textContent      = price.toLocaleString() + ' DZD';
+    document.getElementById('sumTotal').textContent     = price.toLocaleString() + ' DZD';
+    document.getElementById('sumRenewalNote').textContent = billing === 'yearly' ? 'Renews yearly · Cancel anytime' : 'Renews monthly · Cancel anytime';
+    document.getElementById('renewBtnLabel').textContent  = `Renew ${p.name} · ${price.toLocaleString()} DZD`;
+
+    const wi = document.getElementById('whatsIncluded');
+    wi.innerHTML = '<div class="wi-title">What\'s included</div>' +
+        p.features.map(f => `<div class="wi-item"><i class="fas fa-check-circle"></i>${f}</div>`).join('');
+}
+
+function setMethod(m) {
+    ['card','edahabia','baridimob'].forEach(k => {
+        document.getElementById('m-' + k).classList.toggle('active', k === m);
+        const fb = document.getElementById('fields-' + k);
+        if (fb) fb.classList.toggle('visible', false);
+    });
+    const savedSec = document.getElementById('saved-card-section');
+    savedSec.style.display = m === 'card' ? 'block' : 'none';
+    if (m !== 'card') {
+        document.getElementById('fields-' + m).classList.add('visible');
+    } else if (!usingSavedCard) {
+        document.getElementById('fields-card').classList.add('visible');
+    }
+}
+
+function toggleSavedCard() {
+    usingSavedCard = !usingSavedCard;
+    document.getElementById('savedCardRow').classList.toggle('selected', usingSavedCard);
+    document.getElementById('fields-card').classList.toggle('visible', !usingSavedCard);
+}
+
+function handleRenew() {
+    const p     = PLANS[currentPlan];
+    const price = billing === 'yearly' ? p.yearlyTotal : p.monthlyRate;
+
+    const next = new Date(Date.now() + (billing === 'yearly' ? 365 : 30) * 86400000);
+    document.getElementById('successPlanName').textContent = p.name + ' Plan';
+    document.getElementById('successDate').textContent     = next.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('successSessions').textContent = currentPlan === 'essential' ? '20' : '∞';
+    document.getElementById('successCharged').textContent  = price.toLocaleString();
+
+    localStorage.setItem('therapistSubscription', JSON.stringify({ plan: p.name, billing, price, amountCharged: price, status: 'active', renewedAt: new Date().toISOString(), expiresAt: next.toISOString() }));
+    document.getElementById('successOverlay').classList.add('show');
+}
+
+function openCancelModal()  { document.getElementById('cancelModal').classList.add('open'); }
+function closeCancelModal() { document.getElementById('cancelModal').classList.remove('open'); }
+function confirmCancel() { closeCancelModal(); localStorage.removeItem('therapistSubscription'); showToast('Subscription cancelled. Access continues until July 1, 2026.'); }
+
+document.getElementById('cancelModal').addEventListener('click', e => { if (e.target === document.getElementById('cancelModal')) closeCancelModal(); });
+
+const cardNumEl = document.getElementById('cardNum');
+cardNumEl && cardNumEl.addEventListener('input', e => { let v = e.target.value.replace(/\D/g,'').slice(0,16); e.target.value = v.replace(/(\d{4})/g,'$1 ').trim(); });
+const expiryEl = document.getElementById('expiry');
+expiryEl && expiryEl.addEventListener('input', e => { let v = e.target.value.replace(/\D/g,''); if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2,4); e.target.value = v; });
+
+let toastTimer;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => { if (window.innerWidth <= 860 && !sidebar.contains(e.target) && !mobileBtn.contains(e.target)) sidebar.classList.remove('open'); });
+
+updatePriceCards();
+updateSummary();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+<script>
+(async function loadTherapistInfo() {
+    try {
+        const { user } = await window.RAHAAuth.me();
+        const profile  = user?.profile || {};
+        const fn = user.first_name || '';
+        const ln = user.last_name  || '';
+        const displayName = `Dr. ${ln || fn}`.trim();
+
+        // Sidebar name + avatar
+        document.querySelectorAll('.user-avatar').forEach(el => {
+            el.textContent = (fn[0]||'') + (ln[0]||'');
+        });
+        document.querySelectorAll('.user-info h4').forEach(el => {
+            el.textContent = displayName;
+        });
+
+        // Show session fee if available
+        if (profile.session_fee) {
+            const feeEls = document.querySelectorAll('.therapist-fee, #therapistFee');
+            feeEls.forEach(el => { el.textContent = Number(profile.session_fee).toLocaleString('fr-DZ') + ' DZD/session'; });
+        }
+    } catch {}
+})();
+</script>
+</body>
+</html>

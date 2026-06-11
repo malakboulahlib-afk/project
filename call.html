@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHA | Session in Progress</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g:#4A7043; --g-mid:#5a8452; --g-light:#689F6E; --g-pale:#f0f5ee;
+  --gold:#bc9e6c; --bg:#FAF7F0; --text:#1a2518; --t-muted:#7a9478;
+  --border:rgba(74,112,67,.15);
+  --dk:#080f08; --dk-mid:#111a11; --dk-card:#172017; --dk-hi:#1e2e1e;
+  --dk-border:rgba(74,112,67,.18); --dk-muted:rgba(168,210,168,.45); --dk-text:rgba(210,235,210,.88);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',-apple-system,sans-serif}
+body{background:var(--dk);color:#fff}
+
+
+#connecting{
+  position:fixed;inset:0;z-index:600;background:var(--dk);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem;
+  transition:opacity .6s ease;
+}
+#connecting.out{opacity:0;pointer-events:none}
+.c-logo{display:flex;align-items:center;gap:10px}
+.c-logo-leaf{
+  width:42px;height:42px;background:linear-gradient(135deg,var(--g),var(--g-light));
+  border-radius:13px 4px 13px 4px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.95rem;box-shadow:0 0 28px rgba(74,112,67,.38);
+}
+.c-logo-text{font-family:'DM Serif Display',serif;font-size:1.7rem;color:#a8d8a8;letter-spacing:-.03em}
+.c-ring-wrap{position:relative;width:84px;height:84px}
+.c-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;animation:cspin 1.4s linear infinite}
+.c-ring:nth-child(1){border-top-color:var(--g);border-right-color:rgba(74,112,67,.18)}
+.c-ring:nth-child(2){inset:13px;border-top-color:var(--g-light);animation-duration:1s;animation-direction:reverse}
+.c-ring:nth-child(3){inset:27px;border-top-color:var(--gold);border-right-color:rgba(188,158,108,.12);animation-duration:.72s}
+.c-ring-center{
+  position:absolute;inset:36px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(74,112,67,.18),rgba(74,112,67,.05));
+  display:flex;align-items:center;justify-content:center;
+  color:var(--g-light);font-size:.68rem;
+}
+@keyframes cspin{to{transform:rotate(360deg)}}
+.c-steps{display:flex;flex-direction:column;gap:.55rem;align-items:center}
+.c-step{
+  display:flex;align-items:center;gap:.7rem;
+  font-size:.76rem;color:var(--dk-muted);min-width:240px;
+  transition:color .4s ease;
+}
+.c-step.done{color:#a8d8a8} .c-step.active{color:#d8f0d8}
+.c-step-dot{
+  width:6px;height:6px;border-radius:50%;flex-shrink:0;
+  background:rgba(74,112,67,.22);transition:background .4s ease;
+}
+.c-step.done .c-step-dot{background:#4ade80}
+.c-step.active .c-step-dot{background:var(--g-light);animation:sdot 1s ease-in-out infinite}
+@keyframes sdot{0%,100%{transform:scale(1)}50%{transform:scale(1.55)}}
+.c-enc{font-size:.6rem;color:rgba(74,112,67,.45);display:flex;align-items:center;gap:5px}
+.c-enc i{color:var(--g)}
+
+#callPhase{
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  background:var(--dk);opacity:0;pointer-events:none;transition:opacity .6s ease;
+}
+#callPhase.active{opacity:1;pointer-events:all}
+
+.topbar{
+  height:54px;flex-shrink:0;display:flex;align-items:center;padding:0 1.1rem;gap:1rem;
+  background:rgba(5,10,5,.94);border-bottom:1px solid var(--dk-border);
+  backdrop-filter:blur(16px);z-index:50;position:relative;
+}
+.tb-brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.tb-brand-leaf{
+  width:26px;height:26px;background:linear-gradient(135deg,var(--g),var(--g-light));
+  border-radius:8px 2px 8px 2px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:.6rem;
+}
+.tb-brand-text{font-family:'DM Serif Display',serif;font-size:1.05rem;color:#a8d8a8;letter-spacing:-.03em}
+.tb-div{width:1px;height:18px;background:var(--dk-border);flex-shrink:0}
+.tb-session{display:flex;align-items:center;gap:.45rem;font-size:.67rem;color:var(--dk-muted);font-weight:500}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:lpulse 2s ease-out infinite;
+}
+@keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.tb-center{
+  position:absolute;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:.5rem;
+}
+.tb-timer{font-family:'DM Serif Display',serif;font-size:1.08rem;color:#b8d8b8;letter-spacing:.06em}
+.tb-timer.warn{color:#f59e0b;animation:twarn .7s ease-in-out infinite alternate}
+@keyframes twarn{from{opacity:1}to{opacity:.4}}
+.tb-dur{font-size:.6rem;color:rgba(130,170,130,.35)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.tb-badge{font-size:.57rem;font-weight:700;padding:.15rem .62rem;border-radius:20px;letter-spacing:.07em;text-transform:uppercase}
+.tb-badge.patient{background:rgba(74,112,67,.17);color:#a8d8a8}
+.tb-badge.therapist{background:rgba(188,158,108,.14);color:#d4b87a}
+.tb-pill{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.04);border:1px solid var(--dk-border);
+  border-radius:20px;padding:.16rem .62rem;font-size:.59rem;color:var(--dk-muted);
+}
+.tb-pill i{color:var(--g-light);font-size:.54rem}
+.tb-qbars{display:flex;align-items:flex-end;gap:1.5px;height:10px;margin-right:2px}
+.qb{width:2.5px;border-radius:1px;background:rgba(180,220,180,.14)}
+.qb.on{background:#22c55e}
+
+/* MAIN */
+.call-main{flex:1;display:flex;min-height:0;overflow:hidden}
+
+/* Video area */
+.video-area{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:var(--dk);overflow:hidden}
+.v-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 72% 72% at 50% 42%,rgba(74,112,67,.1) 0%,transparent 70%),
+    radial-gradient(ellipse 38% 38% at 14% 86%,rgba(188,158,108,.04) 0%,transparent 55%),
+    radial-gradient(ellipse 28% 28% at 87% 15%,rgba(74,112,67,.055) 0%,transparent 55%);
+  animation:vbreathe 9s ease-in-out infinite;
+}
+@keyframes vbreathe{0%,100%{opacity:.65}50%{opacity:1}}
+.v-grid{
+  position:absolute;inset:-60px;pointer-events:none;
+  background-image:linear-gradient(rgba(74,112,67,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(74,112,67,.028) 1px,transparent 1px);
+  background-size:60px 60px;animation:vgrid 45s linear infinite;
+}
+@keyframes vgrid{to{transform:translate(60px,60px)}}
+.v-chip-tl{
+  position:absolute;top:1rem;left:1rem;z-index:10;
+  background:rgba(0,0,0,.52);backdrop-filter:blur(12px);
+  border:1px solid rgba(74,112,67,.18);border-radius:14px;padding:.56rem .88rem;
+}
+.v-chip-name{font-size:.8rem;font-weight:600;color:rgba(218,238,218,.9)}
+.v-chip-sub{font-size:.59rem;color:var(--dk-muted);margin-top:1px}
+.v-audio-badge{
+  position:absolute;top:1rem;left:50%;transform:translateX(-50%);z-index:10;
+  display:none;background:rgba(74,112,67,.17);border:1px solid rgba(74,112,67,.28);
+  border-radius:30px;padding:.22rem .88rem;
+  font-size:.61rem;color:#a8d8a8;font-weight:600;align-items:center;gap:5px;
+}
+.v-audio-badge.on{display:flex}
+
+/* Remote avatar */
+.remote-av{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+.remote-orb{
+  width:122px;height:122px;border-radius:50%;
+  background:linear-gradient(145deg,var(--g),var(--g-light));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Serif Display',serif;font-size:2.55rem;color:#fff;
+  animation:orbp 6s ease-in-out infinite;
+}
+@keyframes orbp{
+  0%,100%{box-shadow:0 0 0 16px rgba(74,112,67,.1),0 0 0 32px rgba(74,112,67,.04)}
+  50%{box-shadow:0 0 0 26px rgba(74,112,67,.13),0 0 0 50px rgba(74,112,67,.055)}
+}
+.remote-lbl{
+  font-size:.88rem;font-weight:600;color:rgba(210,235,210,.88);
+  background:rgba(0,0,0,.45);backdrop-filter:blur(8px);
+  padding:.3rem 1.1rem;border-radius:30px;
+}
+.wave{display:flex;align-items:center;gap:3px;height:28px}
+.wb2{width:3.5px;border-radius:2px;background:var(--g-light)}
+.wave.speaking .wb2{animation:wav 1.2s ease-in-out infinite}
+.wave:not(.speaking) .wb2{height:3px !important;opacity:.17;animation:none}
+.wb2:nth-child(1){animation-delay:.00s} .wb2:nth-child(2){animation-delay:.12s}
+.wb2:nth-child(3){animation-delay:.24s} .wb2:nth-child(4){animation-delay:.16s}
+.wb2:nth-child(5){animation-delay:.08s} .wb2:nth-child(6){animation-delay:.20s}
+.wb2:nth-child(7){animation-delay:.04s}
+@keyframes wav{0%,100%{height:4px;opacity:.22}50%{height:26px;opacity:1}}
+
+/* Self PiP */
+.self-pip{
+  position:absolute;bottom:1.3rem;right:1.5rem;width:170px;
+  border-radius:16px;overflow:hidden;border:2px solid rgba(74,112,67,.28);
+  background:var(--dk-card);box-shadow:0 8px 32px rgba(0,0,0,.6);
+  cursor:move;z-index:12;user-select:none;
+  transition:box-shadow .2s,border-color .2s;
+}
+.self-pip:hover{border-color:rgba(74,112,67,.52);box-shadow:0 12px 40px rgba(0,0,0,.72)}
+.self-pip-body{aspect-ratio:4/3;position:relative;display:flex;align-items:center;justify-content:center;background:var(--dk-mid)}
+.self-orb{
+  width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(145deg,#1c321c,#2d4e2d);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Serif Display',serif;font-size:1.05rem;color:#a8d8a8;
+}
+.self-pip-label{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.75));
+  padding:.28rem .6rem;font-size:.58rem;color:rgba(195,225,195,.72);
+}
+.self-camoff{
+  position:absolute;top:.4rem;right:.4rem;width:20px;height:20px;border-radius:50%;
+  background:rgba(220,38,38,.82);display:none;align-items:center;justify-content:center;
+  font-size:.42rem;color:#fff;border:1.5px solid rgba(255,255,255,.2);
+}
+
+/* SIDE PANELS */
+.panel{
+  width:0;flex-shrink:0;overflow:hidden;
+  transition:width .32s cubic-bezier(.4,0,.2,1);
+  background:var(--dk-card);border-left:1px solid var(--dk-border);
+  display:flex;flex-direction:column;
+}
+.panel.open{width:330px}
+.panel-head{
+  padding:.78rem 1rem .72rem;border-bottom:1px solid var(--dk-border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.panel-title{font-size:.6rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--dk-muted)}
+.panel-close{
+  width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);
+  border:none;color:rgba(178,210,178,.38);cursor:pointer;font-size:.62rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.panel-close:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* Chat */
+.chat-body{flex:1;overflow-y:auto;padding:.65rem;display:flex;flex-direction:column;gap:.38rem}
+.msg{max-width:86%;padding:.48rem .8rem;border-radius:14px;font-size:.75rem;line-height:1.58;animation:msgup .22s ease both}
+@keyframes msgup{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.msg.them{background:rgba(74,112,67,.17);border:1px solid var(--dk-border);color:rgba(192,226,192,.88);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.me{background:var(--g);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.msg-time{font-size:.5rem;opacity:.42;margin-top:3px}
+.msg.me .msg-time{text-align:right}
+.msg-sys{text-align:center;font-size:.59rem;color:var(--dk-muted);padding:.16rem 0}
+.chat-foot{padding:.62rem;border-top:1px solid var(--dk-border);flex-shrink:0;display:flex;gap:.44rem}
+.chat-in{
+  flex:1;background:rgba(255,255,255,.055);border:1px solid var(--dk-border);
+  border-radius:30px;padding:.44rem .92rem;font-size:.75rem;color:#e8f5e8;
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;
+}
+.chat-in:focus{border-color:rgba(74,112,67,.42)}
+.chat-in::placeholder{color:var(--dk-muted)}
+.chat-go{
+  width:34px;height:34px;border-radius:50%;background:var(--g);border:none;
+  color:#fff;cursor:pointer;font-size:.7rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.chat-go:hover{background:var(--g-mid);transform:scale(1.08)}
+
+/* NOTES */
+.notes-body{flex:1;overflow-y:auto;padding:.72rem;display:flex;flex-direction:column;gap:.7rem}
+.n-private{
+  display:flex;align-items:flex-start;gap:7px;
+  background:rgba(74,112,67,.08);border:1px solid rgba(74,112,67,.16);
+  border-radius:11px;padding:.5rem .72rem;
+  font-size:.63rem;color:rgba(155,195,155,.58);line-height:1.52;
+}
+.n-private i{color:var(--g-light);margin-top:2px;flex-shrink:0}
+.n-lbl{font-size:.57rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--dk-muted)}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.26rem}
+.mood-btn{
+  border:1px solid var(--dk-border);background:rgba(255,255,255,.04);
+  border-radius:10px;padding:.44rem .2rem;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s;
+}
+.mood-btn .emoji{font-size:.92rem}
+.mood-btn .mlbl{font-size:.44rem;color:var(--dk-muted)}
+.mood-btn:hover{background:rgba(74,112,67,.2);border-color:rgba(74,112,67,.38)}
+.mood-btn.sel{background:rgba(74,112,67,.28);border-color:var(--g)}
+.tpl-wrap{display:flex;flex-wrap:wrap;gap:.26rem}
+.tpl{
+  padding:.17rem .58rem;border-radius:20px;font-size:.59rem;font-weight:500;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  border:1px solid var(--dk-border);background:rgba(255,255,255,.04);color:var(--dk-muted);transition:all .2s;
+}
+.tpl:hover{background:rgba(74,112,67,.22);color:#a8d8a8;border-color:rgba(74,112,67,.32)}
+.tpl.crisis{border-color:rgba(234,179,8,.18);color:rgba(234,179,8,.5)}
+.tpl.crisis:hover{background:rgba(234,179,8,.1);color:#fbbf24}
+.note-ta{
+  width:100%;background:rgba(255,255,255,.05);border:1px solid var(--dk-border);
+  border-radius:12px;padding:.58rem .8rem;font-size:.75rem;color:#e0f0e0;
+  font-family:'DM Sans',sans-serif;outline:none;resize:none;line-height:1.66;transition:border-color .2s;
+}
+.note-ta:focus{border-color:rgba(74,112,67,.4)}
+.note-ta::placeholder{color:var(--dk-muted);font-size:.71rem}
+.note-ta.main-ta{min-height:112px}
+.note-ta.fu-ta{min-height:68px}
+.n-count-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(74,112,67,.07);border:1px solid rgba(74,112,67,.12);
+  border-radius:10px;padding:.4rem .7rem;font-size:.61rem;color:var(--dk-muted);
+}
+.n-count-val{color:#a8d8a8;font-weight:600}
+.n-save-row{display:flex;align-items:center;gap:.48rem}
+.n-save-btn{
+  flex:1;padding:.54rem;border-radius:10px;background:var(--g);color:#fff;border:none;
+  font-size:.73rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s;
+}
+.n-save-btn:hover{background:var(--g-mid)}
+.n-saved{
+  display:none;align-items:center;gap:4px;
+  background:rgba(74,112,67,.17);border:1px solid rgba(74,112,67,.26);
+  border-radius:20px;padding:.22rem .7rem;font-size:.61rem;color:#a8d8a8;
+}
+.n-saved.vis{display:flex;animation:popb .3s cubic-bezier(.34,1.5,.64,1) both}
+@keyframes popb{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.n-hint{font-size:.55rem;color:var(--dk-muted);text-align:center;opacity:.58}
+
+/* CONTROLS */
+.controls{
+  height:82px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  gap:.48rem;padding:0 1.5rem;
+  background:rgba(4,9,4,.98);border-top:1px solid var(--dk-border);z-index:50;
+}
+.ctrl{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.ctrl-btn{
+  width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;transition:all .22s;outline:none;
+  background:rgba(255,255,255,.088);color:rgba(192,218,192,.82);
+}
+.ctrl-btn:hover{background:rgba(255,255,255,.17);color:#fff;transform:scale(1.07)}
+.ctrl-btn.off{background:rgba(220,38,38,.17);color:#fca5a5;border:1px solid rgba(220,38,38,.26)}
+.ctrl-btn.off:hover{background:rgba(220,38,38,.28)}
+.ctrl-btn.on{background:rgba(74,112,67,.28);color:#a8d8a8;border:1px solid rgba(74,112,67,.38)}
+.ctrl-lbl{font-size:.49rem;color:var(--dk-muted);font-weight:500;white-space:nowrap}
+.ctrl-badge{
+  position:absolute;top:0;right:1px;min-width:14px;height:14px;border-radius:7px;
+  background:#f59e0b;color:#000;font-size:.45rem;font-weight:700;
+  display:none;align-items:center;justify-content:center;padding:0 3px;border:2px solid #080f08;
+}
+.ctrl-badge.show{display:flex}
+.ctrl-div{width:1px;height:28px;background:var(--dk-border);margin:0 .08rem}
+.end-ctrl{display:flex;flex-direction:column;align-items:center;gap:3px}
+.end-btn{
+  width:54px;height:54px;border-radius:50%;border:none;
+  background:#dc2626;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .25s;
+  box-shadow:0 4px 18px rgba(220,38,38,.36);
+}
+.end-btn:hover{background:#b91c1c;transform:scale(1.08);box-shadow:0 6px 22px rgba(220,38,38,.48)}
+
+/* END MODAL */
+#endModal{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.76);backdrop-filter:blur(14px);
+  display:none;align-items:center;justify-content:center;padding:1.5rem;
+}
+#endModal.open{display:flex}
+.end-box{
+  background:var(--dk-card);border:1px solid var(--dk-border);
+  border-radius:28px;width:100%;max-width:370px;
+  padding:2.2rem 1.8rem;text-align:center;
+  animation:popin .32s cubic-bezier(.34,1.4,.64,1) both;
+}
+@keyframes popin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.end-icon{
+  width:62px;height:62px;border-radius:50%;
+  background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.22);
+  margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;color:#f87171;
+}
+.end-box h3{font-family:'DM Serif Display',serif;font-size:1.25rem;color:rgba(218,238,218,.95);margin-bottom:.36rem}
+.end-box p{font-size:.75rem;color:var(--dk-muted);margin-bottom:1.5rem;line-height:1.68}
+.end-note-hint{color:#a8d8a8;display:none}
+.end-row{display:flex;gap:.5rem}
+.btn-stay{
+  flex:1;padding:.72rem;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid var(--dk-border);
+  color:rgba(192,218,192,.72);font-size:.77rem;font-weight:600;
+  cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.btn-stay:hover{background:rgba(255,255,255,.12)}
+.btn-endnow{
+  flex:1;padding:.72rem;border-radius:12px;border:none;
+  background:#dc2626;color:#fff;font-size:.77rem;font-weight:600;
+  cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.btn-endnow:hover{background:#b91c1c}
+
+
+#postcall{
+  position:fixed;inset:0;z-index:300;background:var(--bg);
+  display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem;
+}
+#postcall.active{display:flex;animation:fadeup .5s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.pc-logo{display:flex;align-items:center;gap:9px;margin-bottom:2rem}
+.pc-logo-leaf{
+  width:36px;height:36px;background:linear-gradient(135deg,var(--g),var(--g-light));
+  border-radius:11px 3px 11px 3px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;
+}
+.pc-logo-text{font-family:'DM Serif Display',serif;font-size:1.45rem;color:var(--g);letter-spacing:-.03em}
+.pc-card{
+  background:#fff;border:1px solid rgba(74,112,67,.12);
+  border-radius:28px;width:100%;max-width:460px;
+  padding:2.5rem 2rem;text-align:center;
+  box-shadow:0 18px 60px rgba(26,37,24,.09);
+  animation:popin .5s cubic-bezier(.34,1.25,.64,1) .08s both;
+}
+.pc-glyph{
+  width:72px;height:72px;border-radius:50%;background:var(--g-pale);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:1.9rem;
+}
+.pc-card h2{font-family:'DM Serif Display',serif;font-size:1.55rem;color:var(--text);letter-spacing:-.03em;margin-bottom:.36rem}
+.pc-sub{font-size:.8rem;color:var(--t-muted);line-height:1.68;margin-bottom:1.8rem}
+.pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.62rem;margin-bottom:1.8rem}
+.pc-stat{background:var(--g-pale);border-radius:14px;padding:.88rem .5rem}
+.pc-stat-val{font-family:'DM Serif Display',serif;font-size:1.32rem;color:var(--text);line-height:1;margin-bottom:2px}
+.pc-stat-lbl{font-size:.57rem;color:var(--t-muted)}
+.pc-actions{display:flex;flex-direction:column;gap:.58rem}
+.btn-pc-prim{
+  background:var(--g);color:#fff;border:none;padding:.85rem;border-radius:40px;
+  font-size:.86rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;
+  text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .22s;
+}
+.btn-pc-prim:hover{background:var(--g-mid);transform:translateY(-1px)}
+.btn-pc-ghost{
+  background:transparent;color:var(--t-muted);border:1.5px solid rgba(74,112,67,.17);
+  padding:.8rem;border-radius:40px;font-size:.82rem;font-weight:500;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .22s;
+}
+.btn-pc-ghost:hover{background:var(--g-pale);color:var(--g)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2.2rem;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:rgba(14,22,14,.96);color:#e8f5e8;
+  border:1px solid var(--dk-border);padding:.58rem 1.28rem;border-radius:30px;
+  font-size:.72rem;font-weight:500;z-index:550;
+  display:flex;align-items:center;gap:7px;
+  transition:transform .35s cubic-bezier(.34,1.3,.64,1);
+  pointer-events:none;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast i{font-size:.68rem}
+.toast.ok i{color:#4ade80}
+.toast.warn i{color:#f59e0b}
+.toast.err  i{color:#f87171}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(74,112,67,.22);border-radius:3px}
+
+@media(max-width:640px){
+  .panel.open{width:100%}
+  .self-pip{width:112px}
+  .tb-center,.tb-pill,.tb-div{display:none}
+  .ctrl-lbl{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="connecting">
+  <div class="c-logo">
+    <div class="c-logo-leaf"><i class="fas fa-brain"></i></div>
+    <span class="c-logo-text">RAHA</span>
+  </div>
+  <div class="c-ring-wrap">
+    <div class="c-ring"></div>
+    <div class="c-ring"></div>
+    <div class="c-ring"></div>
+    <div class="c-ring-center"><i class="fas fa-lock"></i></div>
+  </div>
+  <div class="c-steps">
+    <div class="c-step active" id="step0"><div class="c-step-dot"></div><span>Establishing secure connection</span></div>
+    <div class="c-step"        id="step1"><div class="c-step-dot"></div><span>Encrypting session channel</span></div>
+    <div class="c-step"        id="step2"><div class="c-step-dot"></div><span id="step2txt">Waiting for participant</span></div>
+    <div class="c-step"        id="step3"><div class="c-step-dot"></div><span>Starting session</span></div>
+  </div>
+  <div class="c-enc"><i class="fas fa-shield-halved"></i> End-to-end encrypted &middot; HIPAA compliant</div>
+</div>
+
+<div id="callPhase">
+
+  <div class="topbar">
+    <a href="homepage.html" class="tb-brand">
+      <div class="tb-brand-leaf"><i class="fas fa-brain"></i></div>
+      <span class="tb-brand-text">RAHA</span>
+    </a>
+    <div class="tb-div"></div>
+    <div class="tb-session">
+      <div class="live-dot"></div>
+      <span id="tbSession">Session</span>
+    </div>
+    <div class="tb-center">
+      <i class="fas fa-hourglass-half" style="font-size:.56rem;color:var(--dk-muted)"></i>
+      <span class="tb-timer" id="timerEl">00:00</span>
+      <span class="tb-dur">/ 50:00</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-pill"><i class="fas fa-lock"></i> E2E Encrypted</div>
+      <div class="tb-pill">
+        <div class="tb-qbars">
+          <div class="qb on" style="height:3px"></div>
+          <div class="qb on" style="height:6px"></div>
+          <div class="qb on" style="height:10px"></div>
+          <div class="qb on" style="height:8px"></div>
+          <div class="qb"    style="height:3px"></div>
+        </div>Good
+      </div>
+      <span class="tb-badge" id="roleBadge">Patient</span>
+    </div>
+  </div>
+
+  <div class="call-main">
+
+    
+    <div class="video-area" id="videoArea">
+      <div class="v-bg"></div>
+      <div class="v-grid"></div>
+      <div class="v-chip-tl">
+        <div class="v-chip-name" id="remoteName">Loading&hellip;</div>
+        <div class="v-chip-sub"  id="remoteRole">Loading&hellip;</div>
+      </div>
+      <div class="v-audio-badge" id="audioBadge">
+        <i class="fas fa-headphones" style="font-size:.57rem"></i> Audio-only session
+      </div>
+      <div class="remote-av">
+        <div class="remote-orb" id="remoteOrb">&mdash;</div>
+        <div class="remote-lbl" id="remoteChip">Loading&hellip;</div>
+        <div class="wave" id="remoteWave">
+          <div class="wb2" style="height:6px"></div>
+          <div class="wb2" style="height:14px"></div>
+          <div class="wb2" style="height:24px"></div>
+          <div class="wb2" style="height:10px"></div>
+          <div class="wb2" style="height:20px"></div>
+          <div class="wb2" style="height:8px"></div>
+          <div class="wb2" style="height:16px"></div>
+        </div>
+      </div>
+      
+      <div class="self-pip" id="selfPip">
+        <div class="self-pip-body">
+          <div class="self-orb" id="selfOrb">&mdash;</div>
+          <div class="self-camoff" id="selfCamOff"><i class="fas fa-video-slash" style="font-size:.4rem"></i></div>
+          <div class="self-pip-label" id="selfLabel">You</div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="panel" id="chatPanel">
+      <div class="panel-head">
+        <span class="panel-title">Chat</span>
+        <button class="panel-close" onclick="closePanel()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="msg-sys">Session started &middot; End-to-end encrypted</div>
+      </div>
+      <div class="chat-foot">
+        <input class="chat-in" id="chatIn" placeholder="Type a message&hellip;" autocomplete="off">
+        <button class="chat-go" id="chatGo"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    
+    <div class="panel" id="notesPanel">
+      <div class="panel-head">
+        <span class="panel-title">Session Notes</span>
+        <button class="panel-close" onclick="closePanel()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="notes-body">
+        <div class="n-private">
+          <i class="fas fa-user-secret"></i>
+          <span>Private to you. Automatically saved to the patient&#39;s history when the session ends.</span>
+        </div>
+        <div class="n-count-bar">
+          <span>Saves this session</span>
+          <span class="n-count-val" id="noteCountVal">0</span>
+        </div>
+        <div class="n-lbl">Patient mood</div>
+        <div class="mood-grid">
+          <button class="mood-btn" data-v="1" onclick="setMood(1)"><span class="emoji">😔</span><span class="mlbl">Very low</span></button>
+          <button class="mood-btn" data-v="2" onclick="setMood(2)"><span class="emoji">😟</span><span class="mlbl">Low</span></button>
+          <button class="mood-btn" data-v="3" onclick="setMood(3)"><span class="emoji">😐</span><span class="mlbl">Neutral</span></button>
+          <button class="mood-btn" data-v="4" onclick="setMood(4)"><span class="emoji">🙂</span><span class="mlbl">Good</span></button>
+          <button class="mood-btn" data-v="5" onclick="setMood(5)"><span class="emoji">😊</span><span class="mlbl">Great</span></button>
+        </div>
+        <div class="n-lbl">Quick templates</div>
+        <div class="tpl-wrap">
+          <button class="tpl" onclick="insertTpl('progress')">Progress</button>
+          <button class="tpl" onclick="insertTpl('homework')">Homework</button>
+          <button class="tpl" onclick="insertTpl('topics')">Topics</button>
+          <button class="tpl" onclick="insertTpl('cbt')">CBT exercise</button>
+          <button class="tpl" onclick="insertTpl('plan')">Next plan</button>
+          <button class="tpl crisis" onclick="insertTpl('crisis')">&#9888; Crisis</button>
+        </div>
+        <div class="n-lbl">Clinical notes</div>
+        <textarea class="note-ta main-ta" id="noteMain"
+          placeholder="Session observations, patient responses, key moments, interventions used&hellip;"></textarea>
+        <div class="n-lbl">Follow-up &amp; homework</div>
+        <textarea class="note-ta fu-ta" id="noteFollowup"
+          placeholder="Homework assigned, exercises, goals for next session&hellip;"></textarea>
+        <div class="n-save-row">
+          <button class="n-save-btn" onclick="saveNote()">
+            <i class="fas fa-floppy-disk" style="font-size:.63rem"></i>
+            Save to patient record
+          </button>
+          <div class="n-saved" id="nSaved">
+            <i class="fas fa-circle-check" style="font-size:.58rem;color:#4ade80"></i> Saved
+          </div>
+        </div>
+        <div class="n-hint">Auto-saved on session end &middot; Ctrl+S to save now</div>
+      </div>
+    </div>
+
+  </div><!-- /call-main -->
+
+  
+  <div class="controls">
+    <div class="ctrl">
+      <button class="ctrl-btn" id="micBtn" onclick="toggleMic()"><i class="fas fa-microphone" id="micIcon"></i></button>
+      <span class="ctrl-lbl" id="micLbl">Mute</span>
+    </div>
+    <div class="ctrl">
+      <button class="ctrl-btn" id="camBtn" onclick="toggleCam()"><i class="fas fa-video" id="camIcon"></i></button>
+      <span class="ctrl-lbl" id="camLbl">Camera</span>
+    </div>
+    <div class="ctrl">
+      <button class="ctrl-btn" id="screenBtn" onclick="toggleScreen()"><i class="fas fa-desktop"></i></button>
+      <span class="ctrl-lbl">Share</span>
+    </div>
+    <div class="ctrl-div"></div>
+    <div class="ctrl">
+      <button class="ctrl-btn" id="chatBtn" onclick="togglePanel('chat')">
+        <i class="fas fa-comment-dots"></i>
+        <div class="ctrl-badge" id="chatBadge">!</div>
+      </button>
+      <span class="ctrl-lbl">Chat</span>
+    </div>
+    <div class="ctrl" id="notesCtrl" style="display:none">
+      <button class="ctrl-btn" id="notesBtn" onclick="togglePanel('notes')">
+        <i class="fas fa-pen-nib"></i>
+        <div class="ctrl-badge" id="notesBadge" style="background:#a8d8a8;color:#1a2518"></div>
+      </button>
+      <span class="ctrl-lbl">Notes</span>
+    </div>
+    <div class="ctrl">
+      <button class="ctrl-btn" id="infoBtn" onclick="showInfo()"><i class="fas fa-circle-info"></i></button>
+      <span class="ctrl-lbl">Info</span>
+    </div>
+    <div class="ctrl-div"></div>
+    <div class="end-ctrl">
+      <button class="end-btn" onclick="openEndModal()"><i class="fas fa-phone-slash"></i></button>
+      <span class="ctrl-lbl" style="color:rgba(220,38,38,.48)">End</span>
+    </div>
+  </div>
+
+</div>
+
+<div id="endModal">
+  <div class="end-box">
+    <div class="end-icon"><i class="fas fa-phone-slash"></i></div>
+    <h3>End this session?</h3>
+    <p>
+      <span class="end-note-hint" id="endNoteHint">Your notes will be saved to the patient&rsquo;s record automatically. </span>
+      <span id="endFbHint">You&rsquo;ll be asked to rate the session afterward.</span>
+    </p>
+    <div class="end-row">
+      <button class="btn-stay" onclick="closeEndModal()">Stay in call</button>
+      <button class="btn-endnow" onclick="endCall()">End session</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="postcall">
+  <div class="pc-logo">
+    <div class="pc-logo-leaf"><i class="fas fa-brain"></i></div>
+    <span class="pc-logo-text">RAHA</span>
+  </div>
+  <div class="pc-card">
+    <div class="pc-glyph">&#127807;</div>
+    <h2>Session complete</h2>
+    <p class="pc-sub" id="pcSub">Your session has ended.</p>
+    <div class="pc-stats">
+      <div class="pc-stat">
+        <div class="pc-stat-val" id="pcDuration">&mdash;</div>
+        <div class="pc-stat-lbl">Duration</div>
+      </div>
+      <div class="pc-stat">
+        <div class="pc-stat-val" id="pcSessNo">&mdash;</div>
+        <div class="pc-stat-lbl">Session no.</div>
+      </div>
+      <div class="pc-stat">
+        <div class="pc-stat-val" id="pcFormat">&mdash;</div>
+        <div class="pc-stat-lbl">Format</div>
+      </div>
+    </div>
+    <div class="pc-actions" id="pcActions"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="fas fa-circle-check"></i>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+
+const prefs   = JSON.parse(localStorage.getItem('callPrefs')          || '{}');
+const booking = JSON.parse(localStorage.getItem('currentBooking')     || '{}');
+const thInfo  = JSON.parse(localStorage.getItem('selectedTherapist')  || '{}');
+const ptInfo  = JSON.parse(localStorage.getItem('patientData')        || '{}');
+
+const role    = prefs.role || 'patient';   
+const isTh    = role === 'therapist';
+const sType   = booking.type || prefs.sessionType || thInfo.type || 'video';
+const isAudio = sType === 'audio';
+const sNum    = booking.sessionNum || prefs.sessionNum || 8;
+
+/* Names */
+const thName  = booking.therapist || thInfo.name    || 'Dr. Amina Benamar';
+const thInits = thInfo.initials ||
+  thName.split(' ').filter(w => /[A-Z]/.test(w[0])).map(w => w[0]).join('').slice(0,2) || 'AB';
+const thSpec  = thInfo.specialty || 'Clinical Psychologist · Verified';
+
+const ptFull  = ptInfo.fullName || booking.patientName || 'Mohammed Amrani';
+const ptInits = ptFull.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() || 'MA';
+
+const remoteFull  = isTh ? ptFull   : thName;
+const remoteInits = isTh ? ptInits  : thInits;
+const remoteRoleT = isTh ? 'Patient' : thSpec;
+const selfInits   = isTh ? thInits  : ptInits;
+const selfFirst   = isTh ? thName.replace('Dr. ','').split(' ')[0] : ptFull.split(' ')[0];
+
+
+document.getElementById('remoteName').textContent = remoteFull;
+document.getElementById('remoteRole').textContent = remoteRoleT;
+document.getElementById('remoteOrb').textContent  = remoteInits;
+document.getElementById('remoteChip').textContent = remoteFull;
+document.getElementById('selfOrb').textContent    = selfInits;
+document.getElementById('selfLabel').textContent  = 'You (' + selfFirst + ')';
+document.getElementById('tbSession').textContent  = 'Session ' + sNum + ' \u00b7 ' + remoteFull;
+document.getElementById('pcSessNo').textContent   = sNum;
+document.getElementById('pcFormat').textContent   = isAudio ? 'Audio' : 'Video';
+
+const rb = document.getElementById('roleBadge');
+rb.textContent = isTh ? 'Therapist' : 'Patient';
+rb.className   = 'tb-badge ' + (isTh ? 'therapist' : 'patient');
+
+if (isTh) {
+  document.getElementById('notesCtrl').style.display = 'flex';
+  document.getElementById('endNoteHint').style.display = 'inline';
+  document.getElementById('endFbHint').style.display   = 'none';
+}
+if (isAudio) document.getElementById('audioBadge').classList.add('on');
+
+
+let micOn  = prefs.micOn  !== false;
+let camOn  = prefs.camOn  !== false && !isAudio;
+let scrOn  = false;
+let activePanel = null;
+let noteCount   = 0;
+let selMood     = 0;
+
+if (!micOn) applyMic(false);
+if (!camOn) applyCam(false);
+
+
+document.getElementById('step2txt').textContent =
+  isTh ? ('Waiting for ' + ptFull.split(' ')[0] + '\u2026') : 'Waiting for your therapist\u2026';
+
+const stepEls = [0,1,2,3].map(i => document.getElementById('step'+i));
+let si = 0;
+const stepInterval = setInterval(() => {
+  stepEls[si].classList.remove('active');
+  stepEls[si].classList.add('done');
+  si++;
+  if (si < 4) stepEls[si].classList.add('active');
+  else clearInterval(stepInterval);
+}, 820);
+
+setTimeout(() => {
+  clearInterval(stepInterval);
+  const ov = document.getElementById('connecting');
+  ov.classList.add('out');
+  setTimeout(() => {
+    ov.style.display = 'none';
+    document.getElementById('callPhase').classList.add('active');
+    startTimer();
+    startWave();
+    scheduleGreeting();
+  }, 600);
+}, 3600);
+
+
+let elapsed = 0;
+let timerH;
+const MAX_S = 50 * 60;
+const WARN_S = 45 * 60;
+
+function startTimer() {
+  timerH = setInterval(() => {
+    elapsed++;
+    const m = String(Math.floor(elapsed / 60)).padStart(2,'0');
+    const s = String(elapsed % 60).padStart(2,'0');
+    const el = document.getElementById('timerEl');
+    el.textContent = m + ':' + s;
+    if (elapsed >= WARN_S) el.classList.add('warn');
+    if (elapsed === WARN_S) showToast('5 minutes remaining', 'warn');
+    if (elapsed >= MAX_S)  endCall();
+  }, 1000);
+}
+
+
+function toggleMic() {
+  micOn = !micOn; applyMic(micOn);
+  showToast(micOn ? 'Microphone on' : 'Microphone muted');
+}
+function applyMic(on) {
+  document.getElementById('micBtn').classList.toggle('off', !on);
+  document.getElementById('micIcon').className = on ? 'fas fa-microphone' : 'fas fa-microphone-slash';
+  document.getElementById('micLbl').textContent = on ? 'Mute' : 'Unmute';
+}
+function toggleCam() {
+  if (isAudio) { showToast('Audio-only session \u2014 camera unavailable','warn'); return; }
+  camOn = !camOn; applyCam(camOn);
+  showToast(camOn ? 'Camera on' : 'Camera off');
+}
+function applyCam(on) {
+  document.getElementById('camBtn').classList.toggle('off', !on);
+  document.getElementById('camIcon').className = on ? 'fas fa-video' : 'fas fa-video-slash';
+  document.getElementById('camLbl').textContent = on ? 'Camera' : 'Cam off';
+  document.getElementById('selfCamOff').style.display = on ? 'none' : 'flex';
+  if (!on) document.getElementById('audioBadge').classList.add('on');
+  else if (!isAudio) document.getElementById('audioBadge').classList.remove('on');
+}
+function toggleScreen() {
+  scrOn = !scrOn;
+  document.getElementById('screenBtn').classList.toggle('on', scrOn);
+  showToast(scrOn ? 'Screen sharing started' : 'Screen sharing stopped');
+}
+function showInfo() {
+  showToast('Session ' + sNum + ' \u00b7 ' + (isAudio ? 'Audio' : 'Video') + ' \u00b7 ' + remoteFull);
+}
+
+
+function togglePanel(name) { activePanel === name ? closePanel() : openPanel(name); }
+function openPanel(name) {
+  activePanel = name;
+  document.getElementById('chatPanel').classList.toggle('open',  name==='chat');
+  document.getElementById('notesPanel').classList.toggle('open', name==='notes');
+  document.getElementById('chatBtn').classList.toggle('on', name==='chat');
+  const nb = document.getElementById('notesBtn');
+  if (nb) nb.classList.toggle('on', name==='notes');
+  if (name === 'chat') document.getElementById('chatBadge').classList.remove('show');
+}
+function closePanel() {
+  activePanel = null;
+  document.getElementById('chatPanel').classList.remove('open');
+  document.getElementById('notesPanel').classList.remove('open');
+  document.getElementById('chatBtn').classList.remove('on');
+  const nb = document.getElementById('notesBtn');
+  if (nb) nb.classList.remove('on');
+}
+
+
+const chatBody = document.getElementById('chatBody');
+const chatIn   = document.getElementById('chatIn');
+
+function sendMsg() {
+  const txt = chatIn.value.trim(); if (!txt) return;
+  appendMsg('me', txt); chatIn.value = '';
+  setTimeout(() => {
+    const rp = isTh ? [
+      "I hear you. Can you tell me more about that?",
+      "That's an important observation. Let's explore it.",
+      "How long have you been feeling this way?",
+      "Thank you for sharing that with me.",
+      "Let's take a moment to sit with that feeling.",
+    ] : [
+      "Thank you for being open with me today.",
+      "That's a really valuable insight.",
+      "How does that make you feel right now?",
+      "Take your time \u2014 we have space for this.",
+      "I appreciate your honesty.",
+    ];
+    appendMsg('them', rp[Math.floor(Math.random() * rp.length)]);
+    if (activePanel !== 'chat') document.getElementById('chatBadge').classList.add('show');
+  }, 1600 + Math.random() * 2200);
+}
+function appendMsg(from, text) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + from;
+  const t = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML = text + '<div class="msg-time">' + t + '</div>';
+  chatBody.appendChild(d);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+document.getElementById('chatGo').addEventListener('click', sendMsg);
+chatIn.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+
+function scheduleGreeting() {
+  setTimeout(() => {
+    const fn = ptFull.split(' ')[0];
+    const g  = isTh
+      ? ('Hi ' + fn + ' \uD83D\uDC4B Welcome to your session. How are you feeling today?')
+      : ('Hi ' + fn + ' \uD83D\uDC4B I\u2019m glad you\u2019re here. How have you been since we last spoke?');
+    appendMsg('them', g);
+    if (activePanel !== 'chat') document.getElementById('chatBadge').classList.add('show');
+  }, 5200);
+}
+
+
+const TPLS = {
+  progress: 'Progress this session:\n\u2013 \n\nKey observations:\n\u2013 \n\nVs last session:\n\u2013 ',
+  homework: 'Homework assigned:\n\u2013 \n\nGoal:\n\nCheck-in by:\n',
+  topics:   'Topics discussed:\n\u2013 \n\u2013 \n\u2013 \n\nPatient insights:\n',
+  cbt:      'CBT exercise:\n\nSituation:\nAutomatic thought:\nEvidence for:\nEvidence against:\nBalanced thought:\n',
+  plan:     'Next session goals:\n\u2013 \n\nTherapeutic focus:\n\nPlanned methods:\n',
+  crisis:   '\u26a0 CRISIS NOTE\nPresenting concern:\n\nRisk assessment:\n\u2013 Ideation: Y / N\n\u2013 Plan/means:\n\u2013 Timeline:\nSafety plan reviewed: Y / N\nContact person:\nAction taken:\n',
+};
+
+function insertTpl(k) {
+  const ta = document.getElementById('noteMain');
+  ta.value = ta.value.trim() ? ta.value.trimEnd() + '\n\n' + TPLS[k] : TPLS[k];
+  ta.focus(); ta.scrollTop = ta.scrollHeight;
+}
+function setMood(n) {
+  selMood = n;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('sel', +b.dataset.v === n));
+}
+function saveNote() {
+  if (!isTh) return;
+  const c = document.getElementById('noteMain').value.trim();
+  const f = document.getElementById('noteFollowup').value.trim();
+  if (!c && !f) { showToast('No notes to save yet','warn'); return; }
+  _writeNote(c, f);
+  noteCount++;
+  document.getElementById('noteCountVal').textContent = noteCount;
+  document.getElementById('notesBadge').textContent   = noteCount;
+  document.getElementById('notesBadge').classList.toggle('show', noteCount > 0);
+  const b = document.getElementById('nSaved');
+  b.classList.add('vis');
+  setTimeout(() => b.classList.remove('vis'), 3500);
+  showToast('Note saved to patient record');
+}
+function _writeNote(content, followup) {
+  const now = new Date();
+  const ds  = now.toISOString().split('T')[0];
+  const ts  = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const note = {
+    id: Date.now(), date: ds, time: ts,
+    therapist: thName, therapistInits: thInits,
+    sessionNum: sNum, type: sType,
+    mood: selMood, content: content||'', followup: followup||'',
+    savedAt: now.toISOString()
+  };
+  
+  const arr = JSON.parse(localStorage.getItem('patientSessionNotes') || '[]');
+  const ix  = arr.findIndex(n => n.sessionNum === sNum && n.date === ds);
+  if (ix >= 0) arr[ix] = note; else arr.unshift(note);
+  localStorage.setItem('patientSessionNotes', JSON.stringify(arr));
+  
+  localStorage.setItem('sessionNotesDraft', JSON.stringify({content,followup,mood:selMood,savedAt:now.toISOString()}));
+  
+  const h = JSON.parse(localStorage.getItem('sessionHistory') || '[]');
+  const hi = h.findIndex(x => x.date === ds && x.therapist === thName);
+  if (hi >= 0) h[hi] = {...h[hi], notes:content, mood:selMood};
+  else h.unshift({date:ds,therapist:thName,sessionNum:sNum,notes:content,mood:selMood,status:'completed'});
+  localStorage.setItem('sessionHistory', JSON.stringify(h));
+}
+document.addEventListener('keydown', e => {
+  if (isTh && (e.ctrlKey||e.metaKey) && e.key==='s') { e.preventDefault(); saveNote(); }
+});
+
+
+function startWave() {
+  const w = document.getElementById('remoteWave');
+  let on = false;
+  function tick() {
+    on = !on; w.classList.toggle('speaking', on);
+    setTimeout(tick, on ? 2500+Math.random()*5500 : 900+Math.random()*2400);
+  }
+  setTimeout(tick, 3500);
+}
+
+
+(function(){
+  const pip = document.getElementById('selfPip');
+  let dr=false, ox=0, oy=0;
+  function getArea() { return document.getElementById('videoArea').getBoundingClientRect(); }
+  function clamp(pip,x,y,a){
+    return {
+      x: Math.max(8, Math.min(x, a.width  - pip.offsetWidth  - 8)),
+      y: Math.max(8, Math.min(y, a.height - pip.offsetHeight - 8))
+    };
+  }
+  pip.addEventListener('mousedown', e => {
+    dr=true; const r=pip.getBoundingClientRect();
+    ox=e.clientX-r.left; oy=e.clientY-r.top;
+    pip.style.transition='none'; e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dr) return;
+    const a=getArea(); const p=clamp(pip,e.clientX-a.left-ox,e.clientY-a.top-oy,a);
+    pip.style.right='auto'; pip.style.bottom='auto';
+    pip.style.left=p.x+'px'; pip.style.top=p.y+'px';
+  });
+  document.addEventListener('mouseup', () => { dr=false; pip.style.transition=''; });
+  pip.addEventListener('touchstart', e => {
+    dr=true; const r=pip.getBoundingClientRect(); const t=e.touches[0];
+    ox=t.clientX-r.left; oy=t.clientY-r.top;
+    pip.style.transition='none'; e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove', e => {
+    if (!dr) return;
+    const a=getArea(); const t=e.touches[0];
+    const p=clamp(pip,t.clientX-a.left-ox,t.clientY-a.top-oy,a);
+    pip.style.right='auto'; pip.style.bottom='auto';
+    pip.style.left=p.x+'px'; pip.style.top=p.y+'px';
+  },{passive:false});
+  document.addEventListener('touchend', () => { dr=false; pip.style.transition=''; });
+})();
+
+
+function openEndModal() {
+  if (isTh) {
+    const c=document.getElementById('noteMain').value.trim();
+    const f=document.getElementById('noteFollowup').value.trim();
+    if (c||f) _writeNote(c,f);
+  }
+  document.getElementById('endModal').classList.add('open');
+}
+function closeEndModal() { document.getElementById('endModal').classList.remove('open'); }
+function endCall() {
+  clearInterval(timerH);
+  closeEndModal();
+  if (isTh) {
+    const c=document.getElementById('noteMain').value.trim();
+    const f=document.getElementById('noteFollowup').value.trim();
+    if (c||f) _writeNote(c,f);
+    document.getElementById('pcSub').innerHTML =
+      'Your session with <strong>' + ptFull + '</strong> has ended. Notes saved to patient record.';
+  } else {
+    document.getElementById('pcSub').innerHTML =
+      'Your session with <strong>' + thName + '</strong> has ended. Thank you for showing up for yourself.';
+  }
+  const m=String(Math.floor(elapsed/60)).padStart(2,'0');
+  const s=String(elapsed%60).padStart(2,'0');
+  document.getElementById('pcDuration').textContent = m+':'+s;
+
+  /* CTA by role */
+  const acts = document.getElementById('pcActions');
+  if (isTh) {
+    acts.innerHTML =
+      '<a href="therapist-session-notes.html" class="btn-pc-prim"><i class="fas fa-pen-nib"></i> Review &amp; finalize notes</a>' +
+      '<a href="therapistdashboard.html" class="btn-pc-ghost"><i class="fas fa-grid-2"></i> Back to dashboard</a>';
+  } else {
+    acts.innerHTML =
+      '<a href="session-feedback.html" class="btn-pc-prim"><i class="fas fa-star"></i> Rate this session</a>' +
+      '<a href="patientdashboard.html" class="btn-pc-ghost"><i class="fas fa-house"></i> Back to my dashboard</a>';
+  }
+
+  /* Persist for feedback page */
+  const ds = new Date().toISOString().split('T')[0];
+  localStorage.setItem('currentCall', JSON.stringify({
+    therapistName:thName, therapistInitials:thInits,
+    type:sType, sessionNum:sNum, date:ds, duration:elapsed, role
+  }));
+  /* Session history */
+  const hist = JSON.parse(localStorage.getItem('sessionHistory') || '[]');
+  hist.unshift({date:ds, therapist:thName, sessionNum:sNum, duration:elapsed, type:sType, status:'completed', role});
+  localStorage.setItem('sessionHistory', JSON.stringify(hist));
+
+  document.getElementById('callPhase').classList.remove('active');
+  document.getElementById('postcall').classList.add('active');
+}
+
+
+let toastT;
+function showToast(msg, type='ok') {
+  const el  = document.getElementById('toast');
+  const ico = el.querySelector('i');
+  document.getElementById('toastMsg').textContent = msg;
+  el.className = 'toast ' + type + ' show';
+  ico.className = type==='warn' ? 'fas fa-triangle-exclamation'
+               : type==='err'  ? 'fas fa-circle-xmark'
+               :                 'fas fa-circle-check';
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

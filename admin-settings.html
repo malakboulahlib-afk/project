@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Platform Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      18px;
+            --radius-lg:   26px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0; z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.4rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+
+        .sidebar-brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.45rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-tag {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--green-pale);
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        /* Admin identity */
+        .admin-pill {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .admin-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .admin-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .admin-status {
+            margin-left: auto;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+        }
+
+        /* Nav groups */
+        .nav-group { padding: 0.9rem 1rem 0; }
+
+        .nav-group-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.58rem 0.85rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s ease; margin-bottom: 1px;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.88rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 10px;
+            background: #ef4444; color: white;
+            min-width: 17px; text-align: center;
+        }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        /* Alert badge (amber) */
+        .nav-badge-amber { background: var(--gold); }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 0.75rem 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; }
+
+        /* ── Settings nav (left column) ── */
+        .settings-nav {
+            width: 220px; flex-shrink: 0;
+            border-right: 1px solid var(--border);
+            background: var(--bg-card);
+            padding: 2rem 1rem;
+            position: sticky; top: 0; height: 100vh; overflow-y: auto;
+        }
+
+        .settings-nav-label {
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.5rem; margin-top: 1.25rem;
+        }
+
+        .settings-nav-label:first-child { margin-top: 0; }
+
+        .sn-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.6rem 0.75rem; border-radius: 11px;
+            cursor: pointer; font-size: 0.82rem; font-weight: 500;
+            color: var(--text-muted); transition: all 0.2s; margin-bottom: 2px;
+        }
+
+        .sn-item i { width: 16px; font-size: 0.82rem; opacity: 0.7; }
+        .sn-item:hover { background: var(--green-pale); color: var(--green); }
+        .sn-item:hover i { opacity: 1; }
+        .sn-item.active { background: var(--green-pale); color: var(--green); font-weight: 600; }
+        .sn-item.active i { opacity: 1; }
+
+        /* ── Settings content ── */
+        .settings-content {
+            flex: 1; padding: 2rem 2.5rem 4rem; max-width: 780px; overflow-y: auto;
+        }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeUp 0.3s ease both; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-head { margin-bottom: 2rem; }
+
+        .section-head h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem; color: var(--text); letter-spacing: -0.02em; margin-bottom: 4px;
+        }
+
+        .section-head p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Setting card */
+        .setting-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1.25rem;
+        }
+
+        .setting-card-head {
+            padding: 1rem 1.4rem; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .setting-card-head h3 { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+        .setting-card-head p  { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* Setting row */
+        .setting-row {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 1.4rem; border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .setting-row:last-child { border-bottom: none; }
+        .setting-row:hover { background: var(--green-pale); }
+
+        .sr-info { flex: 1; }
+        .sr-label { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .sr-desc  { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+
+        /* Toggle switch */
+        .toggle {
+            width: 42px; height: 24px; border-radius: 12px;
+            background: #d1d5db; cursor: pointer; position: relative;
+            flex-shrink: 0; transition: background 0.25s;
+            border: none; outline: none;
+        }
+
+        .toggle.on { background: var(--green); }
+
+        .toggle::after {
+            content: ''; position: absolute;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: white; top: 3px; left: 3px;
+            transition: transform 0.25s cubic-bezier(.34,1.2,.64,1);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+        .toggle.on::after { transform: translateX(18px); }
+
+        /* Text input */
+        .setting-input {
+            border: 1.5px solid var(--border); border-radius: 11px;
+            padding: 0.55rem 0.85rem; font-size: 0.82rem; color: var(--text);
+            font-family: inherit; outline: none; background: var(--bg);
+            transition: border-color 0.2s; width: 200px;
+        }
+
+        .setting-input:focus { border-color: var(--green); background: white; }
+
+        /* Select */
+        .setting-select {
+            border: 1.5px solid var(--border); border-radius: 11px;
+            padding: 0.55rem 0.85rem; font-size: 0.82rem; color: var(--text);
+            font-family: inherit; outline: none; background: var(--bg);
+            cursor: pointer; transition: border-color 0.2s; min-width: 160px;
+        }
+
+        .setting-select:focus { border-color: var(--green); }
+
+        /* Range input */
+        .range-wrap { display: flex; align-items: center; gap: 10px; }
+
+        .setting-range {
+            width: 130px; accent-color: var(--green); cursor: pointer;
+        }
+
+        .range-val {
+            font-size: 0.78rem; font-weight: 600; color: var(--green);
+            min-width: 36px; text-align: right;
+        }
+
+        /* Danger zone */
+        .danger-card {
+            background: #fff8f8; border: 1px solid rgba(192,57,43,0.18);
+            border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1.25rem;
+        }
+
+        .danger-row {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 1.4rem; border-bottom: 1px solid rgba(192,57,43,0.1);
+        }
+
+        .danger-row:last-child { border-bottom: none; }
+
+        .danger-btn {
+            padding: 6px 16px; border-radius: 10px; font-size: 0.75rem;
+            font-weight: 600; cursor: pointer; border: 1.5px solid rgba(192,57,43,0.3);
+            background: white; color: #c0392b; font-family: inherit; transition: all 0.2s;
+            white-space: nowrap; flex-shrink: 0;
+        }
+
+        .danger-btn:hover { background: #c0392b; color: white; border-color: #c0392b; }
+
+        /* Admin profile in settings */
+        .profile-avatar-wrap {
+            display: flex; align-items: center; gap: 1.25rem;
+            padding: 1.25rem 1.4rem; border-bottom: 1px solid var(--border);
+        }
+
+        .profile-avatar-large {
+            width: 64px; height: 64px; background: var(--green);
+            border-radius: 18px; display: flex; align-items: center;
+            justify-content: center; color: white; font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem; flex-shrink: 0;
+        }
+
+        .profile-avatar-info h4 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+        .profile-avatar-info p  { font-size: 0.75rem; color: var(--text-muted); }
+
+        .change-avatar-btn {
+            margin-left: auto; padding: 6px 14px; border-radius: 10px;
+            font-size: 0.72rem; font-weight: 600; cursor: pointer;
+            border: 1.5px solid var(--border); background: var(--bg);
+            color: var(--text-muted); font-family: inherit; transition: all 0.2s;
+        }
+
+        .change-avatar-btn:hover { border-color: var(--green); color: var(--green); }
+
+        /* Full-width input in setting row */
+        .setting-input-full {
+            border: 1.5px solid var(--border); border-radius: 11px;
+            padding: 0.55rem 0.85rem; font-size: 0.82rem; color: var(--text);
+            font-family: inherit; outline: none; background: var(--bg);
+            transition: border-color 0.2s; width: 100%;
+        }
+
+        .setting-input-full:focus { border-color: var(--green); background: white; }
+
+        /* Two-col input form */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 1.25rem 1.4rem; }
+        .form-field { display: flex; flex-direction: column; gap: 5px; }
+        .form-field label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* Status indicators */
+        .sys-status {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+
+        .sys-dot { width: 7px; height: 7px; border-radius: 50%; }
+        .dot-ok  { background: var(--green); animation: pulse-dot 2s infinite; }
+        .dot-warn { background: #d97706; }
+        .dot-err  { background: #c0392b; }
+
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(74,112,67,0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(74,112,67,0); }
+        }
+
+        /* Notification checkboxes */
+        .notif-grid { display: flex; flex-direction: column; gap: 0; }
+
+        .notif-row {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.8rem 1.4rem; border-bottom: 1px solid var(--border);
+        }
+
+        .notif-row:last-child { border-bottom: none; }
+        .notif-row:hover { background: var(--green-pale); }
+
+        .notif-info { flex: 1; }
+        .notif-label { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .notif-desc  { font-size: 0.7rem; color: var(--text-muted); }
+
+        .notif-channels { display: flex; gap: 8px; }
+
+        .notif-ch {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 0.68rem; color: var(--text-muted);
+        }
+
+        .notif-ch input[type="checkbox"] { accent-color: var(--green); cursor: pointer; }
+
+        /* Save bar */
+        .save-bar {
+            position: fixed; bottom: 0; left: var(--sidebar-w);
+            right: 0; background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 0.9rem 2.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 50; transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(.34,1.2,.64,1);
+        }
+
+        .save-bar.visible { transform: translateY(0); }
+
+        .save-bar-msg { font-size: 0.8rem; color: var(--text-muted); }
+        .save-bar-msg strong { color: var(--text); }
+
+        .save-bar-actions { display: flex; gap: 8px; }
+
+        .discard-btn {
+            padding: 7px 18px; border-radius: 10px; font-size: 0.78rem;
+            font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+            background: var(--bg); color: var(--text-muted); font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .discard-btn:hover { border-color: var(--border-mid); color: var(--text); }
+
+        .save-btn {
+            padding: 7px 20px; border-radius: 10px; font-size: 0.78rem;
+            font-weight: 600; cursor: pointer; border: none;
+            background: var(--green); color: white; font-family: inherit;
+            transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+
+        .save-btn:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 5rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px; font-size: 0.82rem;
+            font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.is-error i { color: #f87171; }
+
+        /* Mobile */
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        @media (max-width: 1100px) { .settings-nav { display: none; } }
+
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .mobile-menu-btn { display: block; }
+            .save-bar { left: 0; }
+            .settings-content { padding: 1.5rem 1.25rem 5rem; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+    <a href="homepage.html" class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <span class="sidebar-brand-text">RAHA</span>
+        <span class="sidebar-brand-tag">Admin</span>
+    </a>
+
+    <div class="admin-pill">
+        <div class="admin-avatar"></div>
+        <div class="admin-info">
+            <h4></h4>
+            <span>Admin</span>
+        </div>
+        <div class="admin-status" title="Online"></div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">Platform</div>
+        <a href="admindashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="admin-verifications.html" class="nav-item">
+            <i class="fas fa-user-check"></i> Verifications
+            <span class="nav-badge" id="navVerifBadge">12</span>
+        </a>
+        <a href="admin-users.html" class="nav-item">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <a href="admin-payments.html" class="nav-item">
+            <i class="fas fa-dollar-sign"></i> Payments
+            <span class="nav-badge nav-badge-amber">7</span>
+        </a>
+        <a href="admin-support.html" class="nav-item">
+            <i class="fas fa-envelope"></i> Support
+            <span class="nav-badge">8</span>
+        </a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <a href="admin-settings.html" class="nav-item active">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+
+</aside>
+
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Settings navigation column -->
+    <nav class="settings-nav">
+        <div class="nav-section-label">My account</div>
+        <div class="sn-item active" data-section="profile"><i class="fas fa-user"></i> Profile</div>
+        <div class="sn-item" data-section="security"><i class="fas fa-lock"></i> Security</div>
+
+        <div class="nav-section-label">Platform</div>
+        <div class="sn-item" data-section="general"><i class="fas fa-sliders"></i> General</div>
+        <div class="sn-item" data-section="commission"><i class="fas fa-percent"></i> Commission & Fees</div>
+        <div class="sn-item" data-section="verification"><i class="fas fa-user-check"></i> Verification</div>
+        <div class="sn-item" data-section="sessions"><i class="fas fa-video"></i> Sessions</div>
+        <div class="sn-item" data-section="notifications"><i class="fas fa-bell"></i> Notifications</div>
+
+        <div class="nav-section-label">System</div>
+        <div class="sn-item" data-section="system"><i class="fas fa-server"></i> System Health</div>
+        <div class="sn-item" data-section="admins"><i class="fas fa-shield-halved"></i> Admin Team</div>
+        <div class="sn-item" data-section="danger"><i class="fas fa-triangle-exclamation"></i> Danger Zone</div>
+    </nav>
+
+
+    <!-- Settings content -->
+    <div class="settings-content" id="settingsContent">
+
+        <!-- mobile topbar hint -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.75rem;">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div>
+                <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text);letter-spacing:-.02em;">Settings</div>
+                <div style="font-size:.82rem;color:var(--text-muted);margin-top:2px;">Manage your account and platform configuration</div>
+            </div>
+        </div>
+
+        <!-- ══ PROFILE ══ -->
+        <div class="content-section active" id="sec-profile">
+            <div class="section-head">
+                <h2>Your Profile</h2>
+                <p>Update your personal information and administrator details.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar-large"></div>
+                    <div class="profile-avatar-info">
+                        <h4></h4>
+                        <p>Administrator</p>
+                    </div>
+                    <button class="change-avatar-btn" onclick="showToast('Avatar upload coming soon.')">Change photo</button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>First name</label>
+                        <input type="text" class="setting-input-full changed-field" value="">
+                    </div>
+                    <div class="form-field">
+                        <label>Last name</label>
+                        <input type="text" class="setting-input-full changed-field" value="">
+                    </div>
+                    <div class="form-field">
+                        <label>Email address</label>
+                        <input type="email" class="setting-input-full changed-field" value="">
+                    </div>
+                    <div class="form-field">
+                        <label>Phone</label>
+                        <input type="tel" class="setting-input-full changed-field" value="+213 550 112 233">
+                    </div>
+                    <div class="form-field">
+                        <label>Job title</label>
+                        <input type="text" class="setting-input-full changed-field" value="Super Administrator">
+                    </div>
+                    <div class="form-field">
+                        <label>Department</label>
+                        <select class="setting-input-full changed-field">
+                            <option selected>Platform Operations</option>
+                            <option>Compliance & Ethics</option>
+                            <option>Finance</option>
+                            <option>Technical Operations</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head">
+                    <div><h3>Preferences</h3><p>Display and locale settings for your account</p></div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Language</div><div class="sr-desc">Interface language for admin dashboard</div></div>
+                    <select class="setting-select changed-field">
+                        <option selected>English</option>
+                        <option>Français</option>
+                        <option>العربية</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Timezone</div><div class="sr-desc">Used for scheduling and activity logs</div></div>
+                    <select class="setting-select changed-field">
+                        <option selected>Africa/Algiers (GMT+1)</option>
+                        <option>UTC (GMT+0)</option>
+                        <option>Europe/Paris (GMT+2)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Date format</div><div class="sr-desc">How dates appear across the dashboard</div></div>
+                    <select class="setting-select changed-field">
+                        <option selected>DD/MM/YYYY</option>
+                        <option>MM/DD/YYYY</option>
+                        <option>YYYY-MM-DD</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ SECURITY ══ -->
+        <div class="content-section" id="sec-security">
+            <div class="section-head">
+                <h2>Security</h2>
+                <p>Manage your password, two-factor authentication, and active sessions.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Change Password</h3></div></div>
+                <div class="form-grid" style="grid-template-columns:1fr;">
+                    <div class="form-field">
+                        <label>Current password</label>
+                        <input type="password" class="setting-input-full" placeholder="••••••••">
+                    </div>
+                    <div class="form-field">
+                        <label>New password</label>
+                        <input type="password" class="setting-input-full" placeholder="At least 12 characters">
+                    </div>
+                    <div class="form-field">
+                        <label>Confirm new password</label>
+                        <input type="password" class="setting-input-full" placeholder="Repeat new password">
+                    </div>
+                    <div>
+                        <button class="save-btn" onclick="showToast('Password updated successfully.')">
+                            <i class="fas fa-lock" style="font-size:.7rem;"></i> Update password
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Two-Factor Authentication</h3><p>Add an extra layer of security to your account</p></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Authenticator app (TOTP)</div><div class="sr-desc">Use Google Authenticator or similar app</div></div>
+                    <button class="toggle on" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">SMS verification</div><div class="sr-desc">Backup code sent to +213 550 112 233</div></div>
+                    <button class="toggle" onclick="toggleBtn(this)"></button>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Active Sessions</h3><p>Devices currently signed in to your account</p></div></div>
+                <div class="setting-row">
+                    <div class="sr-info">
+                        <div class="sr-label"><i class="fas fa-laptop" style="font-size:.75rem;margin-right:5px;"></i>Chrome · Windows 11 · Algiers</div>
+                        <div class="sr-desc">Current session · Last active just now</div>
+                    </div>
+                    <span style="font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--green-pale);color:var(--green);">Active</span>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info">
+                        <div class="sr-label"><i class="fas fa-mobile-alt" style="font-size:.75rem;margin-right:5px;"></i>Safari · iPhone · Algiers</div>
+                        <div class="sr-desc">Last active 2 hours ago</div>
+                    </div>
+                    <button class="danger-btn" onclick="showToast('Session revoked.', true)">Revoke</button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info">
+                        <div class="sr-label" style="color:var(--text-muted);">Sign out all other sessions</div>
+                        <div class="sr-desc">Revoke access from all devices except this one</div>
+                    </div>
+                    <button class="danger-btn" onclick="showToast('All other sessions revoked.', true)">Sign out all</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ GENERAL ══ -->
+        <div class="content-section" id="sec-general">
+            <div class="section-head">
+                <h2>General Settings</h2>
+                <p>Control the core behaviour and availability of the RAHA platform.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Platform</h3><p>Global platform visibility and access</p></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Platform live</div><div class="sr-desc">When off, a maintenance page is shown to all visitors</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">New patient registrations</div><div class="sr-desc">Allow new patients to create accounts</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">New therapist applications</div><div class="sr-desc">Allow therapists to apply and submit for verification</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">AI assistant (Nour)</div><div class="sr-desc">Enable the AI matching assistant for new patients</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Branding</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Platform name</div><div class="sr-desc">Displayed in emails, notifications, and the browser tab</div></div>
+                    <input type="text" class="setting-input changed-field" value="RAHA">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Support email</div><div class="sr-desc">Where users can reach the support team</div></div>
+                    <input type="email" class="setting-input changed-field" value="support@raha.dz">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Platform country</div></div>
+                    <select class="setting-select changed-field">
+                        <option selected>Algeria</option>
+                        <option>Tunisia</option>
+                        <option>Morocco</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Currency</div></div>
+                    <select class="setting-select changed-field">
+                        <option selected>DZD — Algerian Dinar</option>
+                        <option>EUR — Euro</option>
+                        <option>USD — US Dollar</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ COMMISSION ══ -->
+        <div class="content-section" id="sec-commission">
+            <div class="section-head">
+                <h2>Commission & Fees</h2>
+                <p>Configure the platform's financial model and payout rules.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Session Commission</h3><p>Applied to every patient payment</p></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Session commission rate</div><div class="sr-desc">Percentage deducted from each session fee before therapist payout</div></div>
+                    <div class="range-wrap">
+                        <input type="range" class="setting-range changed-field" min="5" max="25" value="10" id="commissionRange" oninput="document.getElementById('commissionVal').textContent=this.value+'%'">
+                        <span class="range-val" id="commissionVal">10%</span>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Minimum session fee (DZD)</div><div class="sr-desc">Therapists cannot charge below this amount</div></div>
+                    <input type="number" class="setting-input changed-field" value="1500" min="500" step="100">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Maximum session fee (DZD)</div><div class="sr-desc">Therapists cannot charge above this amount</div></div>
+                    <input type="number" class="setting-input changed-field" value="8000" min="1000" step="100">
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Subscription Plans</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Starter plan (monthly, DZD)</div></div>
+                    <input type="number" class="setting-input changed-field" value="2900">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Professional plan (monthly, DZD)</div></div>
+                    <input type="number" class="setting-input changed-field" value="5900">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Clinic plan (monthly, DZD)</div></div>
+                    <input type="number" class="setting-input changed-field" value="9900">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Yearly discount</div><div class="sr-desc">Discount applied when therapist pays annually</div></div>
+                    <div class="range-wrap">
+                        <input type="range" class="setting-range changed-field" min="0" max="40" value="20" oninput="this.nextElementSibling.textContent=this.value+'%'">
+                        <span class="range-val">20%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Payout Rules</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Automatic payout</div><div class="sr-desc">Automatically approve payouts above threshold without manual review</div></div>
+                    <button class="toggle changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Auto-payout threshold (DZD)</div><div class="sr-desc">Payouts above this amount always require manual approval</div></div>
+                    <input type="number" class="setting-input changed-field" value="50000" step="1000">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Payout processing days</div><div class="sr-desc">Business days to process approved payout requests</div></div>
+                    <select class="setting-select changed-field">
+                        <option>1 day</option>
+                        <option>2 days</option>
+                        <option selected>3 days</option>
+                        <option>5 days</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Refund window (hours)</div><div class="sr-desc">How long after a session patients can request a refund</div></div>
+                    <select class="setting-select changed-field">
+                        <option>12 hours</option>
+                        <option selected>24 hours</option>
+                        <option>48 hours</option>
+                        <option>72 hours</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ VERIFICATION ══ -->
+        <div class="content-section" id="sec-verification">
+            <div class="section-head">
+                <h2>Verification Settings</h2>
+                <p>Control how therapist applications are reviewed and approved.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Application Process</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Manual review required</div><div class="sr-desc">All applications must be reviewed by an admin before approval</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Document expiry check</div><div class="sr-desc">Flag applications with documents older than 5 years</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Max review time (days)</div><div class="sr-desc">Alert admins if a pending application exceeds this window</div></div>
+                    <input type="number" class="setting-input changed-field" value="5" min="1" max="30">
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Required Documents</h3><p>Documents therapists must upload to apply</p></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Professional diploma</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Professional license / certification</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">National ID / Passport</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Profile photo</div></div>
+                    <button class="toggle changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Criminal background declaration</div></div>
+                    <button class="toggle changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ SESSIONS ══ -->
+        <div class="content-section" id="sec-sessions">
+            <div class="section-head">
+                <h2>Session Settings</h2>
+                <p>Configure how therapy sessions behave across the platform.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Session Defaults</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Default session duration (minutes)</div></div>
+                    <select class="setting-select changed-field">
+                        <option>30</option>
+                        <option selected>50</option>
+                        <option>60</option>
+                        <option>90</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Buffer between sessions (minutes)</div><div class="sr-desc">Automatic gap added after each session in therapist calendar</div></div>
+                    <select class="setting-select changed-field">
+                        <option>0</option>
+                        <option selected>10</option>
+                        <option>15</option>
+                        <option>30</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Cancellation window (hours)</div><div class="sr-desc">How far in advance a session can be cancelled for free</div></div>
+                    <select class="setting-select changed-field">
+                        <option>6</option>
+                        <option>12</option>
+                        <option selected>24</option>
+                        <option>48</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Max advance booking (days)</div><div class="sr-desc">How far into the future patients can book sessions</div></div>
+                    <input type="number" class="setting-input changed-field" value="60" min="7" max="180">
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Video & Audio</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Video sessions</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Audio-only sessions</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Session recording (therapist)</div><div class="sr-desc">Allow therapists to record sessions with patient consent</div></div>
+                    <button class="toggle changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Waiting room</div><div class="sr-desc">Enable virtual waiting room before therapist joins</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Post-session</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Feedback request</div><div class="sr-desc">Prompt patients to rate their session afterwards</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Session notes reminder</div><div class="sr-desc">Remind therapists to add notes within 24h of a session</div></div>
+                    <button class="toggle on changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ NOTIFICATIONS ══ -->
+        <div class="content-section" id="sec-notifications">
+            <div class="section-head">
+                <h2>Notifications</h2>
+                <p>Choose which events trigger notifications and through which channels.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head">
+                    <div><h3>Admin alerts</h3><p>Notifications sent to the admin team</p></div>
+                    <div style="display:flex;gap:16px;font-size:.68rem;font-weight:700;color:var(--text-muted);">
+                        <span>Email</span><span>In-app</span><span>SMS</span>
+                    </div>
+                </div>
+                <div class="notif-grid" id="notifGrid"></div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Email configuration</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Sender name</div></div>
+                    <input type="text" class="setting-input changed-field" value="RAHA Platform">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Sender address</div></div>
+                    <input type="email" class="setting-input changed-field" value="no-reply@raha.dz">
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">SMTP host</div></div>
+                    <input type="text" class="setting-input changed-field" value="smtp.raha.dz" style="width:200px;">
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ SYSTEM ══ -->
+        <div class="content-section" id="sec-system">
+            <div class="section-head">
+                <h2>System Health</h2>
+                <p>Monitor platform services and infrastructure status.</p>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Service Status</h3><p>Real-time indicators for platform components</p></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Web application</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-ok"></div> Operational</div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Database cluster</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-ok"></div> Operational</div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Video infrastructure (Jitsi)</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-ok"></div> Operational</div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">AI assistant (Nour)</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-ok"></div> Operational</div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Payment gateway</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-warn"></div> <span style="color:#d97706;">Degraded performance</span></div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Email delivery</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-ok"></div> Operational</div>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">SMS gateway</div></div>
+                    <div class="sys-status"><div class="sys-dot dot-ok"></div> Operational</div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Maintenance Mode</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Maintenance mode</div><div class="sr-desc">Puts the platform offline and displays a maintenance page. Admin accounts remain accessible.</div></div>
+                    <button class="toggle changed-field" onclick="toggleBtn(this)"></button>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Maintenance message</div><div class="sr-desc">Shown to users while platform is offline</div></div>
+                    <input type="text" class="setting-input changed-field" value="We are performing scheduled maintenance. Back soon!" style="width:260px;">
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="setting-card-head"><div><h3>Data & Logs</h3></div></div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Audit log retention (days)</div></div>
+                    <select class="setting-select changed-field">
+                        <option>30</option>
+                        <option>60</option>
+                        <option selected>90</option>
+                        <option>180</option>
+                        <option>365</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="sr-info"><div class="sr-label">Export platform data</div><div class="sr-desc">Download anonymised analytics and transaction records</div></div>
+                    <button class="save-btn" onclick="showToast('Export queued. Download link will be emailed.')">
+                        <i class="fas fa-download" style="font-size:.7rem;"></i> Export CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══ ADMINS ══ -->
+        <div class="content-section" id="sec-admins">
+            <div class="section-head">
+                <h2>Admin Team</h2>
+                <p>Manage administrator accounts and their access levels.</p>
+            </div>
+
+            <div class="setting-card" id="adminsCard"></div>
+
+            <div class="setting-card" style="margin-top:1.25rem;">
+                <div class="setting-card-head"><div><h3>Invite a new administrator</h3></div></div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Full name</label>
+                        <input type="text" class="setting-input-full" id="inviteName" placeholder="e.g. Nadia Benali">
+                    </div>
+                    <div class="form-field">
+                        <label>Email address</label>
+                        <input type="email" class="setting-input-full" id="inviteEmail" placeholder="nadia@raha.dz">
+                    </div>
+                    <div class="form-field">
+                        <label>Role</label>
+                        <select class="setting-input-full" id="inviteRole">
+                            <option>Verification Specialist</option>
+                            <option>Support Manager</option>
+                            <option>Finance Manager</option>
+                            <option>Compliance Officer</option>
+                            <option>Super Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="justify-content:flex-end;">
+                        <label style="opacity:0;">·</label>
+                        <button class="save-btn" onclick="inviteAdmin()" style="width:100%;justify-content:center;">
+                            <i class="fas fa-paper-plane" style="font-size:.7rem;"></i> Send invite
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        
+        <div class="content-section" id="sec-danger">
+            <div class="section-head">
+                <h2>Danger Zone</h2>
+                <p>Irreversible actions that affect the entire platform. Proceed with extreme caution.</p>
+            </div>
+
+            <div class="danger-card">
+                <div class="danger-row">
+                    <div class="sr-info">
+                        <div class="sr-label" style="color:#c0392b;">Clear all session feedback</div>
+                        <div class="sr-desc">Permanently deletes all patient feedback and ratings. This cannot be undone.</div>
+                    </div>
+                    <button class="danger-btn" onclick="dangerAction('Clear all session feedback')">Clear data</button>
+                </div>
+                <div class="danger-row">
+                    <div class="sr-info">
+                        <div class="sr-label" style="color:#c0392b;">Suspend all therapist accounts</div>
+                        <div class="sr-desc">Immediately suspends all active therapist accounts and cancels upcoming sessions.</div>
+                    </div>
+                    <button class="danger-btn" onclick="dangerAction('Suspend all therapist accounts')">Suspend all</button>
+                </div>
+                <div class="danger-row">
+                    <div class="sr-info">
+                        <div class="sr-label" style="color:#c0392b;">Reset platform analytics</div>
+                        <div class="sr-desc">Wipes all aggregated analytics data. Historical transaction records are preserved.</div>
+                    </div>
+                    <button class="danger-btn" onclick="dangerAction('Reset platform analytics')">Reset analytics</button>
+                </div>
+                <div class="danger-row">
+                    <div class="sr-info">
+                        <div class="sr-label" style="color:#c0392b;">Delete all inactive accounts</div>
+                        <div class="sr-desc">Permanently deletes user accounts that have been inactive for more than 12 months.</div>
+                    </div>
+                    <button class="danger-btn" onclick="dangerAction('Delete all inactive accounts')">Delete accounts</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+
+<!-- ── Save bar ── -->
+<div class="save-bar" id="saveBar">
+    <div class="save-bar-msg"><strong>Unsaved changes</strong> — Review your updates before saving.</div>
+    <div class="save-bar-actions">
+        <button class="discard-btn" onclick="discardChanges()">Discard</button>
+        <button class="save-btn" onclick="saveChanges()">
+            <i class="fas fa-check" style="font-size:.7rem;"></i> Save changes
+        </button>
+    </div>
+</div>
+
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+
+document.querySelectorAll('.sn-item').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelectorAll('.sn-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const sec = item.dataset.section;
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('sec-' + sec).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+});
+
+
+function toggleBtn(btn) {
+    btn.classList.toggle('on');
+    markDirty();
+}
+
+
+let dirty = false;
+
+function markDirty() {
+    dirty = true;
+    document.getElementById('saveBar').classList.add('visible');
+}
+
+
+document.querySelectorAll('.changed-field').forEach(el => {
+    el.addEventListener('change', markDirty);
+    el.addEventListener('input', markDirty);
+});
+
+function saveChanges() {
+    dirty = false;
+    document.getElementById('saveBar').classList.remove('visible');
+    showToast('Settings saved successfully.');
+}
+
+function discardChanges() {
+    dirty = false;
+    document.getElementById('saveBar').classList.remove('visible');
+    showToast('Changes discarded.', true);
+}
+
+
+const NOTIF_EVENTS = [
+    { label:'New therapist application',       desc:'When a therapist submits for verification' },
+    { label:'Session completed',               desc:'When a session ends successfully' },
+    { label:'Payment failed',                  desc:'When a patient payment fails' },
+    { label:'Payout request submitted',        desc:'When a therapist requests a payout' },
+    { label:'New support ticket',              desc:'When a user submits a support ticket' },
+    { label:'Urgent ticket opened',            desc:'When a high-priority ticket is created' },
+    { label:'User account suspended',          desc:'When an account is suspended by any admin' },
+    { label:'Platform error detected',         desc:'When a critical system error occurs' },
+];
+
+const notifGrid = document.getElementById('notifGrid');
+if (notifGrid) {
+    notifGrid.innerHTML = NOTIF_EVENTS.map(e => `
+        <div class="notif-row">
+            <div class="notif-info">
+                <div class="notif-label">${e.label}</div>
+                <div class="notif-desc">${e.desc}</div>
+            </div>
+            <div class="notif-channels">
+                <div class="notif-ch"><input type="checkbox" checked onchange="markDirty()"> Email</div>
+                <div class="notif-ch"><input type="checkbox" checked onchange="markDirty()"> In-app</div>
+                <div class="notif-ch"><input type="checkbox" onchange="markDirty()"> SMS</div>
+            </div>
+        </div>`).join('');
+}
+
+
+let admins = [
+    { initials:'SA', name:'Samir Abbas',   email:'samir.abbas@raha.dz',   role:'Super Administrator',    status:'active' },
+    { initials:'NB', name:'Nadia Benali',  email:'nadia.benali@raha.dz',  role:'Verification Specialist',status:'active' },
+    { initials:'KM', name:'Karim Mourad',  email:'karim.mourad@raha.dz',  role:'Finance Manager',        status:'active' },
+    { initials:'LH', name:'Lina Hamdi',    email:'lina.hamdi@raha.dz',    role:'Support Manager',        status:'active' },
+];
+
+function renderAdmins() {
+    const card = document.getElementById('adminsCard');
+    card.innerHTML = `
+        <div class="setting-card-head"><div><h3>Current administrators</h3><p>${admins.length} active admins</p></div></div>
+        ${admins.map(a => `
+        <div class="setting-row">
+            <div style="width:36px;height:36px;border-radius:10px;background:var(--green);display:flex;align-items:center;justify-content:center;color:white;font-size:.78rem;font-weight:700;flex-shrink:0;">${a.initials}</div>
+            <div class="sr-info">
+                <div class="sr-label">${a.name} ${a.initials==='SA'?'<span style="font-size:.6rem;padding:1px 6px;background:var(--gold-pale);color:#8a6030;border-radius:8px;margin-left:4px;">You</span>':''}</div>
+                <div class="sr-desc">${a.role} · ${a.email}</div>
+            </div>
+            ${a.initials !== 'SA' ? `
+            <button class="danger-btn" onclick="removeAdmin('${a.initials}')">Remove</button>` : ''}
+        </div>`).join('')}`;
+}
+
+renderAdmins();
+
+function removeAdmin(initials) {
+    const a = admins.find(x => x.initials === initials);
+    if (!a) return;
+    if (!confirm(`Remove ${a.name} from the admin team?`)) return;
+    admins = admins.filter(x => x.initials !== initials);
+    renderAdmins();
+    showToast(`${a.name} removed from admin team.`, true);
+}
+
+function inviteAdmin() {
+    const name  = document.getElementById('inviteName').value.trim();
+    const email = document.getElementById('inviteEmail').value.trim();
+    const role  = document.getElementById('inviteRole').value;
+    if (!name || !email) { showToast('Please fill in name and email.', true); return; }
+    showToast(`Invite sent to ${email} as ${role}.`);
+    document.getElementById('inviteName').value  = '';
+    document.getElementById('inviteEmail').value = '';
+}
+
+
+function dangerAction(label) {
+    const confirmed = confirm(`⚠️ DANGER: ${label}\n\nThis action is irreversible. Are you absolutely sure you want to proceed?`);
+    if (!confirmed) return;
+    const reconfirmed = confirm(`Final confirmation required.\n\nType your action: "${label}"\n\nClick OK only if you are certain.`);
+    if (!reconfirmed) return;
+    showToast(`${label} — action executed.`, true);
+}
+
+
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+if (mobileBtn) {
+    mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+}
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        mobileBtn && !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('i').className = isError ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('is-error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+<script>
+(async function loadAdminProfile() {
+    try {
+        const { user } = await window.RAHAAuth.me();
+        const fn = user.first_name || '';
+        const ln = user.last_name  || '';
+        const fullName = `${fn} ${ln}`.trim();
+
+        // Profile card hero
+        const heroH4 = document.querySelector('.profile-avatar-info h4');
+        const heroP  = document.querySelector('.profile-avatar-info p');
+        const heroAv = document.querySelector('.profile-avatar-large');
+        if (heroH4) heroH4.textContent = fullName;
+        if (heroP)  heroP.textContent  = `Administrator · ${user.email}`;
+        if (heroAv) heroAv.textContent = (fn[0]||'') + (ln[0]||'');
+
+        // Form fields
+        const inputs = document.querySelectorAll('.form-grid .form-field input');
+        if (inputs[0]) inputs[0].value = fn;
+        if (inputs[1]) inputs[1].value = ln;
+        if (inputs[2]) inputs[2].value = user.email || '';
+        if (inputs[3]) inputs[3].value = user.phone || '';
+    } catch {}
+})();
+</script>
+</body>
+</html>

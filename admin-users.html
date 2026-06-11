@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | User Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* ═══════════════════════
+           SIDEBAR
+        ═══════════════════════ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0; z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.4rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+
+        .sidebar-brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.45rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-tag {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--green-pale);
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        /* Admin identity */
+        .admin-pill {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .admin-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .admin-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .admin-status {
+            margin-left: auto;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+        }
+
+        /* Nav groups */
+        .nav-group { padding: 0.9rem 1rem 0; }
+
+        .nav-group-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.58rem 0.85rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s ease; margin-bottom: 1px;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.88rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 10px;
+            background: #ef4444; color: white;
+            min-width: 17px; text-align: center;
+        }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        /* Alert badge (amber) */
+        .nav-badge-amber { background: var(--gold); }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 0.75rem 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 4rem; }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 2rem;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em;
+        }
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* ── Stat strip ── */
+        .stat-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 1.75rem;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.1rem 1.3rem;
+            transition: all 0.25s ease;
+        }
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+        .stat-icon {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+        }
+        .icon-green { background: var(--green-pale); color: var(--green); }
+        .icon-gold  { background: var(--gold-pale);  color: var(--gold);  }
+        .icon-blue  { background: #e8f4fd; color: #2563eb; }
+        .icon-red   { background: #fdecea; color: #c0392b; }
+        .stat-trend { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+        .trend-up   { background: #eaf5e8; color: #3a7a35; }
+        .trend-down { background: #fdecea; color: #c0392b; }
+        .stat-value {
+            font-family: 'DM Serif Display', serif; font-size: 1.8rem;
+            color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px;
+        }
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* ── Two-column layout: user list + activity feed ── */
+        .page-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        /* ── Controls row ── */
+        .controls-row {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 1.25rem; flex-wrap: wrap;
+        }
+        .role-tabs {
+            display: flex; gap: 4px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 30px; padding: 4px;
+        }
+        .role-tab {
+            padding: 6px 16px; border-radius: 22px; font-size: 0.8rem;
+            font-weight: 500; cursor: pointer; border: none;
+            background: none; color: var(--text-muted); font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .role-tab.active { background: var(--green); color: white; }
+        .role-tab:not(.active):hover { background: var(--green-pale); color: var(--green); }
+        .status-select {
+            padding: 7px 14px; border: 1px solid var(--border);
+            border-radius: 30px; background: var(--bg-card); font-size: 0.8rem;
+            color: var(--text-mid); cursor: pointer; font-family: inherit;
+            outline: none; transition: border-color 0.2s;
+        }
+        .status-select:focus { border-color: var(--green-light); }
+        .search-field {
+            flex: 1; min-width: 200px;
+            display: flex; align-items: center; gap: 7px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 30px; padding: 0 0.85rem;
+            transition: border-color 0.2s;
+        }
+        .search-field:focus-within { border-color: var(--green-light); }
+        .search-field i { color: var(--text-muted); font-size: 0.8rem; }
+        .search-field input {
+            border: none; background: none; outline: none; padding: 0.55rem 0;
+            font-size: 0.82rem; color: var(--text); width: 100%; font-family: inherit;
+        }
+
+        /* ── User rows ── */
+        .user-list { display: flex; flex-direction: column; gap: 6px; }
+        .user-row {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.9rem 1.25rem;
+            display: flex; align-items: center; gap: 1rem;
+            transition: all 0.2s ease; cursor: pointer;
+        }
+        .user-row:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateX(3px); }
+        .user-row.selected { border-color: var(--green); background: var(--green-pale); }
+        .u-avatar {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.9rem; color: var(--green); flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .user-row.selected .u-avatar { background: var(--green); color: white; }
+        .u-avatar.therapist-ava { background: var(--gold-pale); color: var(--gold); }
+        .user-row.selected .u-avatar.therapist-ava { background: var(--gold); color: white; }
+        .u-info { flex: 1; min-width: 0; }
+        .u-name { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .u-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .u-email { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+        .u-city  { font-size: 0.72rem; color: var(--text-muted); }
+        .u-role-pill {
+            font-size: 0.62rem; font-weight: 700; padding: 2px 8px;
+            border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+        }
+        .role-patient   { background: var(--green-pale); color: var(--green); }
+        .role-therapist { background: var(--gold-pale);  color: #8a6030;      }
+        .u-status-pill {
+            font-size: 0.62rem; font-weight: 700; padding: 2px 8px;
+            border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+        }
+        .s-active    { background: #eaf5e8; color: #3a7a35; }
+        .s-suspended { background: #fdecea; color: #c0392b; }
+        .s-inactive  { background: #f3f4f6; color: #6b7280; }
+        .u-sessions { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+        .u-joined   { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+        .u-actions { display: flex; gap: 4px; flex-shrink: 0; }
+        .ua-btn {
+            width: 30px; height: 30px; border-radius: 8px; border: none;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; transition: all 0.15s;
+        }
+        .ua-view      { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); }
+        .ua-view:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+        .ua-suspend   { background: #fef3c7; color: #d97706; }
+        .ua-suspend:hover { background: #d97706; color: white; }
+        .ua-unsuspend { background: var(--green-pale); color: var(--green); }
+        .ua-unsuspend:hover { background: var(--green); color: white; }
+        .ua-delete    { background: #fdecea; color: #c0392b; }
+        .ua-delete:hover { background: #c0392b; color: white; }
+        .u-chevron { color: var(--text-muted); font-size: 0.68rem; opacity: 0; transition: opacity 0.15s; }
+        .user-row:hover .u-chevron, .user-row.selected .u-chevron { opacity: 1; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center; padding: 5rem 2rem;
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+        }
+        .empty-icon {
+            width: 56px; height: 56px; background: var(--green-pale);
+            border-radius: 18px; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 1rem;
+            font-size: 1.4rem; color: var(--green); opacity: 0.6;
+        }
+        .empty-state h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .empty-state p  { font-size: 0.82rem; color: var(--text-muted); }
+
+        /* ════════════════════════════════════
+           ACTIVITY FEED SIDEBAR (right column)
+        ════════════════════════════════════ */
+        .activity-sidebar {
+            position: sticky;
+            top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .activity-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .activity-card-head {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .activity-card-head h3 { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+
+        /* Filter chips inside activity head */
+        .act-filter-row {
+            display: flex; gap: 4px;
+        }
+
+        .act-filter-chip {
+            padding: 3px 10px; border-radius: 20px; font-size: 0.65rem;
+            font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text-muted); font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .act-filter-chip:hover { border-color: var(--green); color: var(--green); }
+        .act-filter-chip.active { background: var(--green); color: white; border-color: var(--green); }
+
+        .activity-feed {
+            padding: 0.5rem 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .act-entry {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 0.7rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+            cursor: default;
+        }
+
+        .act-entry:last-child { border-bottom: none; }
+        .act-entry:hover { background: var(--green-pale); }
+
+        .act-icon-wrap {
+            width: 28px; height: 28px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; flex-shrink: 0; margin-top: 1px;
+        }
+
+        .aicon-green  { background: var(--green-pale); color: var(--green); }
+        .aicon-gold   { background: var(--gold-pale);  color: var(--gold); }
+        .aicon-red    { background: #fdecea;            color: #c0392b; }
+        .aicon-blue   { background: #e8f4fd;            color: #2563eb; }
+        .aicon-gray   { background: #f3f4f6;            color: #6b7280; }
+        .aicon-purple { background: #f3e8ff;            color: #7c3aed; }
+
+        .act-body { flex: 1; min-width: 0; }
+
+        .act-text {
+            font-size: 0.78rem; color: var(--text-mid); line-height: 1.45;
+            margin-bottom: 3px;
+        }
+
+        .act-text strong { font-weight: 600; color: var(--text); }
+        .act-text .act-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 0.62rem; font-weight: 700; padding: 1px 6px;
+            border-radius: 8px; margin-left: 3px;
+        }
+
+        .act-time-row {
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .act-time { font-size: 0.65rem; color: var(--text-muted); }
+
+        .act-user-tag {
+            font-size: 0.6rem; font-weight: 600; padding: 1px 6px;
+            border-radius: 8px; background: var(--green-pale); color: var(--green);
+        }
+
+        .act-user-tag.therapist { background: var(--gold-pale); color: #8a6030; }
+        .act-user-tag.system    { background: #f3f4f6; color: #6b7280; }
+
+        /* Activity load more */
+        .act-load-more {
+            text-align: center; padding: 0.75rem;
+            font-size: 0.75rem; font-weight: 600; color: var(--green);
+            cursor: pointer; border-top: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .act-load-more:hover { background: var(--green-pale); }
+
+        /* Activity stats mini strip */
+        .act-stats-strip {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--border);
+        }
+
+        .act-stat {
+            padding: 0.75rem 0.5rem; text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .act-stat:last-child { border-right: none; }
+
+        .act-stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem; color: var(--text); line-height: 1; margin-bottom: 2px;
+        }
+
+        .act-stat-lbl { font-size: 0.6rem; color: var(--text-muted); }
+
+        /* ── Detail panel ── */
+        .detail-overlay {
+            position: fixed; inset: 0; background: rgba(26,37,24,0.4);
+            backdrop-filter: blur(5px); z-index: 200;
+            display: none; align-items: flex-start; justify-content: flex-end; padding: 1rem;
+        }
+        .detail-overlay.open { display: flex; }
+        .detail-panel {
+            width: 500px; max-width: 95vw;
+            height: calc(100vh - 2rem);
+            background: var(--bg-card); border-radius: var(--radius-lg);
+            display: flex; flex-direction: column;
+            animation: slideIn 0.3s cubic-bezier(.34,1.2,.64,1) both;
+            overflow: hidden;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .detail-header {
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .detail-avatar {
+            width: 48px; height: 48px; border-radius: 14px;
+            display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem; flex-shrink: 0;
+        }
+        .da-patient   { background: var(--green-soft); color: var(--green); }
+        .da-therapist { background: var(--gold-pale);  color: var(--gold);  }
+        .detail-header-info h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .detail-header-info p  { font-size: 0.72rem; color: var(--text-muted); }
+        .detail-close {
+            margin-left: auto; background: var(--bg); border: 1px solid var(--border);
+            width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 0.85rem; transition: all 0.2s;
+        }
+        .detail-close:hover { background: #fdecea; color: #c0392b; border-color: #fdecea; }
+
+        /* Detail Tabs */
+        .detail-tabs { display: flex; border-bottom: 1px solid var(--border); }
+        .detail-tab {
+            flex: 1; padding: 0.7rem; text-align: center;
+            font-size: 0.75rem; font-weight: 600; color: var(--text-muted);
+            cursor: pointer; border: none; background: none;
+            font-family: inherit; border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .detail-tab:hover { color: var(--green); }
+        .detail-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+        .detail-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* Profile tab */
+        .d-section { margin-bottom: 1.25rem; }
+        .d-section-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;
+        }
+        .d-row {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            padding: 0.55rem 0; border-bottom: 1px solid var(--border); font-size: 0.82rem;
+        }
+        .d-row:last-child { border-bottom: none; }
+        .d-row-label { color: var(--text-muted); flex-shrink: 0; }
+        .d-row-value { font-weight: 500; color: var(--text); text-align: right; max-width: 240px; line-height: 1.4; }
+        .mini-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; margin-bottom: 1.25rem;
+        }
+        .mini-stat {
+            background: var(--green-pale); border-radius: 12px;
+            padding: 0.65rem 0.5rem; text-align: center;
+        }
+        .mini-stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem; color: var(--text); line-height: 1; margin-bottom: 2px;
+        }
+        .mini-stat-lbl { font-size: 0.62rem; color: var(--text-muted); }
+        .rating-stars { color: #f59e0b; font-size: 0.85rem; }
+
+        /* ════════════════════════════════════
+           ACTIVITY TIMELINE (inside drawer)
+        ════════════════════════════════════ */
+        .timeline-container {
+            position: relative;
+        }
+
+        /* Vertical connector line */
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 13px;
+            top: 8px;
+            bottom: 8px;
+            width: 1.5px;
+            background: linear-gradient(180deg, var(--green-pale), transparent);
+        }
+
+        .tl-entry {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 0 0 1.1rem 0;
+            position: relative;
+        }
+
+        .tl-entry:last-child { padding-bottom: 0; }
+
+        /* Dot with icon */
+        .tl-dot-wrap {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.62rem; flex-shrink: 0;
+            position: relative; z-index: 1;
+            border: 2px solid var(--bg-card);
+        }
+
+        .tdot-green  { background: var(--green);  color: white; }
+        .tdot-gold   { background: var(--gold);   color: white; }
+        .tdot-red    { background: #ef4444;        color: white; }
+        .tdot-blue   { background: #3b82f6;        color: white; }
+        .tdot-gray   { background: #9ca3af;        color: white; }
+        .tdot-purple { background: #7c3aed;        color: white; }
+
+        .tl-content { flex: 1; min-width: 0; padding-top: 2px; }
+
+        .tl-event {
+            font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 3px;
+        }
+
+        .tl-detail {
+            font-size: 0.75rem; color: var(--text-mid); line-height: 1.5;
+            background: var(--green-pale); border-radius: 8px;
+            padding: 0.5rem 0.75rem; margin-bottom: 4px;
+        }
+
+        .tl-detail.gold { background: var(--gold-pale); }
+        .tl-detail.red  { background: #fdecea; }
+
+        .tl-meta {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+
+        .tl-time {
+            font-size: 0.65rem; color: var(--text-muted);
+            display: flex; align-items: center; gap: 3px;
+        }
+
+        .tl-tag {
+            font-size: 0.6rem; font-weight: 700; padding: 1px 6px;
+            border-radius: 8px;
+        }
+
+        .ttag-admin   { background: #e8f4fd; color: #1d4ed8; }
+        .ttag-system  { background: #f3f4f6; color: #6b7280; }
+        .ttag-patient { background: var(--green-pale); color: var(--green); }
+        .ttag-payment { background: var(--gold-pale); color: #8a6030; }
+
+        /* Activity empty */
+        .tl-empty {
+            text-align: center; padding: 2.5rem 1rem;
+            color: var(--text-muted);
+        }
+        .tl-empty i { font-size: 1.8rem; opacity: 0.3; display: block; margin-bottom: 0.75rem; }
+        .tl-empty p { font-size: 0.8rem; }
+
+        /* Session history in activity */
+        .session-entry {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+        }
+        .session-entry:last-child { border-bottom: none; }
+        .se-date {
+            width: 38px; text-align: center;
+            background: var(--green-pale); border-radius: 9px; padding: 4px 2px;
+            flex-shrink: 0;
+        }
+        .se-day {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1rem; color: var(--green); line-height: 1;
+        }
+        .se-month { font-size: 0.55rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+        .se-info { flex: 1; }
+        .se-title { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .se-note  { font-size: 0.7rem; color: var(--text-muted); }
+        .se-type {
+            font-size: 0.62rem; font-weight: 600; padding: 2px 7px;
+            border-radius: 10px; white-space: nowrap;
+        }
+        .se-video { background: var(--green-soft); color: var(--green); }
+        .se-audio { background: var(--gold-pale);  color: #7a6030; }
+
+        /* Detail footer */
+        .detail-footer {
+            padding: 1rem 1.5rem; border-top: 1px solid var(--border);
+            display: flex; gap: 8px;
+        }
+        .df-btn {
+            flex: 1; padding: 0.65rem; border-radius: 12px; font-size: 0.8rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: all 0.2s;
+        }
+        .df-suspend   { background: #fef3c7; color: #d97706; }
+        .df-suspend:hover { background: #d97706; color: white; }
+        .df-unsuspend { background: var(--green-pale); color: var(--green); }
+        .df-unsuspend:hover { background: var(--green); color: white; }
+        .df-delete    { background: #fdecea; color: #c0392b; }
+        .df-delete:hover  { background: #c0392b; color: white; }
+        .df-close     { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); }
+        .df-close:hover { background: var(--green-pale); color: var(--green); }
+        .df-message   { background: var(--green-pale); color: var(--green); border: 1px solid var(--border-mid); }
+        .df-message:hover { background: var(--green); color: white; }
+
+        /* ── Pagination ── */
+        .pagination {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 1.25rem; flex-wrap: wrap; gap: 0.75rem;
+        }
+        .pg-info { font-size: 0.78rem; color: var(--text-muted); }
+        .pg-controls { display: flex; gap: 4px; }
+        .pg-btn {
+            width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-family: inherit; transition: all 0.2s;
+        }
+        .pg-btn:hover:not(:disabled) { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .pg-btn.active { background: var(--green); color: white; border-color: var(--green); }
+        .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px; font-size: 0.82rem;
+            font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.is-error i { color: #f87171; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1200px) {
+            .page-layout { grid-template-columns: 1fr; }
+            .activity-sidebar { position: static; }
+        }
+        @media (max-width: 1100px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .u-email { display: none; }
+            .u-joined { display: none; }
+        }
+        @media (max-width: 580px) {
+            .stat-strip { grid-template-columns: 1fr 1fr; }
+            .u-city { display: none; }
+            .u-actions .ua-delete { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+    <a href="homepage.html" class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <span class="sidebar-brand-text">RAHA</span>
+        <span class="sidebar-brand-tag">Admin</span>
+    </a>
+
+    <div class="admin-pill">
+        <div class="admin-avatar"></div>
+        <div class="admin-info">
+            <h4></h4>
+            <span>Admin</span>
+        </div>
+        <div class="admin-status" title="Online"></div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">Platform</div>
+        <a href="admindashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="admin-verifications.html" class="nav-item">
+            <i class="fas fa-user-check"></i> Verifications
+            <span class="nav-badge" id="navVerifBadge">12</span>
+        </a>
+        <a href="admin-users.html" class="nav-item active">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <a href="admin-payments.html" class="nav-item">
+            <i class="fas fa-dollar-sign"></i> Payments
+            <span class="nav-badge nav-badge-amber">7</span>
+        </a>
+        <a href="admin-support.html" class="nav-item">
+            <i class="fas fa-envelope"></i> Support
+            <span class="nav-badge">8</span>
+        </a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <a href="admin-settings.html" class="nav-item">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>Users</h1>
+                <p>Manage patients, therapists and monitor platform activity</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="stat-strip">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-blue"><i class="fas fa-users"></i></div>
+                <span class="stat-trend trend-up">+342</span>
+            </div>
+            <div class="stat-value" id="statTotal">2,989</div>
+            <div class="stat-label">Total users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-user"></i></div>
+                <span class="stat-trend trend-up">+18%</span>
+            </div>
+            <div class="stat-value" id="statPatients">2,847</div>
+            <div class="stat-label">Patients</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-gold"><i class="fas fa-user-md"></i></div>
+                <span class="stat-trend trend-up">+12</span>
+            </div>
+            <div class="stat-value" id="statTherapists">142</div>
+            <div class="stat-label">Therapists</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-red"><i class="fas fa-user-slash"></i></div>
+                <span class="stat-trend trend-down">+2</span>
+            </div>
+            <div class="stat-value" id="statSuspended">4</div>
+            <div class="stat-label">Suspended</div>
+        </div>
+    </div>
+
+    <!-- Controls row -->
+    <div class="controls-row">
+        <div class="role-tabs" id="roleTabs">
+            <button class="role-tab active" data-role="all">All</button>
+            <button class="role-tab" data-role="patient">Patients</button>
+            <button class="role-tab" data-role="therapist">Therapists</button>
+        </div>
+        <select class="status-select" id="statusFilter">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="inactive">Inactive</option>
+        </select>
+        <div class="search-field">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search by name, email or city…">
+        </div>
+    </div>
+
+    <!-- Two-column layout: user list + activity sidebar -->
+    <div class="page-layout">
+
+        <!-- LEFT: user list + pagination -->
+        <div>
+            <div class="user-list" id="userList"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- RIGHT: activity feed sidebar -->
+        <div class="activity-sidebar">
+
+            <!-- Global activity feed card -->
+            <div class="activity-card">
+                <div class="activity-card-head">
+                    <h3><i class="fas fa-bolt" style="color:var(--gold);margin-right:6px;font-size:.8rem;"></i>Recent Activity</h3>
+                    <div class="act-filter-row" id="actFilterRow">
+                        <button class="act-filter-chip active" data-type="all">All</button>
+                        <button class="act-filter-chip" data-type="patient">Patients</button>
+                        <button class="act-filter-chip" data-type="therapist">Therapists</button>
+                        <button class="act-filter-chip" data-type="admin">Admin</button>
+                    </div>
+                </div>
+
+                <div class="activity-feed" id="globalActivityFeed"></div>
+
+                <div class="act-load-more" id="actLoadMore">
+                    <i class="fas fa-rotate" style="margin-right:5px;font-size:.65rem;"></i>Load more activity
+                </div>
+
+                <div class="act-stats-strip">
+                    <div class="act-stat">
+                        <div class="act-stat-val" id="actToday">24</div>
+                        <div class="act-stat-lbl">Today</div>
+                    </div>
+                    <div class="act-stat">
+                        <div class="act-stat-val" id="actWeek">187</div>
+                        <div class="act-stat-lbl">This week</div>
+                    </div>
+                    <div class="act-stat">
+                        <div class="act-stat-val" id="actMonth">2.1K</div>
+                        <div class="act-stat-lbl">This month</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick stats card -->
+            <div class="activity-card">
+                <div class="activity-card-head">
+                    <h3>Online Now</h3>
+                    <span style="font-size:0.72rem;color:var(--text-muted);">Live platform status</span>
+                </div>
+                <div style="padding:1rem 1.25rem;display:flex;flex-direction:column;gap:0.65rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--text-mid);">
+                            <span style="width:7px;height:7px;border-radius:50%;background:#4ade80;flex-shrink:0;"></span>
+                            Active sessions
+                        </div>
+                        <span style="font-size:0.82rem;font-weight:700;color:var(--green);">8</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--text-mid);">
+                            <span style="width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;"></span>
+                            Patients browsing
+                        </div>
+                        <span style="font-size:0.82rem;font-weight:700;color:var(--text);">31</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--text-mid);">
+                            <span style="width:7px;height:7px;border-radius:50%;background:#3b82f6;flex-shrink:0;"></span>
+                            Therapists available
+                        </div>
+                        <span style="font-size:0.82rem;font-weight:700;color:var(--text);">19</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--text-mid);">
+                            <span style="width:7px;height:7px;border-radius:50%;background:#ef4444;flex-shrink:0;"></span>
+                            Pending sign-ups
+                        </div>
+                        <span style="font-size:0.82rem;font-weight:700;color:var(--text);">4</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+
+<!-- ── Detail overlay ── -->
+<div class="detail-overlay" id="detailOverlay">
+    <div class="detail-panel">
+        <div class="detail-header" id="dHeader"></div>
+
+        <div class="detail-tabs" id="detailTabs">
+            <button class="detail-tab active" data-tab="profile">Profile</button>
+            <button class="detail-tab" data-tab="activity">Activity</button>
+            <button class="detail-tab" data-tab="sessions">Sessions</button>
+        </div>
+
+        <div class="detail-body">
+            <div class="tab-pane active" id="tab-profile"></div>
+            <div class="tab-pane"        id="tab-activity"></div>
+            <div class="tab-pane"        id="tab-sessions"></div>
+        </div>
+
+        <div class="detail-footer" id="dFooter"></div>
+    </div>
+</div>
+
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+/* ═══════════════════════════════════════
+   USER DATA
+═══════════════════════════════════════ */
+const USERS = [
+    // Patients
+    { id:1, role:'patient',   initials:'MA', name:'Mohammed Amrani',  email:'m.amrani@email.com',    city:'Algiers',    status:'active',    sessions:8,  joined:'Jan 2026', condition:'Anxiety & Stress',     lastActive:'Today',      notes:'Good progress, attending sessions regularly.' },
+    { id:2, role:'patient',   initials:'LK', name:'Leila Khelifa',    email:'l.khelifa@email.com',   city:'Oran',       status:'active',    sessions:5,  joined:'Feb 2026', condition:'Depression',            lastActive:'Yesterday',  notes:'Consistent attendance, improving mood.' },
+    { id:3, role:'patient',   initials:'SM', name:'Sarah Moussaoui',  email:'s.moussaoui@email.com', city:'Constantine',status:'active',    sessions:12, joined:'Dec 2025', condition:'Stress Management',    lastActive:'Today',      notes:'Nearly completed treatment plan.' },
+    { id:4, role:'patient',   initials:'YD', name:'Youssef Djebbari', email:'y.djebbari@email.com',  city:'Annaba',     status:'active',    sessions:4,  joined:'Mar 2026', condition:'Trauma Recovery',       lastActive:'3 days ago', notes:'High-risk — closely monitored.' },
+    { id:5, role:'patient',   initials:'AL', name:'Amina Lounis',     email:'a.lounis@email.com',    city:'Blida',      status:'active',    sessions:15, joined:'Nov 2025', condition:'Self-Esteem',           lastActive:'Today',      notes:'Excellent progress. Near discharge.' },
+    { id:6, role:'patient',   initials:'KB', name:'Karim Benaissa',   email:'k.benaissa@email.com',  city:'Sétif',      status:'active',    sessions:3,  joined:'Apr 2026', condition:'Burnout',               lastActive:'2 days ago', notes:'New patient, early stage.' },
+    { id:7, role:'patient',   initials:'NF', name:'Nadia Ferhat',     email:'n.ferhat@email.com',    city:'Tizi Ouzou', status:'inactive',  sessions:6,  joined:'Jan 2026', condition:'Panic Disorder',        lastActive:'3 weeks ago',notes:'Stopped attending sessions.' },
+    { id:8, role:'patient',   initials:'RB', name:'Rachid Belkacem',  email:'r.belkacem@email.com',  city:'Algiers',    status:'active',    sessions:7,  joined:'Feb 2026', condition:'Relationship Issues',   lastActive:'Today',      notes:'Great communication improvements.' },
+    { id:9, role:'patient',   initials:'FO', name:'Fatima Oussalah',  email:'f.oussalah@email.com',  city:'Oran',       status:'suspended', sessions:2,  joined:'Mar 2026', condition:'Anxiety',               lastActive:'1 month ago',notes:'Account suspended due to payment issue.' },
+    { id:10,role:'patient',   initials:'HB', name:'Hamid Benmoussa',  email:'h.benmoussa@email.com', city:'Constantine',status:'active',    sessions:9,  joined:'Dec 2025', condition:'Depression',            lastActive:'Yesterday',  notes:'Stable progress.' },
+    // Therapists
+    { id:11,role:'therapist', initials:'AB', name:'Dr. Amina Benamar',  email:'dr.benamar@raha.dz',    city:'Algiers',    status:'active',    sessions:127,rating:4.9, joined:'Oct 2025', specialty:'Clinical Psychology',  revenue:'67,000 DZD', notes:'Top performer. 127 sessions completed.' },
+    { id:12,role:'therapist', initials:'KM', name:'Dr. Karim Meziane',  email:'dr.meziane@raha.dz',    city:'Oran',       status:'active',    sessions:98, rating:4.8, joined:'Nov 2025', specialty:'CBT',                  revenue:'52,000 DZD', notes:'High patient satisfaction.' },
+    { id:13,role:'therapist', initials:'SL', name:'Dr. Sarah Lounès',   email:'dr.lounes@raha.dz',     city:'Constantine',status:'active',    sessions:85, rating:4.9, joined:'Oct 2025', specialty:'Trauma Therapy',       revenue:'48,000 DZD', notes:'Excellent reviews consistently.' },
+    { id:14,role:'therapist', initials:'YB', name:'Dr. Youssef Boudiaf',email:'dr.boudiaf@raha.dz',    city:'Annaba',     status:'active',    sessions:72, rating:4.7, joined:'Dec 2025', specialty:'Family Therapy',       revenue:'41,000 DZD', notes:'Growing patient base.' },
+    { id:15,role:'therapist', initials:'LM', name:'Dr. Leila Messaoudi',email:'dr.messaoudi@raha.dz',  city:'Blida',      status:'active',    sessions:68, rating:5.0, joined:'Sep 2025', specialty:'Depression',           revenue:'38,000 DZD', notes:'Perfect 5-star rating maintained.' },
+    { id:16,role:'therapist', initials:'RK', name:'Dr. Rachid Khelifa', email:'dr.khelifa@raha.dz',    city:'Sétif',      status:'suspended', sessions:12, rating:3.2, joined:'Feb 2026', specialty:'Addiction Counseling', revenue:'6,000 DZD',  notes:'Suspended — multiple complaints filed.' },
+];
+
+/* ═══════════════════════════════════════
+   GLOBAL ACTIVITY DATA
+   type: 'patient' | 'therapist' | 'admin' | 'system'
+═══════════════════════════════════════ */
+const ALL_ACTIVITY = [
+    { type:'patient',   icon:'fas fa-user-plus',   iconClass:'aicon-green',  text:'<strong>Mohammed Amrani</strong> created a new account',                    tag:'patient',   tagLabel:'Patient',   time:'5 min ago' },
+    { type:'admin',     icon:'fas fa-check-circle', iconClass:'aicon-blue',   text:'Admin <strong>Samir A.</strong> approved Dr. Nadia Fares\'s application',   tag:'admin',     tagLabel:'Admin',     time:'12 min ago' },
+    { type:'therapist', icon:'fas fa-calendar-check',iconClass:'aicon-gold',  text:'<strong>Dr. Amina Benamar</strong> completed session #127',                  tag:'therapist', tagLabel:'Therapist', time:'18 min ago' },
+    { type:'patient',   icon:'fas fa-star',         iconClass:'aicon-purple', text:'<strong>Amina Lounis</strong> submitted a 5-star review',                    tag:'patient',   tagLabel:'Patient',   time:'34 min ago' },
+    { type:'system',    icon:'fas fa-dollar-sign',  iconClass:'aicon-gold',   text:'Payout of <strong>12,500 DZD</strong> processed for 5 therapists',           tag:'system',    tagLabel:'System',    time:'1 hr ago' },
+    { type:'patient',   icon:'fas fa-calendar-times',iconClass:'aicon-red',   text:'<strong>Rachid Belkacem</strong> cancelled session (24h notice)',             tag:'patient',   tagLabel:'Patient',   time:'1 hr ago' },
+    { type:'therapist', icon:'fas fa-user-check',   iconClass:'aicon-green',  text:'<strong>Dr. Karim Meziane</strong> accepted new booking from Leila K.',      tag:'therapist', tagLabel:'Therapist', time:'2 hr ago' },
+    { type:'admin',     icon:'fas fa-ban',          iconClass:'aicon-red',    text:'Admin suspended <strong>Dr. Rachid Khelifa</strong> — complaints filed',      tag:'admin',     tagLabel:'Admin',     time:'3 hr ago' },
+    { type:'patient',   icon:'fas fa-sign-in-alt',  iconClass:'aicon-green',  text:'<strong>Sarah Moussaoui</strong> logged in from Constantine',                 tag:'patient',   tagLabel:'Patient',   time:'3 hr ago' },
+    { type:'therapist', icon:'fas fa-pen-nib',       iconClass:'aicon-purple', text:'<strong>Dr. Sarah Lounès</strong> added clinical note for patient YD-04',    tag:'therapist', tagLabel:'Therapist', time:'4 hr ago' },
+    { type:'system',    icon:'fas fa-triangle-exclamation',iconClass:'aicon-red','text':'Flag raised on Dr. Youcef B. — unusual session volume detected',          tag:'system',    tagLabel:'System',    time:'5 hr ago' },
+    { type:'patient',   icon:'fas fa-credit-card',  iconClass:'aicon-gold',   text:'<strong>Youssef Djebbari</strong> completed payment — 3,500 DZD',            tag:'patient',   tagLabel:'Patient',   time:'6 hr ago' },
+    { type:'therapist', icon:'fas fa-user-plus',    iconClass:'aicon-green',  text:'<strong>Dr. Amina Benamar</strong> accepted new patient (MA-01)',             tag:'therapist', tagLabel:'Therapist', time:'Yesterday' },
+    { type:'admin',     icon:'fas fa-user-times',   iconClass:'aicon-gray',   text:'Admin deleted inactive account for <strong>Test User</strong>',               tag:'admin',     tagLabel:'Admin',     time:'Yesterday' },
+    { type:'patient',   icon:'fas fa-user-slash',   iconClass:'aicon-red',    text:'<strong>Fatima Oussalah</strong> account suspended — payment issue',          tag:'patient',   tagLabel:'Patient',   time:'2 days ago' },
+];
+
+/* Per-user detailed activity timelines */
+const USER_ACTIVITY = {
+    1: [ // Mohammed Amrani
+        { dotClass:'tdot-green',  icon:'fas fa-sign-in-alt', event:'Logged in',       detail:'Session from Algiers, Chrome/Windows',          detailClass:'',     tag:'ttag-system', tagLabel:'System',  time:'Today, 9:14 AM' },
+        { dotClass:'tdot-purple', icon:'fas fa-video',       event:'Joined therapy session', detail:'Session #8 with Dr. Amina Benamar — 50 min video',detailClass:'', tag:'ttag-patient',tagLabel:'Session', time:'May 21, 10:00 AM' },
+        { dotClass:'tdot-gold',   icon:'fas fa-credit-card', event:'Payment completed', detail:'3,500 DZD for session with Dr. Amina Benamar',    detailClass:'gold', tag:'ttag-payment',tagLabel:'Payment', time:'May 21, 9:55 AM' },
+        { dotClass:'tdot-green',  icon:'fas fa-star',        event:'Submitted review',  detail:'5 stars for Dr. Amina Benamar — "Incredible support"',detailClass:'',tag:'ttag-patient',tagLabel:'Review',  time:'May 21, 11:02 AM' },
+        { dotClass:'tdot-blue',   icon:'fas fa-eye',         event:'Profile viewed by admin', detail:'Reviewed by Samir Abbas',                  detailClass:'',     tag:'ttag-admin',  tagLabel:'Admin',   time:'May 20, 2:30 PM' },
+        { dotClass:'tdot-purple', icon:'fas fa-video',       event:'Session #7 completed', detail:'50-min session — Anxiety & Stress with Dr. Amina B.', detailClass:'',tag:'ttag-patient',tagLabel:'Session','time':'May 14, 2:00 PM' },
+        { dotClass:'tdot-green',  icon:'fas fa-user-plus',   event:'Account created',   detail:'Registered as a new patient',                     detailClass:'',     tag:'ttag-system', tagLabel:'System',  time:'Jan 2026' },
+    ],
+    9: [ // Fatima Oussalah
+        { dotClass:'tdot-red',    icon:'fas fa-ban',         event:'Account suspended', detail:'Suspended due to failed payment and no response to admin contact.', detailClass:'red', tag:'ttag-admin',   tagLabel:'Admin',   time:'Apr 15, 3:10 PM' },
+        { dotClass:'tdot-red',    icon:'fas fa-credit-card', event:'Payment failed',    detail:'Card declined — 3,500 DZD for session booking',    detailClass:'red',  tag:'ttag-payment',tagLabel:'Payment', time:'Apr 15, 9:00 AM' },
+        { dotClass:'tdot-purple', icon:'fas fa-video',       event:'Session attended',  detail:'Session #2 with Dr. Sarah Lounès — Anxiety',       detailClass:'',     tag:'ttag-patient',tagLabel:'Session', time:'Apr 10, 4:00 PM' },
+        { dotClass:'tdot-green',  icon:'fas fa-user-plus',   event:'Account created',   detail:'Registered as a new patient',                     detailClass:'',     tag:'ttag-system', tagLabel:'System',  time:'Mar 2026' },
+    ],
+    16: [ // Dr. Rachid Khelifa
+        { dotClass:'tdot-red',    icon:'fas fa-ban',         event:'Account suspended', detail:'Multiple patient complaints about unprofessional conduct during sessions.', detailClass:'red', tag:'ttag-admin', tagLabel:'Admin', time:'May 18, 11:00 AM' },
+        { dotClass:'tdot-red',    icon:'fas fa-triangle-exclamation', event:'Flag raised', detail:'Second complaint filed by patient RB-08',         detailClass:'red',  tag:'ttag-admin',  tagLabel:'Admin',   time:'May 16, 2:15 PM' },
+        { dotClass:'tdot-red',    icon:'fas fa-triangle-exclamation', event:'Flag raised', detail:'First complaint filed — inappropriate comments',   detailClass:'red',  tag:'ttag-admin',  tagLabel:'Admin',   time:'May 12, 9:50 AM' },
+        { dotClass:'tdot-purple', icon:'fas fa-video',       event:'Session #12 completed', detail:'50-min session with patient HB-10',                detailClass:'',    tag:'ttag-patient',tagLabel:'Session', time:'May 8, 10:30 AM' },
+        { dotClass:'tdot-green',  icon:'fas fa-check-circle',event:'Verification approved', detail:'Credentials validated by admin team',            detailClass:'',     tag:'ttag-admin',  tagLabel:'Admin',   time:'Feb 2026' },
+    ],
+};
+
+/* Per-user session histories */
+const USER_SESSIONS = {
+    1: [
+        { day:'21', month:'May', type:'video', title:'Session #8 — Anxiety & Stress', note:'Breathing techniques reviewed. Progress noted.' },
+        { day:'14', month:'May', type:'audio', title:'Session #7 — Thought Records',   note:'CBT journal assignment completed.' },
+        { day:'07', month:'May', type:'video', title:'Session #6 — Core Beliefs',      note:'Cognitive restructuring work began.' },
+        { day:'30', month:'Apr', type:'video', title:'Session #5 — Check-in',          note:'Mood baseline improving consistently.' },
+    ],
+    11: [
+        { day:'21', month:'May', type:'video', title:'Mohammed Amrani — Session #8',   note:'Good progress. Assigned mindfulness.' },
+        { day:'20', month:'May', type:'audio', title:'Leila Khelifa — Session #5',     note:'Behavioral activation tasks reviewed.' },
+        { day:'19', month:'May', type:'video', title:'Sarah Moussaoui — Session #12',  note:'Near treatment completion.' },
+        { day:'18', month:'May', type:'audio', title:'Youssef Djebbari — Session #4',  note:'Grounding techniques introduced.' },
+    ],
+};
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let users        = JSON.parse(JSON.stringify(USERS));
+let roleFilter   = 'all';
+let statusFilter = 'all';
+let searchQuery  = '';
+let selectedUser = null;
+let activeTab    = 'profile';
+let currentPage  = 1;
+let actFilter    = 'all';
+let actShown     = 8;
+const PAGE_SIZE  = 8;
+
+/* ═══════════════════════════════════════
+   FILTER
+═══════════════════════════════════════ */
+function getFiltered() {
+    const q = searchQuery.toLowerCase();
+    return users.filter(u => {
+        const matchRole   = roleFilter   === 'all' || u.role   === roleFilter;
+        const matchStatus = statusFilter === 'all' || u.status === statusFilter;
+        const matchSearch = u.name.toLowerCase().includes(q) ||
+                            u.email.toLowerCase().includes(q) ||
+                            u.city.toLowerCase().includes(q);
+        return matchRole && matchStatus && matchSearch;
+    });
+}
+
+/* ═══════════════════════════════════════
+   RENDER USER LIST
+═══════════════════════════════════════ */
+function renderList() {
+    const filtered   = getFiltered();
+    const total      = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = 1;
+
+    const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const list = document.getElementById('userList');
+
+    if (paginated.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-users"></i></div>
+                <h3>No users found</h3>
+                <p>Try adjusting your filters or search term.</p>
+            </div>`;
+        renderPagination(0, 0, 0);
+        return;
+    }
+
+    list.innerHTML = paginated.map(u => {
+        const sel      = selectedUser && selectedUser.id === u.id ? ' selected' : '';
+        const avaClass = u.role === 'therapist' ? ' therapist-ava' : '';
+        const roleCls  = u.role === 'therapist' ? 'role-therapist' : 'role-patient';
+        const roleLabel= u.role === 'therapist' ? 'Therapist' : 'Patient';
+        const statCls  = { active:'s-active', suspended:'s-suspended', inactive:'s-inactive' }[u.status] || '';
+        const isSusp   = u.status === 'suspended';
+
+        return `
+        <div class="user-row${sel}" onclick="openDetail(${u.id})">
+            <div class="u-avatar${avaClass}">${u.initials}</div>
+            <div class="u-info">
+                <div class="u-name">${u.name}</div>
+                <div class="u-meta">
+                    <span class="u-email">${u.email}</span>
+                    <span class="u-city"><i class="fas fa-map-marker-alt" style="font-size:.6rem;margin-right:3px;"></i>${u.city}</span>
+                </div>
+            </div>
+            <span class="u-role-pill ${roleCls}">${roleLabel}</span>
+            <span class="u-status-pill ${statCls}">${capitalize(u.status)}</span>
+            <span class="u-sessions">${u.sessions} sessions</span>
+            <span class="u-joined">Joined ${u.joined}</span>
+            <div class="u-actions">
+                <button class="ua-btn ua-view" title="View" onclick="event.stopPropagation();openDetail(${u.id})"><i class="fas fa-eye"></i></button>
+                ${isSusp
+                    ? `<button class="ua-btn ua-unsuspend" title="Unsuspend" onclick="event.stopPropagation();toggleSuspend(${u.id})"><i class="fas fa-check"></i></button>`
+                    : `<button class="ua-btn ua-suspend"   title="Suspend"   onclick="event.stopPropagation();toggleSuspend(${u.id})"><i class="fas fa-ban"></i></button>`
+                }
+                <button class="ua-btn ua-delete" title="Delete" onclick="event.stopPropagation();deleteUser(${u.id})"><i class="fas fa-trash-alt"></i></button>
+            </div>
+            <i class="fas fa-chevron-right u-chevron"></i>
+        </div>`;
+    }).join('');
+
+    renderPagination(currentPage, totalPages, total);
+}
+
+/* ═══════════════════════════════════════
+   PAGINATION
+═══════════════════════════════════════ */
+function renderPagination(page, totalPages, total) {
+    const pg = document.getElementById('pagination');
+    if (total === 0) { pg.innerHTML = ''; return; }
+
+    const start = (page - 1) * PAGE_SIZE + 1;
+    const end   = Math.min(page * PAGE_SIZE, total);
+
+    let btns = '';
+    for (let i = 1; i <= totalPages; i++)
+        btns += `<button class="pg-btn${i===page?' active':''}" onclick="goPage(${i})">${i}</button>`;
+
+    pg.innerHTML = `
+        <span class="pg-info">Showing ${start}–${end} of ${total} users</span>
+        <div class="pg-controls">
+            <button class="pg-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}><i class="fas fa-chevron-left"></i></button>
+            ${btns}
+            <button class="pg-btn" onclick="goPage(${page+1})" ${page===totalPages?'disabled':''}><i class="fas fa-chevron-right"></i></button>
+        </div>`;
+}
+
+function goPage(p) {
+    const total = getFiltered().length;
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    renderList();
+}
+
+/* ═══════════════════════════════════════
+   GLOBAL ACTIVITY FEED
+═══════════════════════════════════════ */
+function renderGlobalFeed() {
+    const filtered = actFilter === 'all'
+        ? ALL_ACTIVITY
+        : ALL_ACTIVITY.filter(a => a.type === actFilter);
+
+    const visible = filtered.slice(0, actShown);
+    const hasMore = filtered.length > actShown;
+
+    document.getElementById('globalActivityFeed').innerHTML = visible.map(a => `
+        <div class="act-entry">
+            <div class="act-icon-wrap ${a.iconClass}">
+                <i class="${a.icon}"></i>
+            </div>
+            <div class="act-body">
+                <div class="act-text">${a.text}</div>
+                <div class="act-time-row">
+                    <span class="act-time"><i class="fas fa-clock" style="font-size:.55rem;margin-right:3px;"></i>${a.time}</span>
+                    <span class="act-user-tag ${a.tag}">${a.tagLabel}</span>
+                </div>
+            </div>
+        </div>`).join('') || `<div style="padding:2rem 1rem;text-align:center;font-size:.78rem;color:var(--text-muted);">No activity for this filter.</div>`;
+
+    const loadMore = document.getElementById('actLoadMore');
+    loadMore.style.display = hasMore ? 'block' : 'none';
+}
+
+/* Activity filter chips */
+document.getElementById('actFilterRow').addEventListener('click', e => {
+    const chip = e.target.closest('.act-filter-chip');
+    if (!chip) return;
+    document.querySelectorAll('.act-filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    actFilter = chip.dataset.type;
+    actShown  = 8;
+    renderGlobalFeed();
+});
+
+/* Load more */
+document.getElementById('actLoadMore').addEventListener('click', () => {
+    actShown += 5;
+    renderGlobalFeed();
+});
+
+/* ═══════════════════════════════════════
+   DETAIL PANEL
+═══════════════════════════════════════ */
+function openDetail(id) {
+    selectedUser = users.find(u => u.id === id);
+    activeTab = 'profile';
+    if (!selectedUser) return;
+    renderList();
+    buildDetail();
+    document.getElementById('detailOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+    selectedUser = null;
+    document.getElementById('detailOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    renderList();
+}
+
+function buildDetail() {
+    const u = selectedUser;
+    const isTherapist = u.role === 'therapist';
+    const avaClass    = isTherapist ? 'da-therapist' : 'da-patient';
+    const statClass   = { active:'s-active', suspended:'s-suspended', inactive:'s-inactive' }[u.status] || '';
+
+    /* Header */
+    document.getElementById('dHeader').innerHTML = `
+        <div class="detail-avatar ${avaClass}">${u.initials}</div>
+        <div class="detail-header-info">
+            <h3>${u.name}</h3>
+            <p>${u.email} · ${u.city}</p>
+        </div>
+        <button class="detail-close" onclick="closeDetail()"><i class="fas fa-times"></i></button>`;
+
+    /* ── PROFILE TAB ── */
+    let profileHTML = '';
+
+    if (isTherapist) {
+        profileHTML = `
+        <div class="mini-stats">
+            <div class="mini-stat"><div class="mini-stat-val">${u.sessions}</div><div class="mini-stat-lbl">Sessions</div></div>
+            <div class="mini-stat"><div class="mini-stat-val">${u.rating}</div><div class="mini-stat-lbl">Rating</div></div>
+            <div class="mini-stat"><div class="mini-stat-val" style="font-size:.95rem;">${u.revenue.split(',')[0]}K</div><div class="mini-stat-lbl">Revenue</div></div>
+        </div>
+        <div class="d-section">
+            <div class="d-section-label">Professional info</div>
+            <div class="d-row"><span class="d-row-label">Specialty</span><span class="d-row-value">${u.specialty}</span></div>
+            <div class="d-row"><span class="d-row-label">Rating</span><span class="d-row-value"><span class="rating-stars">${'★'.repeat(Math.round(u.rating))}${'☆'.repeat(5-Math.round(u.rating))}</span> ${u.rating}</span></div>
+            <div class="d-row"><span class="d-row-label">Sessions</span><span class="d-row-value">${u.sessions} completed</span></div>
+            <div class="d-row"><span class="d-row-label">Revenue</span><span class="d-row-value">${u.revenue}</span></div>
+        </div>`;
+    } else {
+        profileHTML = `
+        <div class="mini-stats">
+            <div class="mini-stat"><div class="mini-stat-val">${u.sessions}</div><div class="mini-stat-lbl">Sessions</div></div>
+            <div class="mini-stat"><div class="mini-stat-val" style="font-size:.7rem;line-height:1.3;">${u.condition}</div><div class="mini-stat-lbl">Condition</div></div>
+            <div class="mini-stat"><div class="mini-stat-val" style="font-size:.72rem;line-height:1.3;">${u.lastActive}</div><div class="mini-stat-lbl">Last active</div></div>
+        </div>
+        <div class="d-section">
+            <div class="d-section-label">Patient info</div>
+            <div class="d-row"><span class="d-row-label">Condition</span><span class="d-row-value">${u.condition}</span></div>
+            <div class="d-row"><span class="d-row-label">Sessions</span><span class="d-row-value">${u.sessions}</span></div>
+            <div class="d-row"><span class="d-row-label">Last active</span><span class="d-row-value">${u.lastActive}</span></div>
+        </div>`;
+    }
+
+    profileHTML += `
+        <div class="d-section">
+            <div class="d-section-label">Account</div>
+            <div class="d-row"><span class="d-row-label">Role</span><span class="d-row-value">${capitalize(u.role)}</span></div>
+            <div class="d-row"><span class="d-row-label">Status</span><span class="u-status-pill ${statClass}">${capitalize(u.status)}</span></div>
+            <div class="d-row"><span class="d-row-label">City</span><span class="d-row-value">${u.city}</span></div>
+            <div class="d-row"><span class="d-row-label">Joined</span><span class="d-row-value">${u.joined}</span></div>
+            <div class="d-row"><span class="d-row-label">Email</span><span class="d-row-value">${u.email}</span></div>
+        </div>
+        <div class="d-section">
+            <div class="d-section-label">Admin notes</div>
+            <div style="font-size:.82rem;color:var(--text-mid);background:var(--green-pale);padding:.85rem 1rem;border-radius:12px;line-height:1.6;">${u.notes}</div>
+        </div>`;
+
+    document.getElementById('tab-profile').innerHTML = profileHTML;
+
+    /* ── ACTIVITY TAB ── */
+    const entries = USER_ACTIVITY[u.id] || generateGenericActivity(u);
+
+    document.getElementById('tab-activity').innerHTML = `
+        <div class="d-section">
+            <div class="d-section-label">
+                <i class="fas fa-clock-rotate-left" style="margin-right:5px;color:var(--green);"></i>
+                Full Activity Timeline
+            </div>
+            <div class="timeline-container">
+                ${entries.map(e => `
+                <div class="tl-entry">
+                    <div class="tl-dot-wrap ${e.dotClass}">
+                        <i class="${e.icon}" style="font-size:.55rem;"></i>
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-event">${e.event}</div>
+                        ${e.detail ? `<div class="tl-detail ${e.detailClass || ''}">${e.detail}</div>` : ''}
+                        <div class="tl-meta">
+                            <span class="tl-time"><i class="fas fa-clock" style="font-size:.55rem;"></i>${e.time}</span>
+                            <span class="tl-tag ${e.tag}">${e.tagLabel}</span>
+                        </div>
+                    </div>
+                </div>`).join('')}
+            </div>
+        </div>`;
+
+    /* ── SESSIONS TAB ── */
+    const sessions = USER_SESSIONS[u.id];
+    if (sessions) {
+        document.getElementById('tab-sessions').innerHTML = `
+            <div class="d-section">
+                <div class="d-section-label">Session History</div>
+                ${sessions.map(s => `
+                <div class="session-entry">
+                    <div class="se-date">
+                        <div class="se-day">${s.day}</div>
+                        <div class="se-month">${s.month}</div>
+                    </div>
+                    <div class="se-info">
+                        <div class="se-title">${s.title}</div>
+                        <div class="se-note">${s.note}</div>
+                    </div>
+                    <span class="se-type ${s.type === 'video' ? 'se-video' : 'se-audio'}">
+                        <i class="fas ${s.type === 'video' ? 'fa-video' : 'fa-headphones'}" style="font-size:.55rem;margin-right:3px;"></i>
+                        ${s.type === 'video' ? 'Video' : 'Audio'}
+                    </span>
+                </div>`).join('')}
+            </div>`;
+    } else {
+        document.getElementById('tab-sessions').innerHTML = `
+            <div class="tl-empty">
+                <i class="fas fa-calendar-xmark"></i>
+                <p>No session history available for this user.</p>
+            </div>`;
+    }
+
+    /* Tabs */
+    document.querySelectorAll('.detail-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + activeTab));
+
+    /* Footer */
+    const isSusp = u.status === 'suspended';
+    document.getElementById('dFooter').innerHTML = `
+        <button class="df-btn df-close" onclick="closeDetail()">Close</button>
+        <button class="df-btn df-message" onclick="showToast('Message feature coming soon.')">
+            <i class="fas fa-envelope" style="font-size:.7rem;"></i> Message
+        </button>
+        ${isSusp
+            ? `<button class="df-btn df-unsuspend" onclick="toggleSuspend(${u.id})"><i class="fas fa-check" style="font-size:.7rem;"></i> Unsuspend</button>`
+            : `<button class="df-btn df-suspend"   onclick="toggleSuspend(${u.id})"><i class="fas fa-ban"   style="font-size:.7rem;"></i> Suspend</button>`
+        }
+        <button class="df-btn df-delete" onclick="deleteUser(${u.id})"><i class="fas fa-trash-alt" style="font-size:.7rem;"></i> Delete</button>`;
+}
+
+/* Generic fallback activity for users without custom data */
+function generateGenericActivity(u) {
+    const isTherapist = u.role === 'therapist';
+    const base = [
+        { dotClass:'tdot-green',  icon:'fas fa-sign-in-alt',   event:'Last login',          detail:'Logged in from ' + u.city,               detailClass:'', tag:'ttag-system', tagLabel:'System',  time:'Today' },
+        { dotClass:'tdot-blue',   icon:'fas fa-eye',            event:'Profile reviewed',    detail:'Admin team viewed this profile',          detailClass:'', tag:'ttag-admin',  tagLabel:'Admin',   time:'2 days ago' },
+        { dotClass:'tdot-purple', icon:'fas fa-calendar-check', event:`Session #${u.sessions} completed`, detail: isTherapist ? `Session with recent patient` : `Session with assigned therapist`, detailClass:'', tag: isTherapist ? 'ttag-patient' : 'ttag-patient', tagLabel:'Session', time:'3 days ago' },
+        { dotClass:'tdot-gold',   icon:'fas fa-user-plus',      event:'Account created',     detail:'Registered on the RAHA platform',         detailClass:'gold', tag:'ttag-system', tagLabel:'System', time: u.joined },
+    ];
+    if (u.status === 'suspended') {
+        base.unshift({ dotClass:'tdot-red', icon:'fas fa-ban', event:'Account suspended', detail:'Suspended by admin team', detailClass:'red', tag:'ttag-admin', tagLabel:'Admin', time:'1 month ago' });
+    }
+    if (u.status === 'inactive') {
+        base.unshift({ dotClass:'tdot-gray', icon:'fas fa-moon', event:'Account marked inactive', detail:'No login for 3+ weeks', detailClass:'', tag:'ttag-system', tagLabel:'System', time:'3 weeks ago' });
+    }
+    return base;
+}
+
+/* ═══════════════════════════════════════
+   TAB SWITCHING (drawer)
+═══════════════════════════════════════ */
+document.getElementById('detailTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.detail-tab');
+    if (!btn) return;
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.detail-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + activeTab));
+});
+
+/* Close on backdrop */
+document.getElementById('detailOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('detailOverlay')) closeDetail();
+});
+
+/* ═══════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════ */
+function toggleSuspend(id) {
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+    const action = u.status === 'suspended' ? 'unsuspend' : 'suspend';
+    if (!confirm(`${capitalize(action)} ${u.name}?`)) return;
+    u.status = u.status === 'suspended' ? 'active' : 'suspended';
+
+    /* Add to activity feed */
+    ALL_ACTIVITY.unshift({
+        type:'admin', icon:'fas fa-ban', iconClass: action==='suspend' ? 'aicon-red' : 'aicon-green',
+        text: `Admin ${action}ed <strong>${u.name}</strong>`,
+        tag: 'admin', tagLabel: 'Admin', time: 'Just now'
+    });
+    renderGlobalFeed();
+
+    updateStats();
+    renderList();
+    if (selectedUser && selectedUser.id === id) { selectedUser = u; buildDetail(); }
+    showToast(`${u.name} ${action}ed.`, action === 'suspend');
+}
+
+function deleteUser(id) {
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+    if (!confirm(`Permanently delete ${u.name}?\nThis action cannot be undone.`)) return;
+    users = users.filter(x => x.id !== id);
+
+    ALL_ACTIVITY.unshift({
+        type:'admin', icon:'fas fa-user-times', iconClass:'aicon-red',
+        text: `Admin deleted account for <strong>${u.name}</strong>`,
+        tag: 'admin', tagLabel: 'Admin', time: 'Just now'
+    });
+    renderGlobalFeed();
+
+    if (selectedUser && selectedUser.id === id) closeDetail();
+    updateStats();
+    renderList();
+    showToast(`${u.name} deleted.`, true);
+}
+
+/* ═══════════════════════════════════════
+   STATS
+═══════════════════════════════════════ */
+function updateStats() {
+    document.getElementById('statTotal').textContent      = users.length;
+    document.getElementById('statPatients').textContent   = users.filter(u => u.role === 'patient').length;
+    document.getElementById('statTherapists').textContent = users.filter(u => u.role === 'therapist').length;
+    document.getElementById('statSuspended').textContent  = users.filter(u => u.status === 'suspended').length;
+}
+
+/* ═══════════════════════════════════════
+   FILTER EVENTS
+═══════════════════════════════════════ */
+document.getElementById('roleTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.role-tab');
+    if (!btn) return;
+    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    roleFilter  = btn.dataset.role;
+    currentPage = 1;
+    renderList();
+});
+
+document.getElementById('statusFilter').addEventListener('change', e => {
+    statusFilter = e.target.value;
+    currentPage  = 1;
+    renderList();
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    currentPage = 1;
+    renderList();
+});
+
+/* ═══════════════════════════════════════
+   MOBILE SIDEBAR
+═══════════════════════════════════════ */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('i').className = isError ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('is-error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ═══════════════════════════════════════
+   UTIL
+═══════════════════════════════════════ */
+function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+updateStats();
+renderList();
+renderGlobalFeed();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

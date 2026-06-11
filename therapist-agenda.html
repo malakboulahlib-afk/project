@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | My Agenda</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #F7F4EE;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.10);
+            --border-mid:  rgba(74,112,67,0.18);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --red:         #c0392b;
+            --red-pale:    #fdecea;
+            --sidebar-w:   240px;
+            --radius:      12px;
+            --radius-lg:   18px;
+            --shadow-sm:   0 1px 8px rgba(26,37,24,0.05);
+            --shadow-md:   0 6px 24px rgba(26,37,24,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; margin-bottom: 1.75rem; }
+        .sidebar-logo-icon { width: 32px; height: 32px; background: var(--green); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.88rem; }
+        .sidebar-logo-text { font-family: 'DM Serif Display', serif; font-size: 1.35rem; color: var(--green); letter-spacing: -0.02em; }
+
+        .user-pill { display: flex; align-items: center; gap: 9px; padding: 0.65rem 0.85rem; background: var(--green-pale); border-radius: 12px; margin-bottom: 1.5rem; }
+        .user-avatar { width: 34px; height: 34px; background: var(--green); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.78rem; font-weight: 600; flex-shrink: 0; }
+        .user-info h4 { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+        .user-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .nav-section-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); padding: 0 0.5rem; margin-bottom: 0.35rem; margin-top: 0.5rem; }
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 8px; padding: 0.58rem 0.8rem; border-radius: 10px; text-decoration: none; color: var(--text-mid); font-size: 0.82rem; font-weight: 500; transition: all 0.18s; }
+        .nav-item i { width: 16px; font-size: 0.85rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+        .nav-badge { margin-left: auto; background: var(--gold); color: white; font-size: 0.58rem; font-weight: 700; padding: 2px 6px; border-radius: 20px; }
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.25); }
+        .nav-divider { height: 1px; background: var(--border); margin: 0.6rem 0; }
+        .sidebar-footer { padding-top: 0.85rem; border-top: 1px solid var(--border); }
+
+        /* ── MAIN ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1.1rem 1.5rem; gap: 1rem;
+            background: var(--bg-card); border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 0.85rem; }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.1rem; color: var(--text); cursor: pointer; }
+        .page-title h1 { font-family: 'DM Serif Display', serif; font-size: 1.35rem; color: var(--text); letter-spacing: -0.02em; }
+        .page-title p { font-size: 0.74rem; color: var(--text-muted); margin-top: 1px; }
+
+        .topbar-right { display: flex; align-items: center; gap: 0.5rem; }
+
+        /* View toggle */
+        .view-toggle { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+        .view-btn { padding: 0.38rem 0.75rem; border-radius: 7px; font-size: 0.74rem; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--text-muted); font-family: inherit; transition: all 0.15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+        .view-btn i { font-size: 0.72rem; }
+        .view-btn.active { background: var(--green); color: white; font-weight: 600; }
+        .view-btn:not(.active):hover { color: var(--green); }
+
+        /* Nav buttons */
+        .nav-arrow { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border-mid); background: var(--bg-card); color: var(--text-mid); cursor: pointer; font-size: 0.68rem; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+        .nav-arrow:hover { background: var(--green-pale); color: var(--green); }
+
+        .period-label { font-size: 0.84rem; font-weight: 600; color: var(--text); min-width: 160px; text-align: center; }
+
+        .today-btn { padding: 0.38rem 0.85rem; border-radius: 7px; border: 1px solid var(--border-mid); background: var(--bg-card); font-size: 0.74rem; font-weight: 600; color: var(--green); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+        .today-btn:hover { background: var(--green-pale); }
+
+        /* ── CONTENT AREA ── */
+        .content-area { display: flex; flex: 1; overflow: hidden; }
+
+        /* ── SCHEDULE MAIN ── */
+        .schedule-main { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem 3rem; }
+
+        /* ── MONTH VIEW ── */
+        .month-view { display: none; }
+        .month-view.active { display: block; }
+
+        .month-grid-header {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 1px; margin-bottom: 4px;
+        }
+
+        .month-day-name { text-align: center; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 0.4rem 0; }
+
+        .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+
+        .month-cell {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.5rem;
+            min-height: 90px; cursor: pointer; transition: all 0.15s;
+            position: relative;
+        }
+
+        .month-cell:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); }
+        .month-cell.today { border-color: var(--green); }
+        .month-cell.today .mc-num { background: var(--green); color: white; }
+        .month-cell.selected { background: var(--green-pale); border-color: var(--border-mid); }
+        .month-cell.other-month { opacity: 0.38; pointer-events: none; }
+        .month-cell.has-sessions { background: var(--bg-card); }
+
+        .mc-num {
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 600; color: var(--text);
+            margin-bottom: 4px; flex-shrink: 0;
+        }
+
+        .mc-sessions { display: flex; flex-direction: column; gap: 2px; }
+
+        .mc-session-chip {
+            font-size: 0.62rem; font-weight: 600;
+            padding: 2px 5px; border-radius: 4px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            cursor: pointer;
+        }
+
+        .chip-video { background: var(--green-pale); color: var(--green); }
+        .chip-audio { background: var(--gold-pale); color: #7a6030; }
+        .chip-pending { background: rgba(188,158,108,0.15); color: #8a6020; }
+
+        .mc-more { font-size: 0.6rem; color: var(--text-muted); margin-top: 1px; }
+
+        /* ── WEEK VIEW ── */
+        .week-view { display: none; }
+        .week-view.active { display: block; }
+
+        .week-header-grid {
+            display: grid; grid-template-columns: 48px repeat(7, 1fr);
+            gap: 3px; margin-bottom: 4px; padding-right: 4px;
+        }
+
+        .week-day-header { text-align: center; padding: 0.5rem 0.25rem; border-radius: 8px; cursor: pointer; transition: background 0.15s; }
+        .week-day-header:hover { background: var(--green-pale); }
+        .week-day-header.today .wdh-num { background: var(--green); color: white; }
+        .week-day-header.selected { background: var(--green-pale); }
+
+        .wdh-name { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 3px; }
+        .wdh-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 600; color: var(--text); margin: 0 auto; }
+
+        .week-body { display: grid; grid-template-columns: 48px repeat(7, 1fr); gap: 3px; }
+
+        .week-time-col { display: flex; flex-direction: column; }
+
+        .week-time-label { height: 52px; display: flex; align-items: flex-start; justify-content: flex-end; padding-right: 8px; padding-top: 4px; font-size: 0.66rem; color: var(--text-muted); font-weight: 500; }
+
+        .week-day-col { border-left: 1px solid var(--border); position: relative; }
+
+        .week-slot {
+            height: 52px; border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .week-event {
+            position: absolute; left: 2px; right: 2px; top: 3px;
+            border-radius: 7px; padding: 3px 6px;
+            cursor: pointer; transition: all 0.15s; z-index: 1;
+        }
+
+        .week-event:hover { filter: brightness(0.94); transform: scale(1.01); }
+        .week-event.ev-video   { background: var(--green-pale); border-left: 3px solid var(--green); }
+        .week-event.ev-audio   { background: var(--gold-pale); border-left: 3px solid var(--gold); }
+        .week-event.ev-pending { background: rgba(188,158,108,0.18); border-left: 3px solid var(--gold); }
+        .week-event.ev-now     { background: var(--green-pale); border-left: 3px solid #4ade80; }
+
+        .ev-name { font-size: 0.68rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ev-time { font-size: 0.6rem; color: var(--text-muted); }
+
+        /* ── SIDE PANEL ── */
+        .side-panel {
+            width: 230px; flex-shrink: 0;
+            border-left: 1px solid var(--border);
+            background: var(--bg);
+            display: flex; flex-direction: column;
+            overflow-y: auto; padding: 1rem;
+            gap: 0.85rem;
+        }
+
+        .panel-block {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+        }
+
+        .pb-head { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+        .pb-title { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+        /* Mini month calendar */
+        .mini-cal-grid-head { display: grid; grid-template-columns: repeat(7,1fr); padding: 0.35rem 0.6rem 0.2rem; }
+        .mini-day-name { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; text-align: center; color: var(--text-muted); }
+        .mini-cal-grid { display: grid; grid-template-columns: repeat(7,1fr); padding: 0 0.5rem 0.6rem; gap: 1px; }
+
+        .mini-day {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; border-radius: 50%; cursor: pointer; transition: all 0.13s;
+            color: var(--text);
+        }
+
+        .mini-day:hover { background: var(--green-pale); color: var(--green); }
+        .mini-day.today { background: var(--green); color: white; font-weight: 700; }
+        .mini-day.selected:not(.today) { background: var(--green-pale); color: var(--green); font-weight: 600; }
+        .mini-day.other { color: var(--text-muted); opacity: 0.4; }
+        .mini-day.has-dot { position: relative; }
+        .mini-day.has-dot::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: var(--gold); }
+        .mini-day.today.has-dot::after { background: rgba(255,255,255,0.8); }
+
+        .mini-cal-month-nav { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem 0.3rem; }
+        .mini-month-label { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+        .mini-nav-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 0.65rem; padding: 3px 5px; border-radius: 5px; transition: all 0.13s; }
+        .mini-nav-btn:hover { background: var(--green-pale); color: var(--green); }
+
+        /* Stats */
+        .panel-stats { padding: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .ps-item { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 0.5rem 0.6rem; }
+        .ps-val { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: var(--text); line-height: 1; margin-bottom: 2px; }
+        .ps-lbl { font-size: 0.58rem; color: var(--text-muted); }
+
+        /* Upcoming */
+        .upcoming-list { padding: 0.4rem 0.5rem 0.6rem; display: flex; flex-direction: column; gap: 2px; }
+        .uc-item { display: flex; align-items: center; gap: 7px; padding: 0.48rem 0.6rem; border-radius: 8px; cursor: pointer; transition: background 0.13s; }
+        .uc-item:hover { background: var(--green-pale); }
+        .uc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-light); flex-shrink: 0; }
+        .uc-dot.pending { background: var(--gold); }
+        .uc-info { flex: 1; min-width: 0; }
+        .uc-name { font-size: 0.73rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .uc-time { font-size: 0.62rem; color: var(--text-muted); }
+
+        /* Quick links */
+        .ql-list { padding: 0.4rem 0.5rem 0.6rem; display: flex; flex-direction: column; gap: 1px; }
+        .ql-item { display: flex; align-items: center; gap: 7px; padding: 0.5rem 0.6rem; border-radius: 8px; text-decoration: none; color: var(--text-mid); font-size: 0.74rem; font-weight: 500; cursor: pointer; border: none; background: none; font-family: inherit; transition: all 0.13s; width: 100%; }
+        .ql-item:hover { background: var(--green-pale); color: var(--green); }
+        .ql-item i { font-size: 0.78rem; color: var(--green-light); width: 14px; }
+
+        /* ── MODAL ── */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(26,37,24,0.3); backdrop-filter: blur(5px); z-index: 400; display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--bg-card); border-radius: var(--radius-lg); width: 100%; max-width: 360px; overflow: hidden; animation: popIn 0.22s cubic-bezier(.34,1.4,.64,1) both; }
+        @keyframes popIn { from { opacity:0; transform:scale(0.93); } to { opacity:1; transform:scale(1); } }
+        .modal-head { padding: 1rem 1.15rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-head h3 { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+        .modal-close { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: none; cursor: pointer; font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+        .modal-close:hover { background: var(--red-pale); color: var(--red); }
+        .modal-body { padding: 1.1rem 1.15rem; }
+        .modal-pat-row { display: flex; align-items: center; gap: 9px; padding: 0.75rem 0.9rem; background: var(--green-pale); border-radius: var(--radius); margin-bottom: 0.9rem; }
+        .modal-ava { width: 36px; height: 36px; border-radius: 9px; background: white; display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 0.88rem; color: var(--green); }
+        .modal-pat-info h4 { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+        .modal-pat-info p { font-size: 0.68rem; color: var(--text-muted); margin-top: 1px; }
+        .modal-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.78rem; }
+        .modal-row:last-of-type { border-bottom: none; }
+        .modal-dl { color: var(--text-muted); }
+        .modal-dv { font-weight: 500; color: var(--text); }
+        .modal-actions { display: flex; gap: 7px; margin-top: 1rem; }
+        .modal-btn { flex: 1; padding: 0.6rem; border-radius: 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer; border: none; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; transition: all 0.15s; }
+        .mbtn-primary { background: var(--green); color: white; }
+        .mbtn-primary:hover { background: var(--green-mid); }
+        .mbtn-ghost { background: var(--bg); color: var(--text-mid); border: 1px solid var(--border-mid); }
+        .mbtn-ghost:hover { background: var(--green-pale); color: var(--green); }
+        .mbtn-gold { background: var(--gold); color: white; }
+
+        /* ── TOAST ── */
+        .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--text); color: white; padding: 0.6rem 1.1rem; border-radius: 40px; font-size: 0.76rem; font-weight: 500; z-index: 1000; transition: transform 0.3s cubic-bezier(.34,1.4,.64,1); display: flex; align-items: center; gap: 6px; pointer-events: none; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1080px) { .side-panel { width: 200px; } }
+        @media (max-width: 900px) { .side-panel { display: none; } }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .mobile-menu-btn { display: block; }
+        }
+        @media (max-width: 640px) {
+            .period-label { min-width: 120px; font-size: 0.78rem; }
+            .week-body { grid-template-columns: 40px repeat(7, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+    <div class="user-pill">
+        <div class="user-avatar">--</div>
+        <div class="user-info">
+            <h4>Loading…</h4>
+            <span>Clinical Psychologist</span>
+        </div>
+    </div>
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html"      class="nav-item"><i class="fas fa-home"></i> Overview</a>
+        <a href="therapist-agenda.html"        class="nav-item active"><i class="fas fa-calendar-alt"></i> My Agenda</a>
+        <a href="therapist-patients.html"      class="nav-item"><i class="fas fa-users"></i> My Patients</a>
+        <a href="therapist-session-notes.html" class="nav-item"><i class="fas fa-pen-nib"></i> Session Notes</a>
+        <a href="therapist-revenue.html"       class="nav-item"><i class="fas fa-chart-simple"></i> Revenue</a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile-settings.html" class="nav-item"><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+        <a href="therapist-renew-sub.html"    class="nav-item "><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html"                 class="nav-item"><i class="fas fa-circle-question"></i> Help Center</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;"><i class="fas fa-arrow-right-from-bracket"></i> Log Out</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="page-title">
+                <h1>My Agenda</h1>
+                <p id="topbarSub">May – July 2026</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="view-toggle">
+                <button class="view-btn active" id="btnMonth" onclick="switchView('month')"><i class="fas fa-calendar"></i> Month</button>
+                <button class="view-btn" id="btnWeek" onclick="switchView('week')"><i class="fas fa-calendar-week"></i> Week</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:3px;margin-left:6px;">
+                <button class="nav-arrow" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+                <span class="period-label" id="periodLabel">—</span>
+                <button class="nav-arrow" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <button class="today-btn" id="todayBtn">Today</button>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-area">
+
+        <!-- SCHEDULE MAIN -->
+        <div class="schedule-main">
+
+            <!-- MONTH VIEW -->
+            <div class="month-view active" id="monthView">
+                <div class="month-grid-header" id="monthGridHeader"></div>
+                <div class="month-grid" id="monthGrid"></div>
+            </div>
+
+            <!-- WEEK VIEW -->
+            <div class="week-view" id="weekView">
+                <div class="week-header-grid" id="weekHeaderGrid"></div>
+                <div class="week-body" id="weekBody"></div>
+            </div>
+
+        </div>
+
+        <!-- SIDE PANEL -->
+        <div class="side-panel">
+
+            <!-- Mini calendar -->
+            <div class="panel-block">
+                <div class="mini-cal-month-nav">
+                    <button class="mini-nav-btn" id="miniPrev"><i class="fas fa-chevron-left"></i></button>
+                    <span class="mini-month-label" id="miniMonthLabel">—</span>
+                    <button class="mini-nav-btn" id="miniNext"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="mini-cal-grid-head" id="miniDayNames"></div>
+                <div class="mini-cal-grid" id="miniCalGrid"></div>
+            </div>
+
+            <!-- Month stats -->
+            <div class="panel-block">
+                <div class="pb-head"><div class="pb-title" id="statBlockTitle">This month</div></div>
+                <div class="panel-stats">
+                    <div class="ps-item"><div class="ps-val" id="statSessions">—</div><div class="ps-lbl">Sessions</div></div>
+                    <div class="ps-item"><div class="ps-val" id="statPatients">—</div><div class="ps-lbl">Patients</div></div>
+                    <div class="ps-item"><div class="ps-val" id="statPending">—</div><div class="ps-lbl">Pending</div></div>
+                    <div class="ps-item"><div class="ps-val" id="statHours">—</div><div class="ps-lbl">Hours</div></div>
+                </div>
+            </div>
+
+            <!-- Upcoming -->
+            <div class="panel-block">
+                <div class="pb-head"><div class="pb-title">Upcoming sessions</div></div>
+                <div class="upcoming-list" id="upcomingList"></div>
+            </div>
+
+            <!-- Quick links -->
+            <div class="panel-block">
+                <div class="pb-head"><div class="pb-title">Quick actions</div></div>
+                <div class="ql-list">
+                    <a href="therapistlobby.html"          class="ql-item"><i class="fas fa-video"></i> Join current session</a>
+                    <a href="therapist-session-notes.html" class="ql-item"><i class="fas fa-pen-nib"></i> Write a note</a>
+                    <a href="therapist-patients.html"      class="ql-item"><i class="fas fa-users"></i> All patients</a>
+                    <a href="therapist-revenue.html"       class="ql-item"><i class="fas fa-chart-simple"></i> Revenue</a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- SESSION MODAL -->
+<div class="modal-overlay" id="sessionModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>Session Details</h3>
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+
+<script>
+/* ═══════════════════════════════════════
+   DENSE SESSION DATA — May, June, July 2026
+═══════════════════════════════════════ */
+const SESSIONS = [
+    /* ── MAY 2026 ── */
+    { id:1,  init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',   date:'2026-05-05', time:'10:00', type:'video',  status:'confirmed' },
+    { id:2,  init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-05-05', time:'14:00', type:'video',  status:'confirmed' },
+    { id:3,  init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-05-06', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:4,  init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-05-07', time:'11:00', type:'video',  status:'confirmed' },
+    { id:5,  init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-05-08', time:'15:00', type:'audio',  status:'confirmed' },
+    { id:6,  init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-05-10', time:'10:00', type:'video',  status:'confirmed' },
+    { id:7,  init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-05-10', time:'14:00', type:'video',  status:'confirmed' },
+    { id:8,  init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-05-12', time:'09:30', type:'video',  status:'confirmed' },
+    { id:9,  init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-05-12', time:'13:00', type:'video',  status:'confirmed' },
+    { id:10, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-05-13', time:'11:30', type:'audio',  status:'confirmed' },
+    { id:11, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-05-13', time:'16:00', type:'audio',  status:'confirmed' },
+    { id:12, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-05-14', time:'10:00', type:'video',  status:'confirmed' },
+    { id:13, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-05-14', time:'14:30', type:'video',  status:'pending'   },
+    { id:14, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-05-17', time:'10:00', type:'video',  status:'confirmed' },
+    { id:15, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-05-17', time:'14:00', type:'video',  status:'confirmed' },
+    { id:16, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-05-19', time:'09:30', type:'video',  status:'confirmed' },
+    { id:17, init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-05-19', time:'13:00', type:'video',  status:'confirmed' },
+    { id:18, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-05-20', time:'11:00', type:'audio',  status:'confirmed' },
+    { id:19, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-05-21', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:20, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-05-21', time:'14:00', type:'video',  status:'confirmed' },
+    { id:21, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-05-22', time:'10:00', type:'video',  status:'confirmed' },
+    { id:22, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-05-22', time:'15:00', type:'audio',  status:'confirmed' },
+    { id:23, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-05-24', time:'10:00', type:'video',  status:'confirmed' },
+    { id:24, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-05-26', time:'09:30', type:'video',  status:'confirmed' },
+    { id:25, init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-05-26', time:'13:00', type:'video',  status:'pending'   },
+    { id:26, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-05-28', time:'10:00', type:'video',  status:'confirmed' },
+    { id:27, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-05-28', time:'14:00', type:'audio',  status:'confirmed' },
+    { id:28, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-05-29', time:'11:00', type:'audio',  status:'confirmed' },
+    { id:29, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-05-29', time:'15:30', type:'video',  status:'confirmed' },
+    /* ── JUNE 2026 ── */
+    { id:30, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-06-02', time:'10:00', type:'video',  status:'confirmed' },
+    { id:31, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-06-02', time:'14:00', type:'video',  status:'confirmed' },
+    { id:32, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-06-03', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:33, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-06-04', time:'09:30', type:'video',  status:'confirmed' },
+    { id:34, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-06-04', time:'15:00', type:'audio',  status:'pending'   },
+    { id:35, init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-06-05', time:'13:00', type:'video',  status:'confirmed' },
+    { id:36, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-06-09', time:'10:00', type:'video',  status:'confirmed' },
+    { id:37, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-06-09', time:'11:30', type:'video',  status:'confirmed' },
+    { id:38, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-06-10', time:'14:00', type:'video',  status:'confirmed' },
+    { id:39, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-06-11', time:'11:00', type:'audio',  status:'confirmed' },
+    { id:40, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-06-12', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:41, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-06-16', time:'09:30', type:'video',  status:'confirmed' },
+    { id:42, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-06-16', time:'14:00', type:'video',  status:'confirmed' },
+    { id:43, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-06-17', time:'10:00', type:'video',  status:'confirmed' },
+    { id:44, init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-06-18', time:'13:00', type:'video',  status:'confirmed' },
+    { id:45, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-06-19', time:'10:00', type:'video',  status:'pending'   },
+    { id:46, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-06-23', time:'14:00', type:'video',  status:'confirmed' },
+    { id:47, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-06-24', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:48, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-06-25', time:'10:00', type:'video',  status:'confirmed' },
+    { id:49, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-06-26', time:'11:00', type:'audio',  status:'confirmed' },
+    { id:50, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-06-30', time:'09:30', type:'video',  status:'confirmed' },
+    /* ── JULY 2026 ── */
+    { id:51, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-07-02', time:'10:00', type:'video',  status:'confirmed' },
+    { id:52, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-07-02', time:'15:00', type:'audio',  status:'confirmed' },
+    { id:53, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-07-07', time:'14:00', type:'video',  status:'confirmed' },
+    { id:54, init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-07-07', time:'13:00', type:'video',  status:'confirmed' },
+    { id:55, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-07-08', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:56, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-07-09', time:'10:00', type:'video',  status:'pending'   },
+    { id:57, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-07-10', time:'09:30', type:'video',  status:'confirmed' },
+    { id:58, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-07-14', time:'10:00', type:'video',  status:'confirmed' },
+    { id:59, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-07-14', time:'11:00', type:'audio',  status:'confirmed' },
+    { id:60, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-07-15', time:'14:00', type:'video',  status:'confirmed' },
+    { id:61, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-07-16', time:'15:00', type:'audio',  status:'confirmed' },
+    { id:62, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-07-17', time:'09:00', type:'audio',  status:'confirmed' },
+    { id:63, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-07-21', time:'10:00', type:'video',  status:'confirmed' },
+    { id:64, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-07-21', time:'09:30', type:'video',  status:'confirmed' },
+    { id:65, init:'NF', patient:'Nadia Ferhat',     cond:'Panic Disorder',      date:'2026-07-22', time:'13:00', type:'video',  status:'confirmed' },
+    { id:66, init:'YD', patient:'Youssef Djebbari', cond:'Trauma Recovery',     date:'2026-07-23', time:'10:00', type:'video',  status:'confirmed' },
+    { id:67, init:'LK', patient:'Leila Khelifa',    cond:'Depression',          date:'2026-07-24', time:'14:00', type:'video',  status:'confirmed' },
+    { id:68, init:'RB', patient:'Rachid Belkacem',  cond:'Relationship Issues', date:'2026-07-28', time:'11:00', type:'audio',  status:'confirmed' },
+    { id:69, init:'SM', patient:'Sarah Moussaoui',  cond:'Stress Management',   date:'2026-07-28', time:'14:00', type:'audio',  status:'confirmed' },
+    { id:70, init:'MA', patient:'Mohammed Amrani',  cond:'Anxiety & Stress',    date:'2026-07-29', time:'10:00', type:'video',  status:'confirmed' },
+    { id:71, init:'AL', patient:'Amina Lounis',     cond:'Self-Esteem',         date:'2026-07-30', time:'15:00', type:'video',  status:'pending'   },
+    { id:72, init:'KB', patient:'Karim Benaissa',   cond:'Burnout',             date:'2026-07-31', time:'09:30', type:'video',  status:'confirmed' },
+];
+
+const MONTHS_FULL  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAY_NAMES    = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAY_FULL     = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// TIME_SLOTS and working days — set dynamically from therapist profile
+let TIME_SLOTS    = ['09:00','09:30','10:00','10:30','11:00','11:30','12:00','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30'];
+let WORKING_DAYS  = new Set([1,2,3,4,5]); // Mon–Fri by default (0=Sun…6=Sat)
+
+/* ═══════════════════════════
+   STATE
+═══════════════════════════ */
+let sessions   = JSON.parse(JSON.stringify(SESSIONS));
+let currentView = 'month';
+const today    = new Date(); today.setHours(0,0,0,0);
+let viewYear   = today.getFullYear();
+let viewMonth  = today.getMonth();
+let weekStart  = getMonday(today);
+let selectedDate = new Date(today);
+let miniYear   = viewYear;
+let miniMonth  = viewMonth;
+
+/* ═══════════════════════════
+   HELPERS
+═══════════════════════════ */
+function toDs(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getMonday(d) {
+    const copy = new Date(d); copy.setHours(0,0,0,0);
+    const day  = copy.getDay();
+    copy.setDate(copy.getDate() + (day === 0 ? -6 : 1 - day));
+    return copy;
+}
+
+function sessionsForDate(ds) {
+    return sessions.filter(s => s.date === ds).sort((a,b) => a.time.localeCompare(b.time));
+}
+
+function sessionsForMonth(y, m) {
+    const prefix = `${y}-${String(m+1).padStart(2,'0')}`;
+    return sessions.filter(s => s.date.startsWith(prefix));
+}
+
+function fmtTime(t) {
+    const [h, m] = t.split(':').map(Number);
+    return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+}
+
+function isToday(d) { return toDs(d) === toDs(today); }
+
+/* ═══════════════════════════
+   SWITCH VIEW
+═══════════════════════════ */
+function switchView(v) {
+    currentView = v;
+    document.getElementById('monthView').classList.toggle('active', v === 'month');
+    document.getElementById('weekView').classList.toggle('active', v === 'week');
+    document.getElementById('btnMonth').classList.toggle('active', v === 'month');
+    document.getElementById('btnWeek').classList.toggle('active', v === 'week');
+    renderAll();
+}
+
+/* ═══════════════════════════
+   MONTH VIEW
+═══════════════════════════ */
+function renderMonthView() {
+    const y = viewYear, m = viewMonth;
+    document.getElementById('periodLabel').textContent = `${MONTHS_FULL[m]} ${y}`;
+
+    const header = document.getElementById('monthGridHeader');
+    header.innerHTML = DAY_NAMES.map(d => `<div class="month-day-name">${d}</div>`).join('');
+
+    const firstDay = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const daysInPrevMonth = new Date(y, m, 0).getDate();
+
+    const grid = document.getElementById('monthGrid');
+    let html = '';
+
+    // Leading days from prev month
+    for (let i = firstDay - 1; i >= 0; i--) {
+        const d = daysInPrevMonth - i;
+        html += `<div class="month-cell other-month"><div class="mc-num">${d}</div></div>`;
+    }
+
+    // Days of current month
+    for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(y, m, d);
+        const ds   = toDs(date);
+        const dayS = sessionsForDate(ds);
+        const isTd   = isToday(date);
+        const isSel  = ds === toDs(selectedDate);
+        const isWork = WORKING_DAYS.has(date.getDay());
+
+        let chips = '';
+        const show = dayS.slice(0, 3);
+        show.forEach(s => {
+            const cls = s.status === 'pending' ? 'chip-pending' : s.type === 'video' ? 'chip-video' : 'chip-audio';
+            chips += `<div class="mc-session-chip ${cls}" onclick="event.stopPropagation();openModal(${s.id})">${s.init} ${fmtTime(s.time)}</div>`;
+        });
+        if (dayS.length > 3) chips += `<div class="mc-more">+${dayS.length - 3} more</div>`;
+
+        html += `<div class="month-cell ${!isWork?'non-working':''} ${isTd?'today':''} ${isSel&&!isTd?'selected':''} ${dayS.length?'has-sessions':''}"
+                      onclick="selectDate('${ds}')">
+                    <div class="mc-num">${d}</div>
+                    <div class="mc-sessions">${chips}</div>
+                 </div>`;
+    }
+
+    // Trailing days
+    const total = firstDay + daysInMonth;
+    const trailing = total % 7 === 0 ? 0 : 7 - (total % 7);
+    for (let d = 1; d <= trailing; d++) {
+        html += `<div class="month-cell other-month"><div class="mc-num">${d}</div></div>`;
+    }
+
+    grid.innerHTML = html;
+    updateStats(y, m);
+}
+
+/* ═══════════════════════════
+   WEEK VIEW
+═══════════════════════════ */
+function renderWeekView() {
+    const days = Array.from({length:7}, (_,i) => { const d = new Date(weekStart); d.setDate(weekStart.getDate()+i); return d; });
+    const start = days[0], end = days[6];
+    const sMs = MONTHS_SHORT[start.getMonth()], eMs = MONTHS_SHORT[end.getMonth()];
+    document.getElementById('periodLabel').textContent =
+        start.getMonth() === end.getMonth()
+        ? `${sMs} ${start.getDate()}–${end.getDate()}, ${start.getFullYear()}`
+        : `${sMs} ${start.getDate()} – ${eMs} ${end.getDate()}, ${end.getFullYear()}`;
+
+    // Header
+    const headerGrid = document.getElementById('weekHeaderGrid');
+    headerGrid.innerHTML = '<div></div>' + days.map(d => {
+        const isTd = isToday(d);
+        const isSel = toDs(d) === toDs(selectedDate);
+        return `<div class="week-day-header ${isTd?'today':''} ${isSel&&!isTd?'selected':''}"
+                     onclick="selectDate('${toDs(d)}')">
+                    <div class="wdh-name">${DAY_NAMES[d.getDay()]}</div>
+                    <div class="wdh-num">${d.getDate()}</div>
+                </div>`;
+    }).join('');
+
+    // Body
+    const body = document.getElementById('weekBody');
+    let timeColHtml = '<div class="week-time-col">';
+    TIME_SLOTS.forEach(t => { timeColHtml += `<div class="week-time-label">${fmtTime(t)}</div>`; });
+    timeColHtml += '</div>';
+
+    const dayCols = days.map(d => {
+        const ds = toDs(d);
+        const daySessions = sessionsForDate(ds);
+        let slotsHtml = '';
+        TIME_SLOTS.forEach((slot, idx) => {
+            const sess = daySessions.find(s => s.time === slot);
+            if (sess) {
+                const evClass = sess.status === 'pending' ? 'ev-pending' : isToday(d) && idx === 1 ? 'ev-now' : sess.type === 'video' ? 'ev-video' : 'ev-audio';
+                slotsHtml += `<div class="week-slot">
+                    <div class="week-event ${evClass}" onclick="openModal(${sess.id})">
+                        <div class="ev-name">${sess.init} · ${sess.patient.split(' ')[0]}</div>
+                        <div class="ev-time">${fmtTime(slot)}</div>
+                    </div>
+                </div>`;
+            } else {
+                slotsHtml += `<div class="week-slot"></div>`;
+            }
+        });
+        return `<div class="week-day-col">${slotsHtml}</div>`;
+    }).join('');
+
+    body.innerHTML = timeColHtml + dayCols;
+
+    // Update stats for the week's month
+    updateStats(days[0].getFullYear(), days[0].getMonth());
+}
+
+/* ═══════════════════════════
+   SIDE PANEL STATS
+═══════════════════════════ */
+function updateStats(y, m) {
+    const monthSessions = sessionsForMonth(y, m);
+    const pending = monthSessions.filter(s => s.status === 'pending').length;
+    const patients = new Set(monthSessions.map(s => s.patient)).size;
+    document.getElementById('statBlockTitle').textContent = MONTHS_FULL[m];
+    document.getElementById('statSessions').textContent = monthSessions.length;
+    document.getElementById('statPatients').textContent = patients;
+    document.getElementById('statPending').textContent  = pending;
+    document.getElementById('statHours').textContent    = (monthSessions.length * 50 / 60).toFixed(0) + 'h';
+
+    // Upcoming
+    const todayStr = toDs(today);
+    const upcoming = sessions.filter(s => s.date >= todayStr && s.status === 'confirmed')
+        .sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
+    const ul = document.getElementById('upcomingList');
+    ul.innerHTML = upcoming.map(s => {
+        const d = new Date(s.date+'T00:00:00');
+        return `<div class="uc-item" onclick="openModal(${s.id})">
+            <div class="uc-dot ${s.status==='pending'?'pending':''}"></div>
+            <div class="uc-info">
+                <div class="uc-name">${s.patient}</div>
+                <div class="uc-time">${MONTHS_SHORT[d.getMonth()]} ${d.getDate()} · ${fmtTime(s.time)}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ═══════════════════════════
+   MINI CALENDAR
+═══════════════════════════ */
+function renderMiniCal() {
+    const y = miniYear, m = miniMonth;
+    document.getElementById('miniMonthLabel').textContent = `${MONTHS_SHORT[m]} ${y}`;
+
+    const nameEl = document.getElementById('miniDayNames');
+    nameEl.innerHTML = DAY_NAMES.map(d => `<div class="mini-day-name">${d[0]}</div>`).join('');
+
+    const firstDay = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const daysInPrev  = new Date(y, m, 0).getDate();
+
+    const grid = document.getElementById('miniCalGrid');
+    let html = '';
+
+    for (let i = firstDay-1; i >= 0; i--) {
+        html += `<div class="mini-day other">${daysInPrev - i}</div>`;
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(y, m, d);
+        const ds   = toDs(date);
+        const hasSess = sessionsForDate(ds).length > 0;
+        const isTd    = isToday(date);
+        const isSel   = ds === toDs(selectedDate);
+        html += `<div class="mini-day ${isTd?'today':''} ${isSel&&!isTd?'selected':''} ${hasSess?'has-dot':''}"
+                      onclick="selectDate('${ds}')">${d}</div>`;
+    }
+
+    const total = firstDay + daysInMonth;
+    const trailing = total % 7 === 0 ? 0 : 7 - (total % 7);
+    for (let d = 1; d <= trailing; d++) {
+        html += `<div class="mini-day other">${d}</div>`;
+    }
+    grid.innerHTML = html;
+}
+
+/* ═══════════════════════════
+   DATE SELECTION
+═══════════════════════════ */
+function selectDate(ds) {
+    selectedDate = new Date(ds+'T00:00:00');
+    // In week view, jump week to contain this date
+    if (currentView === 'week') {
+        weekStart = getMonday(selectedDate);
+    } else {
+        viewYear  = selectedDate.getFullYear();
+        viewMonth = selectedDate.getMonth();
+    }
+    miniYear  = selectedDate.getFullYear();
+    miniMonth = selectedDate.getMonth();
+    renderAll();
+}
+
+/* ═══════════════════════════
+   SESSION MODAL
+═══════════════════════════ */
+function openModal(id) {
+    const s = sessions.find(x => x.id === id);
+    if (!s) return;
+    const d = new Date(s.date+'T00:00:00');
+    const isPending = s.status === 'pending';
+
+    document.getElementById('modalBody').innerHTML = `
+        <div class="modal-pat-row">
+            <div class="modal-ava">${s.init}</div>
+            <div class="modal-pat-info">
+                <h4>${s.patient}</h4>
+                <p>${s.cond}</p>
+            </div>
+        </div>
+        <div class="modal-row"><span class="modal-dl">Date</span><span class="modal-dv">${DAY_FULL[d.getDay()]}, ${MONTHS_FULL[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</span></div>
+        <div class="modal-row"><span class="modal-dl">Time</span><span class="modal-dv">${fmtTime(s.time)}</span></div>
+        <div class="modal-row"><span class="modal-dl">Duration</span><span class="modal-dv">50 minutes</span></div>
+        <div class="modal-row"><span class="modal-dl">Format</span><span class="modal-dv">${s.type === 'video' ? '📹 Video' : '🎙️ Audio'}</span></div>
+        <div class="modal-row"><span class="modal-dl">Status</span>
+            <span class="modal-dv" style="color:${isPending?'var(--gold)':'var(--green)'}">
+                ${isPending ? '⏳ Pending' : '✓ Confirmed'}
+            </span>
+        </div>
+        <div class="modal-actions">
+            ${isPending
+                ? `<button class="modal-btn mbtn-gold" onclick="acceptSession(${s.id});closeModal()"><i class="fas fa-check" style="font-size:.6rem;"></i> Accept</button>`
+                : `<a href="therapistlobby.html" class="modal-btn mbtn-primary"><i class="fas fa-video" style="font-size:.6rem;"></i> Join session</a>`}
+            <a href="therapist-session-notes.html" class="modal-btn mbtn-ghost" onclick="closeModal()"><i class="fas fa-pen-nib" style="font-size:.6rem;"></i> Notes</a>
+        </div>`;
+
+    document.getElementById('sessionModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('sessionModal').classList.remove('open'); }
+
+document.getElementById('sessionModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('sessionModal')) closeModal();
+});
+
+function acceptSession(id) {
+    const s = sessions.find(x => x.id === id);
+    if (s) { s.status = 'confirmed'; renderAll(); showToast('Session confirmed — patient notified.'); }
+}
+
+/* ═══════════════════════════
+   NAVIGATION
+═══════════════════════════ */
+document.getElementById('prevBtn').addEventListener('click', () => {
+    if (currentView === 'month') {
+        viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        miniYear = viewYear; miniMonth = viewMonth;
+    } else {
+        weekStart.setDate(weekStart.getDate()-7);
+        miniYear = weekStart.getFullYear(); miniMonth = weekStart.getMonth();
+    }
+    renderAll();
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+    if (currentView === 'month') {
+        viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        miniYear = viewYear; miniMonth = viewMonth;
+    } else {
+        weekStart.setDate(weekStart.getDate()+7);
+        miniYear = weekStart.getFullYear(); miniMonth = weekStart.getMonth();
+    }
+    renderAll();
+});
+
+document.getElementById('todayBtn').addEventListener('click', () => {
+    selectedDate = new Date(today);
+    viewYear  = today.getFullYear();
+    viewMonth = today.getMonth();
+    weekStart = getMonday(today);
+    miniYear  = viewYear; miniMonth = viewMonth;
+    renderAll();
+});
+
+document.getElementById('miniPrev').addEventListener('click', () => {
+    miniMonth--; if (miniMonth < 0) { miniMonth = 11; miniYear--; }
+    renderMiniCal();
+});
+
+document.getElementById('miniNext').addEventListener('click', () => {
+    miniMonth++; if (miniMonth > 11) { miniMonth = 0; miniYear++; }
+    renderMiniCal();
+});
+
+/* ═══════════════════════════
+   TOAST
+═══════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ═══════════════════════════
+   MOBILE SIDEBAR
+═══════════════════════════ */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 && !sidebar.contains(e.target) && !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ═══════════════════════════
+   RENDER ALL
+═══════════════════════════ */
+function renderAll() {
+    if (currentView === 'month') renderMonthView();
+    else renderWeekView();
+    renderMiniCal();
+    document.getElementById('topbarSub').textContent = currentView === 'month'
+        ? `${MONTHS_FULL[viewMonth]} ${viewYear}`
+        : `Week of ${MONTHS_SHORT[weekStart.getMonth()]} ${weekStart.getDate()}, ${weekStart.getFullYear()}`;
+}
+
+
+const DAY_NAME_TO_NUM = {
+    sunday:0, monday:1, tuesday:2, wednesday:3,
+    thursday:4, friday:5, saturday:6
+};
+
+function parseHourRange(hoursStr) {
+    if (!hoursStr) return null;
+    const clean = hoursStr.replace(/[–—]/g, '-');
+    const parts  = clean.split('-').map(s => s.trim());
+    if (parts.length < 2) return null;
+    function toMinutes(str) {
+        str = str.toUpperCase().trim();
+        const isPM = str.includes('PM');
+        const isAM = str.includes('AM');
+        str = str.replace('AM','').replace('PM','').trim();
+        let [h, m] = str.split(':').map(Number);
+        if (isNaN(m)) m = 0;
+        if (isPM && h !== 12) h += 12;
+        if (isAM && h === 12) h = 0;
+        return h * 60 + m;
+    }
+    function toHHMM(totalMins) {
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+    }
+    const startMin = toMinutes(parts[0]);
+    const endMin   = toMinutes(parts[1]);
+    if (isNaN(startMin) || isNaN(endMin)) return null;
+    const slots = [];
+    for (let t = startMin; t < endMin; t += 30) slots.push(toHHMM(t));
+    return slots;
+}
+
+async function loadTherapistSchedule() {
+    try {
+        const res  = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) return;
+        const { user } = await res.json();
+        const profile  = user?.profile || {};
+
+        // Update working days
+        let days = profile.available_days;
+        if (typeof days === 'string') { try { days = JSON.parse(days); } catch { days = []; } }
+        if (Array.isArray(days) && days.length) {
+            WORKING_DAYS = new Set(
+                days.map(d => DAY_NAME_TO_NUM[d.toLowerCase()]).filter(n => n !== undefined)
+            );
+        }
+
+        // Update time slots from working hours
+        const slots = parseHourRange(profile.available_hours);
+        if (slots && slots.length) TIME_SLOTS = slots;
+
+    } catch { /* keep defaults */ }
+}
+
+// Show static data immediately, then update if API returns different schedule
+renderAll();
+loadTherapistSchedule().then(() => renderAll());
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

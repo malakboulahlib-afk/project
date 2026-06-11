@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Therapist Verifications</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════════
+           SIDEBAR
+        ═══════════════════════ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0; z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.4rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px; height: 36px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 1rem;
+        }
+
+        .sidebar-brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.45rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-tag {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--text-muted);
+            background: var(--green-pale);
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        /* Admin identity */
+        .admin-pill {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .admin-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .admin-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .admin-status {
+            margin-left: auto;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+        }
+
+        /* Nav groups */
+        .nav-group { padding: 0.9rem 1rem 0; }
+
+        .nav-group-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.58rem 0.85rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s ease; margin-bottom: 1px;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.88rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.58rem; font-weight: 700;
+            padding: 2px 6px; border-radius: 10px;
+            background: #ef4444; color: white;
+            min-width: 17px; text-align: center;
+        }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        /* Alert badge (amber) */
+        .nav-badge-amber { background: var(--gold); }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 0.75rem 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 4rem; }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 2rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em;
+        }
+
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* ── Stat strip ── */
+        .stat-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.1rem 1.3rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+
+        .stat-icon {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+        }
+
+        .icon-amber   { background: #fef3c7; color: #d97706; }
+        .icon-green   { background: var(--green-pale); color: var(--green); }
+        .icon-red     { background: #fdecea; color: #c0392b; }
+        .icon-blue    { background: #e8f4fd; color: #2563eb; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif; font-size: 1.8rem;
+            color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 2px;
+        }
+
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* ── Filter tabs ── */
+        .filter-row {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 1.25rem; flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 7px 18px; border-radius: 30px; font-size: 0.8rem;
+            font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-muted);
+            font-family: inherit; transition: all 0.2s ease; white-space: nowrap;
+        }
+
+        .filter-tab:hover { border-color: var(--green); color: var(--green); }
+
+        .filter-tab.active {
+            background: var(--green); color: white; border-color: var(--green);
+        }
+
+        .filter-count {
+            background: rgba(255,255,255,0.2); color: inherit;
+            font-size: 0.65rem; font-weight: 700; padding: 1px 6px;
+            border-radius: 10px; margin-left: 4px;
+        }
+
+        .filter-tab:not(.active) .filter-count {
+            background: var(--green-pale); color: var(--green);
+        }
+
+        .search-field {
+            margin-left: auto; display: flex; align-items: center; gap: 7px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 30px; padding: 0 0.85rem;
+            transition: border-color 0.2s; min-width: 200px;
+        }
+
+        .search-field:focus-within { border-color: var(--green-light); }
+        .search-field i { color: var(--text-muted); font-size: 0.8rem; }
+
+        .search-field input {
+            border: none; background: none; outline: none; padding: 0.55rem 0;
+            font-size: 0.82rem; color: var(--text); width: 100%; font-family: inherit;
+        }
+
+        /* ── Application list ── */
+        .app-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .app-row {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1rem 1.25rem;
+            display: flex; align-items: center; gap: 1rem;
+            transition: all 0.2s ease; cursor: pointer;
+        }
+
+        .app-row:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateX(3px); }
+
+        .app-row.selected { border-color: var(--green); background: var(--green-pale); }
+
+        /* Avatar */
+        .app-avatar {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.95rem; color: var(--green); flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .app-row.selected .app-avatar { background: var(--green); color: white; }
+
+        /* Info */
+        .app-info { flex: 1; min-width: 0; }
+
+        .app-name { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+
+        .app-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .app-spec { font-size: 0.72rem; color: var(--text-muted); }
+
+        .app-time {
+            font-size: 0.68rem; color: var(--text-muted);
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        /* Status pill */
+        .status-pill {
+            font-size: 0.65rem; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+        }
+
+        .s-pending  { background: #fef3c7; color: #d97706; }
+        .s-approved { background: var(--green-pale); color: var(--green); }
+        .s-rejected { background: #fdecea; color: #c0392b; }
+
+        /* Docs badge */
+        .docs-badge {
+            font-size: 0.68rem; font-weight: 500; color: var(--text-muted);
+            background: var(--bg); border: 1px solid var(--border);
+            padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .docs-badge i { font-size: 0.6rem; color: var(--green-light); }
+
+        /* Row actions */
+        .app-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+        .a-btn {
+            width: 32px; height: 32px; border-radius: 9px; border: none;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; transition: all 0.15s; font-family: inherit;
+        }
+
+        .a-view    { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); }
+        .a-view:hover    { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+        .a-approve { background: var(--green-pale); color: var(--green); }
+        .a-approve:hover { background: var(--green); color: white; }
+        .a-reject  { background: #fdecea; color: #c0392b; }
+        .a-reject:hover  { background: #c0392b; color: white; }
+
+        /* chevron */
+        .app-chevron { color: var(--text-muted); font-size: 0.7rem; opacity: 0; transition: opacity 0.15s; flex-shrink: 0; }
+        .app-row:hover .app-chevron, .app-row.selected .app-chevron { opacity: 1; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center; padding: 5rem 2rem;
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+        }
+
+        .empty-icon {
+            width: 56px; height: 56px; background: var(--green-pale);
+            border-radius: 18px; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 1rem;
+            font-size: 1.4rem; color: var(--green); opacity: 0.6;
+        }
+
+        .empty-state h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .empty-state p  { font-size: 0.82rem; color: var(--text-muted); }
+
+        /* ── Detail panel (modal-style drawer) ── */
+        .detail-overlay {
+            position: fixed; inset: 0; background: rgba(26,37,24,0.4);
+            backdrop-filter: blur(5px); z-index: 200;
+            display: none; align-items: flex-start; justify-content: flex-end;
+            padding: 1rem;
+        }
+
+        .detail-overlay.open { display: flex; }
+
+        .detail-panel {
+            width: 480px; max-width: 95vw;
+            height: calc(100vh - 2rem);
+            background: var(--bg-card); border-radius: var(--radius-lg);
+            display: flex; flex-direction: column;
+            animation: slideIn 0.3s cubic-bezier(.34,1.2,.64,1) both;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .detail-header {
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .detail-avatar {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .detail-header-info h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .detail-header-info p  { font-size: 0.72rem; color: var(--text-muted); }
+
+        .detail-close {
+            margin-left: auto; background: var(--bg); border: 1px solid var(--border);
+            width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 0.85rem; transition: all 0.2s;
+        }
+
+        .detail-close:hover { background: #fdecea; color: #c0392b; border-color: #fdecea; }
+
+        .detail-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem; }
+
+        .detail-section { margin-bottom: 1.4rem; }
+
+        .detail-section-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;
+        }
+
+        .detail-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.55rem 0; border-bottom: 1px solid var(--border);
+            font-size: 0.82rem;
+        }
+
+        .detail-row:last-child { border-bottom: none; }
+        .detail-row-label { color: var(--text-muted); }
+        .detail-row-value { font-weight: 500; color: var(--text); text-align: right; }
+
+        .bio-text {
+            font-size: 0.82rem; color: var(--text-mid); line-height: 1.6;
+            background: var(--green-pale); border-radius: 12px; padding: 0.85rem 1rem;
+        }
+
+        /* Docs grid */
+        .docs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+        .doc-card {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 12px; padding: 0.85rem 0.75rem; text-align: center;
+            cursor: pointer; transition: all 0.2s;
+        }
+
+        .doc-card:hover { border-color: var(--green); background: var(--green-pale); }
+
+        .doc-card i { font-size: 1.3rem; color: var(--text-muted); display: block; margin-bottom: 5px; transition: color 0.2s; }
+        .doc-card:hover i { color: var(--green); }
+        .doc-card span { font-size: 0.68rem; font-weight: 500; color: var(--text-muted); }
+        .doc-card:hover span { color: var(--green); }
+
+        /* Rejection note */
+        .reject-note-wrap {
+            background: #fdecea; border-radius: 12px; padding: 0.85rem 1rem;
+            font-size: 0.8rem; color: #7a2020; line-height: 1.5;
+        }
+
+        .reject-note-wrap strong { display: block; margin-bottom: 3px; }
+
+        /* Detail footer */
+        .detail-footer {
+            padding: 1rem 1.5rem; border-top: 1px solid var(--border);
+            display: flex; gap: 8px;
+        }
+
+        .detail-btn {
+            flex: 1; padding: 0.7rem; border-radius: 12px; font-size: 0.82rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .detail-btn-approve { background: var(--green); color: white; }
+        .detail-btn-approve:hover { background: var(--green-mid); }
+        .detail-btn-reject  { background: #fdecea; color: #c0392b; }
+        .detail-btn-reject:hover  { background: #c0392b; color: white; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px; font-size: 0.82rem;
+            font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+        .toast.error i { color: #f87171; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1050px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .stat-strip { grid-template-columns: repeat(2, 1fr); }
+            .search-field { min-width: 160px; }
+        }
+        @media (max-width: 560px) {
+            .stat-strip { grid-template-columns: 1fr 1fr; }
+            .app-actions { display: none; }
+            .docs-badge  { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+    <a href="homepage.html" class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <span class="sidebar-brand-text">RAHA</span>
+        <span class="sidebar-brand-tag">Admin</span>
+    </a>
+
+    <div class="admin-pill">
+        <div class="admin-avatar"></div>
+        <div class="admin-info">
+            <h4></h4>
+            <span>Super Administrator</span>
+        </div>
+        <div class="admin-status" title="Online"></div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">Platform</div>
+        <a href="admindashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="admin-verifications.html" class="nav-item active">
+            <i class="fas fa-user-check"></i> Verifications
+            <span class="nav-badge" id="navVerifBadge">12</span>
+        </a>
+        <a href="admin-users.html" class="nav-item">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <a href="admin-payments.html" class="nav-item">
+            <i class="fas fa-dollar-sign"></i> Payments
+            <span class="nav-badge nav-badge-amber">7</span>
+        </a>
+        <a href="admin-support.html" class="nav-item">
+            <i class="fas fa-envelope"></i> Support
+            <span class="nav-badge">8</span>
+        </a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <a href="admin-settings.html" class="nav-item">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>Verifications</h1>
+                <p>Review and manage therapist applications</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="stat-strip">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-amber"><i class="fas fa-clock"></i></div>
+            </div>
+            <div class="stat-value" id="statPending">12</div>
+            <div class="stat-label">Pending review</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <div class="stat-value" id="statApproved">48</div>
+            <div class="stat-label">Approved this month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-red"><i class="fas fa-times-circle"></i></div>
+            </div>
+            <div class="stat-value" id="statRejected">6</div>
+            <div class="stat-label">Rejected</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-blue"><i class="fas fa-hourglass-half"></i></div>
+            </div>
+            <div class="stat-value">2.4</div>
+            <div class="stat-label">Avg. response (days)</div>
+        </div>
+    </div>
+
+    <!-- Filter tabs + search -->
+    <div class="filter-row">
+        <button class="filter-tab active" data-filter="all">
+            All <span class="filter-count" id="countAll">66</span>
+        </button>
+        <button class="filter-tab" data-filter="pending">
+            Pending <span class="filter-count" id="countPending">12</span>
+        </button>
+        <button class="filter-tab" data-filter="approved">
+            Approved <span class="filter-count" id="countApproved">48</span>
+        </button>
+        <button class="filter-tab" data-filter="rejected">
+            Rejected <span class="filter-count" id="countRejected">6</span>
+        </button>
+        <div class="search-field">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search by name or specialty…">
+        </div>
+    </div>
+
+    <!-- Application list -->
+    <div class="app-list" id="appList"></div>
+
+</main>
+
+
+<!-- ── Detail panel overlay ── -->
+<div class="detail-overlay" id="detailOverlay">
+    <div class="detail-panel" id="detailPanel">
+
+        <div class="detail-header">
+            <div class="detail-avatar" id="dAvatar"></div>
+            <div class="detail-header-info">
+                <h3 id="dName"></h3>
+                <p id="dMeta"></p>
+            </div>
+            <button class="detail-close" onclick="closeDetail()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="detail-body" id="detailBody"></div>
+
+        <div class="detail-footer" id="detailFooter"></div>
+
+    </div>
+</div>
+
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+/* ─────────────────────────────
+   DATA
+───────────────────────────── */
+const STATIC_APPLICATIONS = [
+    {
+        id: 's1', initials: 'NF', name: 'Dr. Nadia Fares',
+        specialty: 'Clinical Psychology', experience: '8 years',
+        submitted: '2026-05-21T10:30:00', status: 'pending',
+        email: 'nadia.fares@example.com', phone: '+213 551 234 567',
+        education: 'PhD in Clinical Psychology — University of Algiers',
+        bio: 'Specialized in anxiety disorders and trauma therapy. Experienced in CBT and EMDR.',
+        docs: { diploma: 'diploma_nadia_fares.pdf', license: 'license_nadia_fares.pdf', id: 'id_nadia_fares.pdf' },
+    },
+    {
+        id: 's2', initials: 'KB', name: 'Dr. Karim Boudiaf',
+        specialty: 'Cognitive Behavioral Therapy', experience: '5 years',
+        submitted: '2026-05-21T14:15:00', status: 'pending',
+        email: 'karim.boudiaf@example.com', phone: '+213 552 345 678',
+        education: "Master's in CBT — University of Oran",
+        bio: 'Focus on depression, anxiety, and stress management using evidence-based approaches.',
+        docs: { diploma: 'diploma_karim_boudiaf.pdf', license: 'license_karim_boudiaf.pdf', id: 'id_karim_boudiaf.pdf' },
+    },
+    {
+        id: 's3', initials: 'SM', name: 'Dr. Sarah Mekki',
+        specialty: 'Child Psychology', experience: '10 years',
+        submitted: '2026-05-20T09:45:00', status: 'pending',
+        email: 'sarah.mekki@example.com', phone: '+213 553 456 789',
+        education: 'PhD in Child Psychology — University of Constantine',
+        bio: 'Specialized in child and adolescent mental health, behavioral issues, and family therapy.',
+        docs: { diploma: 'diploma_sarah_mekki.pdf', license: 'license_sarah_mekki.pdf', id: 'id_sarah_mekki.pdf' },
+    },
+    {
+        id: 's4', initials: 'AL', name: 'Dr. Ahmed Lounis',
+        specialty: 'Trauma Therapy', experience: '12 years',
+        submitted: '2026-05-20T16:20:00', status: 'pending',
+        email: 'ahmed.lounis@example.com', phone: '+213 554 567 890',
+        education: 'PhD in Clinical Psychology — University of Algiers',
+        bio: 'EMDR certified. Specialized in PTSD, childhood trauma, and grief counseling.',
+        docs: { diploma: 'diploma_ahmed_lounis.pdf', license: 'license_ahmed_lounis.pdf', id: 'id_ahmed_lounis.pdf' },
+    },
+    {
+        id: 's5', initials: 'LB', name: 'Dr. Leila Benali',
+        specialty: 'Family Therapy', experience: '7 years',
+        submitted: '2026-05-19T11:00:00', status: 'approved',
+        email: 'leila.benali@example.com', phone: '+213 555 678 901',
+        education: "Master's in Family Therapy — University of Oran",
+        bio: 'Couples and family counseling specialist. Trained in systemic therapy.',
+        docs: { diploma: 'diploma_leila_benali.pdf', license: 'license_leila_benali.pdf', id: 'id_leila_benali.pdf' },
+    },
+    {
+        id: 's6', initials: 'MR', name: 'Dr. Mehdi Ramdane',
+        specialty: 'Addiction Counseling', experience: '6 years',
+        submitted: '2026-05-18T13:30:00', status: 'rejected',
+        email: 'mehdi.ramdane@example.com', phone: '+213 556 789 012',
+        education: 'Certified Addiction Counselor',
+        bio: 'Specialized in substance abuse recovery and relapse prevention.',
+        docs: { diploma: 'diploma_mehdi_ramdane.pdf', license: 'license_mehdi_ramdane.pdf', id: 'id_mehdi_ramdane.pdf' },
+        rejectionReason: 'Missing required professional certification documents.',
+    },
+    {
+        id: 's7', initials: 'YB', name: 'Dr. Youssef Brahim',
+        specialty: 'Couples Therapy', experience: '9 years',
+        submitted: '2026-05-18T09:00:00', status: 'pending',
+        email: 'youssef.brahim@example.com', phone: '+213 557 890 123',
+        education: "Master's in Relational Psychology — University of Annaba",
+        bio: 'Helping couples rebuild connection through evidence-based communication strategies.',
+        docs: { diploma: 'diploma_youssef_brahim.pdf', license: 'license_youssef_brahim.pdf', id: 'id_youssef_brahim.pdf' },
+    },
+];
+
+/* ─────────────────────────────
+   STATE
+───────────────────────────── */
+let apps          = JSON.parse(JSON.stringify(STATIC_APPLICATIONS));
+let currentFilter = 'all';
+let searchQuery   = '';
+let selectedId    = null;
+
+/* ─────────────────────────────
+   HELPERS
+───────────────────────────── */
+function timeAgo(iso) {
+    const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (diff < 60)   return 'just now';
+    if (diff < 3600) return Math.floor(diff/60) + ' min ago';
+    if (diff < 86400) return Math.floor(diff/3600) + ' hr ago';
+    return Math.floor(diff/86400) + ' days ago';
+}
+
+function statusClass(s) {
+    return { pending:'s-pending', approved:'s-approved', rejected:'s-rejected' }[s] || '';
+}
+
+function statusLabel(s) {
+    return { pending:'Pending', approved:'Approved', rejected:'Rejected' }[s] || s;
+}
+
+/* ─────────────────────────────
+   COUNTS
+───────────────────────────── */
+function updateCounts() {
+    const pending  = apps.filter(a => a.status === 'pending').length;
+    const approved = apps.filter(a => a.status === 'approved').length;
+    const rejected = apps.filter(a => a.status === 'rejected').length;
+
+    const setEl = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+    setEl('statPending',   pending);
+    setEl('statApproved',  approved);
+    setEl('statRejected',  rejected);
+    setEl('countAll',      apps.length);
+    setEl('countPending',  pending);
+    setEl('countApproved', approved);
+    setEl('countRejected', rejected);
+    setEl('sideNavBadge',  pending);
+}
+
+/* ─────────────────────────────
+   RENDER LIST
+───────────────────────────── */
+function renderList() {
+    const q = searchQuery.toLowerCase();
+    const filtered = apps.filter(a => {
+        const matchFilter = currentFilter === 'all' || a.status === currentFilter;
+        const matchSearch = a.name.toLowerCase().includes(q) || a.specialty.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+    });
+
+    const list = document.getElementById('appList');
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-user-check"></i></div>
+                <h3>No applications found</h3>
+                <p>Try adjusting your filters or search term.</p>
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(a => {
+        const sel = String(selectedId) === String(a.id) ? ' selected' : '';
+        const isPending = a.status === 'pending';
+        return `
+        <div class="app-row${sel}" onclick="openDetail('${a.id}')">
+            <div class="app-avatar">${a.initials}</div>
+            <div class="app-info">
+                <div class="app-name">${a.name}</div>
+                <div class="app-meta">
+                    <span class="app-spec">${a.specialty} · ${a.experience}</span>
+                    <span class="app-time"><i class="fas fa-clock" style="font-size:.6rem;"></i>${timeAgo(a.submitted)}</span>
+                </div>
+            </div>
+            <div class="docs-badge"><i class="fas fa-file-alt"></i> 3 docs</div>
+            <span class="status-pill ${statusClass(a.status)}">${statusLabel(a.status)}</span>
+            ${isPending ? `
+            <div class="app-actions">
+                <button class="a-btn a-view"    title="View"    onclick="event.stopPropagation();openDetail('${a.id}')"><i class="fas fa-eye"></i></button>
+                <button class="a-btn a-approve" title="Approve" onclick="event.stopPropagation();approveApp('${a.id}')"><i class="fas fa-check"></i></button>
+                <button class="a-btn a-reject"  title="Reject"  onclick="event.stopPropagation();rejectApp('${a.id}')"><i class="fas fa-times"></i></button>
+            </div>` : `
+            <div class="app-actions">
+                <button class="a-btn a-view" title="View details" onclick="event.stopPropagation();openDetail('${a.id}')"><i class="fas fa-eye"></i></button>
+            </div>`}
+            <i class="fas fa-chevron-right app-chevron"></i>
+        </div>`;
+    }).join('');
+}
+
+/* ─────────────────────────────
+   DETAIL PANEL
+───────────────────────────── */
+function openDetail(id) {
+    selectedId = id;
+    const a = apps.find(x => String(x.id) === String(id));
+    if (!a) return;
+    renderList();
+
+    const setD = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+    setD('dAvatar', a.initials);
+    setD('dName',   a.name);
+    setD('dMeta',   `${a.specialty} · ${a.experience} experience`);
+
+    /* Body */
+    const body = document.getElementById('detailBody');
+    body.innerHTML = `
+        <div class="detail-section">
+            <div class="detail-section-label">Contact</div>
+            <div class="detail-row">
+                <span class="detail-row-label">Email</span>
+                <span class="detail-row-value">${a.email}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-row-label">Phone</span>
+                <span class="detail-row-value">${a.phone}</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <div class="detail-section-label">Professional</div>
+            <div class="detail-row">
+                <span class="detail-row-label">Specialty</span>
+                <span class="detail-row-value">${a.specialty}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-row-label">Experience</span>
+                <span class="detail-row-value">${a.experience}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-row-label">Education</span>
+                <span class="detail-row-value" style="max-width:220px;text-align:right;line-height:1.4;">${a.education}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-row-label">Submitted</span>
+                <span class="detail-row-value">${timeAgo(a.submitted)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-row-label">Status</span>
+                <span class="status-pill ${statusClass(a.status)}">${statusLabel(a.status)}</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <div class="detail-section-label">Professional statement</div>
+            <div class="bio-text">${a.bio}</div>
+        </div>
+
+        <div class="detail-section">
+            <div class="detail-section-label">Verification documents</div>
+            <div class="docs-grid">
+                <div class="doc-card" onclick="previewDoc('diploma')">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Diploma</span>
+                </div>
+                <div class="doc-card" onclick="previewDoc('license')">
+                    <i class="fas fa-id-card"></i>
+                    <span>License</span>
+                </div>
+                <div class="doc-card" onclick="previewDoc('id')">
+                    <i class="fas fa-passport"></i>
+                    <span>ID / Passport</span>
+                </div>
+            </div>
+        </div>
+
+        ${a.status === 'rejected' && a.rejectionReason ? `
+        <div class="detail-section">
+            <div class="detail-section-label">Rejection reason</div>
+            <div class="reject-note-wrap">
+                <strong>Reason provided:</strong>
+                ${a.rejectionReason}
+            </div>
+        </div>` : ''}
+    `;
+
+    /* Footer */
+    const footer = document.getElementById('detailFooter');
+    if (a.status === 'pending') {
+        footer.innerHTML = `
+            <button class="detail-btn detail-btn-reject" onclick="rejectApp('${a.id}')">
+                <i class="fas fa-times" style="font-size:.7rem;"></i> Reject
+            </button>
+            <button class="detail-btn detail-btn-approve" onclick="approveApp('${a.id}')">
+                <i class="fas fa-check" style="font-size:.7rem;"></i> Approve
+            </button>`;
+    } else {
+        footer.innerHTML = `
+            <button class="detail-btn" style="background:var(--bg);border:1px solid var(--border);color:var(--text-muted);" onclick="closeDetail()">
+                Close
+            </button>`;
+    }
+
+    document.getElementById('detailOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+    selectedId = null;
+    document.getElementById('detailOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    renderList();
+}
+
+function previewDoc(type) {
+    const labels = { diploma:'Diploma', license:'Professional License', id:'ID / Passport' };
+    showToast(`Opening ${labels[type] || type}…`);
+}
+
+/* ─────────────────────────────
+   APPROVE / REJECT
+───────────────────────────── */
+async function approveApp(id) {
+    const a = apps.find(x => String(x.id) === String(id));
+    if (!a) return;
+    if (!confirm(`Approve ${a.name}?\nAn email notification will be sent.`)) return;
+    
+    if (!String(id).startsWith('s')) {
+        try {
+            await fetch(`/api/admin/verifications/${id}`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'approved' }),
+            });
+        } catch { /* optimistic */ }
+    }
+    a.status = 'approved';
+    updateCounts();
+    renderList();
+    if (selectedId === id) openDetail(id);
+    showToast(`✓ ${a.name} approved and notified.`);
+}
+
+async function rejectApp(id) {
+    const a = apps.find(x => String(x.id) === String(id));
+    if (!a) return;
+    const reason = prompt(`Reason for rejecting ${a.name}:\n(Leave blank for default message)`);
+    if (reason === null) return; // cancelled
+    const finalReason = reason.trim() || 'Application did not meet our verification requirements.';
+    // Call API for real therapists (numeric ids)
+    if (!String(id).startsWith('s')) {
+        try {
+            await fetch(`/api/admin/verifications/${id}`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'rejected', rejectionReason: finalReason }),
+            });
+        } catch { /* optimistic */ }
+    }
+    a.status = 'rejected';
+    a.rejectionReason = finalReason;
+    updateCounts();
+    renderList();
+    if (selectedId === id) openDetail(id);
+    showToast(`${a.name} rejected.`, true);
+}
+
+/* ─────────────────────────────
+   FILTER + SEARCH
+───────────────────────────── */
+document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderList();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    renderList();
+});
+
+/* ─────────────────────────────
+   CLOSE OVERLAY ON BACKDROP
+───────────────────────────── */
+document.getElementById('detailOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('detailOverlay')) closeDetail();
+});
+
+/* ─────────────────────────────
+   TOAST
+───────────────────────────── */
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    const i = t.querySelector('i');
+    const tm = document.getElementById('toastMsg'); if (tm) tm.textContent = msg;
+    i.className = isError ? 'fas fa-times-circle' : 'fas fa-check-circle';
+    t.classList.toggle('error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ─────────────────────────────
+   MOBILE SIDEBAR
+───────────────────────────── */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ─────────────────────────────
+   INIT
+───────────────────────────── */
+updateCounts();
+renderList();
+</script>
+
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+<script>
+/* Load real therapist applications from DB and merge with static ones */
+async function loadRealApplications() {
+    try {
+        const res  = await fetch('/api/admin/verifications', { credentials: 'include' });
+        if (!res.ok) return;
+        const { applications } = await res.json();
+
+        // Deduplicate by email against static list
+        // Replace static entries with real DB ones, append genuinely new ones
+        const merged = [...apps];
+        applications.forEach(dbA => {
+            const idx = merged.findIndex(s => s.email.toLowerCase() === dbA.email.toLowerCase());
+            const mapped = {
+                id:              dbA.id,
+                initials:        dbA.initials,
+                name:            dbA.name,
+                email:           dbA.email,
+                phone:           dbA.phone,
+                specialty:       dbA.specialty,
+                experience:      dbA.experience,
+                bio:             dbA.bio,
+                submitted:       dbA.submitted,
+                status:          dbA.status,
+                rejectionReason: dbA.rejectionReason || null,
+                docs:            {},
+            };
+            if (idx !== -1) {
+                merged[idx] = { ...merged[idx], ...mapped };
+            } else {
+                merged.push(mapped);
+            }
+        });
+        apps = merged;
+        updateCounts();
+        renderList();
+    } catch { /* keep static list */ }
+}
+
+loadRealApplications();
+</script>
+</body>
+</html>

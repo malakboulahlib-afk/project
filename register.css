@@ -1,0 +1,436 @@
+
+:root {
+    --green:        #4A7043;
+    --green-light:  #689F6E;
+    --green-pale:   #f0f5ee;
+    --green-glow:   rgba(74,112,67,0.12);
+    --bg:           #FAF7F0;
+    --bg-warm:      #F5EDE0;
+    --text:         #1a2518;
+    --text-muted:   #8a9e87;
+    --border:       rgba(74,112,67,0.15);
+    --border-focus: rgba(74,112,67,0.5);
+    --gold:         #bc9e6c;
+    --radius:       18px;
+    --radius-lg:    28px;
+}
+
+
+/* ── Reset ── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* ── Body / Layout ── */
+body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow-x: hidden;
+}
+
+
+/* ══════════════════════════════════════════
+   LEFT PANEL — shared decorative structure
+   ══════════════════════════════════════════ */
+
+.left-panel {
+    position: relative;
+    background: var(--green);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.5rem;
+    overflow: hidden;
+}
+
+/* Fine grid texture overlay */
+.left-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+}
+
+
+/* ── Animated blobs ── */
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+}
+
+@keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(20px, -15px) scale(1.04); }
+    66%       { transform: translate(-12px, 18px) scale(0.97); }
+}
+
+
+/* ── Logo (top-left of left panel) ── */
+.left-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    position: relative;
+    z-index: 2;
+}
+
+.left-logo-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.left-logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: white;
+    letter-spacing: -0.02em;
+}
+
+
+/* ── Left panel main content block ── */
+.left-content {
+    position: relative;
+    z-index: 2;
+}
+
+.left-content h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: white;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+}
+
+.left-content h2 em {
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+}
+
+.left-content p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.65;
+    max-width: 320px;
+}
+
+
+/* ── Left panel footer ── */
+.left-footer {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.35);
+    position: relative;
+    z-index: 2;
+}
+
+
+/* ══════════════════════════════════════════
+   RIGHT PANEL — shared form wrapper
+   ══════════════════════════════════════════ */
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem 2rem;
+    overflow-y: auto;
+}
+
+.form-wrap {
+    width: 100%;
+    max-width: 420px;
+    animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ── Form header ── */
+.form-header {
+    margin-bottom: 2.25rem;
+}
+
+.form-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.85rem;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.35rem;
+}
+
+.form-header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+
+/* ══════════════════════════════════════════
+   FORM FIELDS — shared across both pages
+   ══════════════════════════════════════════ */
+
+.form-field {
+    margin-bottom: 1rem;
+}
+
+.field-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+}
+
+/* Wrapper that holds icon + input together */
+.field-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Left icon inside field-wrap (used in both pages) */
+.field-wrap i,
+.field-wrap .field-icon {
+    position: absolute;
+    left: 13px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+/* Focus: turn icon green */
+.field-input:focus + i,
+.field-wrap:focus-within i,
+.field-wrap:focus-within .field-icon {
+    color: var(--green);
+}
+
+.field-input {
+    width: 100%;
+    padding: 0.7rem 0.9rem 0.7rem 2.4rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    font-size: 0.875rem;
+    color: var(--text);
+    font-family: inherit;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.field-input::placeholder {
+    color: #b8cbb4;
+}
+
+.field-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-glow);
+}
+
+/* Error state */
+.field-input.error {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+}
+
+.field-error {
+    font-size: 0.7rem;
+    color: #ef4444;
+    margin-top: 4px;
+}
+
+
+/* ── Password toggle button (eye icon) ── */
+.toggle-pw {
+    position: absolute;
+    right: 12px;
+    left: auto;                  /* override the generic left:13px rule above */
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.toggle-pw:hover {
+    color: var(--green);
+}
+
+/* Push input text away from the eye icon */
+.field-wrap.has-toggle .field-input {
+    padding-right: 2.5rem;
+}
+
+
+/* ══════════════════════════════════════════
+   SUBMIT BUTTON — identical in both files
+   ══════════════════════════════════════════ */
+
+.submit-btn {
+    width: 100%;
+    padding: 0.875rem;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.25s cubic-bezier(.34,1.2,.64,1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sheen overlay on hover */
+.submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.submit-btn:hover {
+    background: var(--green-light);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(74,112,67,0.3);
+}
+
+.submit-btn:hover::before {
+    opacity: 1;
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+.submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Small arrow badge inside button */
+.btn-arrow {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+}
+
+
+/* ══════════════════════════════════════════
+   DIVIDER  ("or" / "new to RAHA?")
+   ══════════════════════════════════════════ */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 1.25rem 0;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+
+/* ══════════════════════════════════════════
+   BOTTOM LINK ROW  (login ↔ signup)
+   ══════════════════════════════════════════ */
+
+/* Both pages use a centred small-text row with a green link */
+.login-row,
+.signup-row {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.login-row a,
+.signup-row a {
+    color: var(--green);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-row a:hover,
+.signup-row a:hover {
+    text-decoration: underline;
+}
+
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+    body {
+        grid-template-columns: 1fr;
+    }
+
+    .left-panel {
+        display: none;
+    }
+
+    .right-panel {
+        padding: 2rem 1.25rem;
+        justify-content: flex-start;
+        padding-top: 2.5rem;
+    }
+}
+
+@media (max-width: 440px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

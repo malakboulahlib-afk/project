@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Revenue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --gold-soft:   #f0e8d5;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none; margin-bottom: 1.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 34px; height: 34px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 0.95rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .user-pill {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.75rem 0.9rem; background: var(--green-pale);
+            border-radius: 14px; margin-bottom: 1.5rem;
+        }
+
+        .user-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.85rem; font-weight: 600; flex-shrink: 0;
+        }
+
+        .user-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .user-info span { font-size: 0.7rem; color: var(--text-muted); }
+
+        .nav-section-label {
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.4rem; margin-top: 0.5rem;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.6rem 0.85rem; border-radius: 11px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.2s ease; position: relative;
+        }
+
+        .nav-item i { width: 17px; font-size: 0.88rem; opacity: 0.7; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        .nav-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+
+        .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 4rem; }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 2rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em; line-height: 1.2;
+        }
+
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* Period selector */
+        .period-tabs {
+            display: flex; gap: 4px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 40px; padding: 4px;
+        }
+
+        .period-tab {
+            padding: 6px 16px; border-radius: 30px; font-size: 0.78rem;
+            font-weight: 500; cursor: pointer; border: none;
+            background: none; color: var(--text-muted); font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .period-tab.active { background: var(--green); color: white; }
+        .period-tab:not(.active):hover { background: var(--green-pale); color: var(--green); }
+
+        /* ── Hero strip ── */
+        .hero-strip {
+            background: var(--green); border-radius: var(--radius-lg);
+            padding: 1.75rem 2rem; margin-bottom: 1.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+            position: relative; overflow: hidden;
+        }
+
+        .hero-deco {
+            position: absolute; border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .hero-deco-1 { width: 180px; height: 180px; right: -40px; top: -60px; }
+        .hero-deco-2 { width: 100px; height: 100px; right: 120px; bottom: -30px; }
+        .hero-deco-3 { width: 60px;  height: 60px;  right: 200px; top: 10px; background: rgba(255,255,255,0.04); }
+
+     
+
+        .hero-label {
+            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em;
+            text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 0.4rem;
+        }
+
+        .hero-amount {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.8rem; color: white; letter-spacing: -0.03em; line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .hero-sub {
+            font-size: 0.8rem; color: rgba(255,255,255,0.7);
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .hero-badge {
+            background: rgba(255,255,255,0.2); color: white;
+            font-size: 0.7rem; font-weight: 600; padding: 3px 9px;
+            border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        .hero-right {
+            display: flex; gap: 1rem; position: relative; z-index: 1;
+        }
+
+        .hero-stat {
+            background: rgba(255,255,255,0.12); border-radius: 16px;
+            padding: 1rem 1.25rem; text-align: center; min-width: 100px;
+        }
+
+        .hero-stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem; color: white; letter-spacing: -0.02em; line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .hero-stat-lbl { font-size: 0.68rem; color: rgba(255,255,255,0.65); }
+
+        /* ── Stat cards ── */
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.25rem 1.4rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover { border-color: var(--border-mid); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+
+        .stat-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+
+        .icon-green { background: var(--green-pale); color: var(--green); }
+        .icon-gold  { background: var(--gold-pale);  color: var(--gold); }
+
+        .stat-trend { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+        .trend-up   { background: #eaf5e8; color: #3a7a35; }
+        .trend-down { background: #fdecea; color: #c0392b; }
+        .trend-flat { background: var(--gold-pale); color: #8a6a30; }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif; font-size: 1.7rem;
+            color: var(--text); letter-spacing: -0.02em; line-height: 1; margin-bottom: 3px;
+        }
+
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* ── Main grid ── */
+        .content-grid {
+            display: grid; grid-template-columns: 1fr 300px;
+            gap: 1.25rem; align-items: start;
+        }
+
+        /* ── Chart card ── */
+        .chart-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.25rem;
+        }
+
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 2px;
+        }
+
+        .card-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+        .chart-toggle {
+            display: flex; gap: 3px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 30px; padding: 3px;
+        }
+
+        .chart-toggle-btn {
+            padding: 4px 12px; border-radius: 20px; font-size: 0.7rem;
+            font-weight: 500; cursor: pointer; border: none;
+            background: none; color: var(--text-muted); font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .chart-toggle-btn.active { background: var(--green); color: white; }
+
+        .chart-wrap { position: relative; height: 200px; }
+
+        /* ── Transactions ── */
+        .transactions-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+        }
+
+        .transactions-header {
+            padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .transactions-title { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+        .see-all {
+            font-size: 0.75rem; color: var(--green); font-weight: 500;
+            background: none; border: none; cursor: pointer; font-family: inherit;
+        }
+
+        .transaction-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 0.85rem 1.5rem; border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .transaction-row:last-child { border-bottom: none; }
+        .transaction-row:hover { background: var(--green-pale); }
+
+        .tx-icon {
+            width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+        }
+
+        .tx-icon-session  { background: var(--green-pale); color: var(--green); }
+        .tx-icon-payout   { background: var(--gold-pale);  color: var(--gold);  }
+        .tx-icon-bonus    { background: #eaf5e8; color: #3a7a35; }
+
+        .tx-info { flex: 1; }
+        .tx-name { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .tx-date { font-size: 0.7rem; color: var(--text-muted); }
+
+        .tx-amount { font-size: 0.9rem; font-weight: 600; }
+        .tx-positive { color: var(--green); }
+        .tx-negative { color: #c0392b; }
+
+        .tx-status-pill {
+            font-size: 0.62rem; font-weight: 600;
+            padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+        }
+
+        .status-paid      { background: #eaf5e8; color: #3a7a35; }
+        .status-pending   { background: var(--gold-pale); color: #8a6a30; }
+        .status-processed { background: var(--green-pale); color: var(--green); }
+
+        /* ── Right sidebar ── */
+        /* Payout card */
+        .payout-card {
+            background: var(--gold-pale); border: 1px solid rgba(188,158,108,0.25);
+            border-radius: var(--radius-lg); padding: 1.4rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .payout-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem;
+        }
+
+        .payout-amount {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem; color: var(--text); letter-spacing: -0.02em;
+            line-height: 1; margin-bottom: 0.3rem;
+        }
+
+        .payout-sub { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 1.1rem; }
+
+        .payout-btn {
+            width: 100%; padding: 0.65rem; border-radius: 12px;
+            background: var(--green); color: white; font-size: 0.82rem;
+            font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .payout-btn:hover { background: var(--green-mid); }
+
+        .payout-progress-label {
+            display: flex; justify-content: space-between;
+            font-size: 0.68rem; color: var(--text-muted); margin-top: 0.85rem; margin-bottom: 5px;
+        }
+
+        .payout-prog-bg { height: 5px; background: rgba(188,158,108,0.2); border-radius: 10px; overflow: hidden; }
+        .payout-prog-fill { height: 100%; background: var(--gold); border-radius: 10px; }
+
+        /* Breakdown card */
+        .breakdown-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.4rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .breakdown-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 1rem; }
+
+        .breakdown-item {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 0.85rem;
+        }
+
+        .breakdown-item:last-child { margin-bottom: 0; }
+
+        .breakdown-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+        .breakdown-info { flex: 1; }
+        .breakdown-info-name { font-size: 0.78rem; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+        .breakdown-bar-bg { height: 4px; background: var(--green-pale); border-radius: 10px; overflow: hidden; }
+        .breakdown-bar-fill { height: 100%; border-radius: 10px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+
+        .breakdown-val { font-size: 0.78rem; font-weight: 600; color: var(--text); min-width: 52px; text-align: right; }
+
+        /* Quick stat card */
+        .quick-stats-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.4rem 1.5rem;
+        }
+
+        .quick-stats-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 1rem; }
+
+        .qs-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+        }
+
+        .qs-item:last-child { border-bottom: none; }
+        .qs-label { font-size: 0.78rem; color: var(--text-muted); }
+        .qs-value { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+        .qs-green { color: var(--green); }
+        .qs-gold  { color: var(--gold); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px;
+            font-size: 0.82rem; font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .hero-right { display: none; }
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+            .topbar { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .stat-grid { grid-template-columns: 1fr; }
+            .hero-amount { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar">--</div>
+        <div class="user-info">
+            <h4>Loading…</h4>
+            <span>Clinical Psychologist</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html" class="nav-item">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="therapist-agenda.html" class="nav-item">
+            <i class="fas fa-calendar-alt"></i> My Agenda
+        </a>
+        <a href="therapist-patients.html" class="nav-item">
+            <i class="fas fa-users"></i> My Patients
+        </a>
+        <a href="therapist-session-notes.html" class="nav-item">
+            <i class="fas fa-pen-nib"></i> Session Notes
+        </a>
+        <a href="therapist-revenue.html" class="nav-item active">
+            <i class="fas fa-chart-simple"></i> Revenue
+        </a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile.html" class="nav-item "><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+        <a href="therapist-renew-sub.html"    class="nav-item "><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html" class="nav-item">
+            <i class="fas fa-circle-question"></i> Help Center
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>Revenue</h1>
+                <p>Track your earnings and payouts</p>
+            </div>
+        </div>
+        <!-- Period tabs -->
+        <div class="period-tabs" id="periodTabs">
+            <button class="period-tab" data-period="week">Week</button>
+            <button class="period-tab active" data-period="month">Month</button>
+            <button class="period-tab" data-period="year">Year</button>
+        </div>
+    </div>
+
+    <!-- Hero strip -->
+    <div class="hero-strip">
+        <div class="hero-deco hero-deco-1"></div>
+        <div class="hero-deco hero-deco-2"></div>
+        <div class="hero-deco hero-deco-3"></div>
+        <div class="hero-left">
+            <div class="hero-label">Total earnings · May 2026</div>
+            <div class="hero-amount" id="heroAmount">4,200 <span style="font-size:1.5rem;opacity:.7;">DZD</span></div>
+            <div class="hero-sub">
+                <span class="hero-badge"><i class="fas fa-arrow-trend-up" style="font-size:.6rem;"></i> +18% vs last month</span>
+                <span>38 sessions completed</span>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="hero-stat">
+                <div class="hero-stat-val" id="heroSessions">38</div>
+                <div class="hero-stat-lbl">Sessions</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-val" id="heroAvg">110</div>
+                <div class="hero-stat-lbl">Avg / session</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-val" id="heroRate">96%</div>
+                <div class="hero-stat-lbl">Completion</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-calendar-check"></i></div>
+                <span class="stat-trend trend-up">+12%</span>
+            </div>
+            <div class="stat-value" id="stat1">3,850</div>
+            <div class="stat-label">Confirmed sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-gold"><i class="fas fa-hourglass-half"></i></div>
+                <span class="stat-trend trend-flat">Pending</span>
+            </div>
+            <div class="stat-value" id="stat2">350</div>
+            <div class="stat-label">Awaiting payout</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-green"><i class="fas fa-star"></i></div>
+                <span class="stat-trend trend-up">+5%</span>
+            </div>
+            <div class="stat-value">4.9</div>
+            <div class="stat-label">Average rating</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-gold"><i class="fas fa-user-plus"></i></div>
+                <span class="stat-trend trend-up">+3</span>
+            </div>
+            <div class="stat-value">8</div>
+            <div class="stat-label">Active patients</div>
+        </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="content-grid">
+
+        <!-- LEFT column -->
+        <div>
+            <!-- Chart -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Earnings over time</div>
+                        <div class="card-sub" id="chartSub">Daily earnings — May 2026</div>
+                    </div>
+                    <div class="chart-toggle">
+                        <button class="chart-toggle-btn active" data-view="earnings" onclick="switchView('earnings',this)">Earnings</button>
+                        <button class="chart-toggle-btn" data-view="sessions" onclick="switchView('sessions',this)">Sessions</button>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="transactions-card">
+                <div class="transactions-header">
+                    <div class="transactions-title">Recent transactions</div>
+                    <button class="see-all" onclick="showToast('Full transaction history coming soon.')">See all</button>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-session"><i class="fas fa-video"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Session · Mohammed Amrani</div>
+                        <div class="tx-date">Today, 10:00 AM</div>
+                    </div>
+                    <span class="tx-status-pill status-paid">Paid</span>
+                    <div class="tx-amount tx-positive">+110 DZD</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-session"><i class="fas fa-headphones"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Session · Leila Khelifa</div>
+                        <div class="tx-date">Yesterday, 2:00 PM</div>
+                    </div>
+                    <span class="tx-status-pill status-paid">Paid</span>
+                    <div class="tx-amount tx-positive">+110 DZD</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-payout"><i class="fas fa-arrow-up-from-bracket"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Payout transfer</div>
+                        <div class="tx-date">May 15, 2026</div>
+                    </div>
+                    <span class="tx-status-pill status-processed">Processed</span>
+                    <div class="tx-amount tx-negative">−2,200 DZD</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-session"><i class="fas fa-video"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Session · Sarah Moussaoui</div>
+                        <div class="tx-date">May 19, 2026</div>
+                    </div>
+                    <span class="tx-status-pill status-paid">Paid</span>
+                    <div class="tx-amount tx-positive">+110 DZD</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-session"><i class="fas fa-video"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Session · Amina Lounis</div>
+                        <div class="tx-date">May 22, 2026</div>
+                    </div>
+                    <span class="tx-status-pill status-pending">Pending</span>
+                    <div class="tx-amount tx-positive">+110 DZD</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-bonus"><i class="fas fa-gift"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Performance bonus — April</div>
+                        <div class="tx-date">May 1, 2026</div>
+                    </div>
+                    <span class="tx-status-pill status-paid">Paid</span>
+                    <div class="tx-amount tx-positive">+300 DZD</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="tx-icon tx-icon-session"><i class="fas fa-headphones"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-name">Session · Rachid Belkacem</div>
+                        <div class="tx-date">May 21, 2026</div>
+                    </div>
+                    <span class="tx-status-pill status-paid">Paid</span>
+                    <div class="tx-amount tx-positive">+110 DZD</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT column -->
+        <div>
+
+            <!-- Payout card -->
+            <div class="payout-card">
+                <div class="payout-label">Available to withdraw</div>
+                <div class="payout-amount">350 <span style="font-size:1rem;opacity:.6;">DZD</span></div>
+                <div class="payout-sub">Next scheduled payout: June 1, 2026</div>
+                <button class="payout-btn" onclick="showToast('Payout request sent. Funds arrive within 2 business days.')">
+                    <i class="fas fa-arrow-up-from-bracket" style="font-size:.75rem;margin-right:6px;"></i>
+                    Request payout
+                </button>
+                <div class="payout-progress-label">
+                    <span>Threshold met</span>
+                    <span>350 / 500 DZD</span>
+                </div>
+                <div class="payout-prog-bg">
+                    <div class="payout-prog-fill" style="width:70%;"></div>
+                </div>
+            </div>
+
+            <!-- Earnings breakdown -->
+            <div class="breakdown-card">
+                <div class="breakdown-title">Earnings breakdown</div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-dot" style="background:var(--green);"></div>
+                    <div class="breakdown-info">
+                        <div class="breakdown-info-name">Video sessions</div>
+                        <div class="breakdown-bar-bg">
+                            <div class="breakdown-bar-fill" style="width:72%;background:var(--green);"></div>
+                        </div>
+                    </div>
+                    <div class="breakdown-val">3,020 DZD</div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-dot" style="background:var(--green-light);"></div>
+                    <div class="breakdown-info">
+                        <div class="breakdown-info-name">Audio sessions</div>
+                        <div class="breakdown-bar-bg">
+                            <div class="breakdown-bar-fill" style="width:21%;background:var(--green-light);"></div>
+                        </div>
+                    </div>
+                    <div class="breakdown-val">880 DZD</div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-dot" style="background:var(--gold);"></div>
+                    <div class="breakdown-info">
+                        <div class="breakdown-info-name">Bonuses</div>
+                        <div class="breakdown-bar-bg">
+                            <div class="breakdown-bar-fill" style="width:7%;background:var(--gold);"></div>
+                        </div>
+                    </div>
+                    <div class="breakdown-val">300 DZD</div>
+                </div>
+
+            </div>
+
+            <!-- Quick stats -->
+            <div class="quick-stats-card">
+                <div class="quick-stats-title">This month at a glance</div>
+
+                <div class="qs-item">
+                    <span class="qs-label">Highest earning day</span>
+                    <span class="qs-value qs-green">May 14 · 440 DZD</span>
+                </div>
+                <div class="qs-item">
+                    <span class="qs-label">Sessions this week</span>
+                    <span class="qs-value">9</span>
+                </div>
+                <div class="qs-item">
+                    <span class="qs-label">Cancellation rate</span>
+                    <span class="qs-value qs-green">4%</span>
+                </div>
+                <div class="qs-item">
+                    <span class="qs-label">Avg session duration</span>
+                    <span class="qs-value">52 min</span>
+                </div>
+                <div class="qs-item">
+                    <span class="qs-label">Total paid out (2026)</span>
+                    <span class="qs-value qs-gold">18,400 DZD</span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</main>
+
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg">Done</span>
+</div>
+
+
+<script>
+/* ───────────────────────────
+   DATA PER PERIOD
+─────────────────────────── */
+const PERIOD_DATA = {
+    week: {
+        heroAmount: '990', heroSessions: '9', heroAvg: '110', heroRate: '100%',
+        stat1: '990', stat2: '110',
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        earnings: [110, 220, 110, 110, 330, 0, 110],
+        sessions: [1, 2, 1, 1, 3, 0, 1],
+        chartSub: 'Daily earnings — this week',
+        heroTrend: '+5% vs last week',
+        heroSub: '9 sessions completed',
+    },
+    month: {
+        heroAmount: '4,200', heroSessions: '38', heroAvg: '110', heroRate: '96%',
+        stat1: '3,850', stat2: '350',
+        labels: ['May 1','May 5','May 9','May 13','May 17','May 21','May 25','May 29'],
+        earnings: [220, 330, 440, 550, 330, 660, 440, 330],
+        sessions: [2, 3, 4, 5, 3, 6, 4, 3],
+        chartSub: 'Daily earnings — May 2026',
+        heroTrend: '+18% vs last month',
+        heroSub: '38 sessions completed',
+    },
+    year: {
+        heroAmount: '48,600', heroSessions: '441', heroAvg: '110', heroRate: '95%',
+        stat1: '46,200', stat2: '2,400',
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        earnings: [3200, 3800, 4100, 3900, 4200, 0, 0, 0, 0, 0, 0, 0],
+        sessions: [29, 35, 37, 35, 38, 0, 0, 0, 0, 0, 0, 0],
+        chartSub: 'Monthly earnings — 2026',
+        heroTrend: '+22% vs 2025',
+        heroSub: '441 sessions completed',
+    },
+};
+
+let currentPeriod = 'month';
+let currentView   = 'earnings';
+let chart;
+
+/* ───────────────────────────
+   CHART INIT
+─────────────────────────── */
+function buildChart(period, view) {
+    const d = PERIOD_DATA[period];
+    const data = view === 'earnings' ? d.earnings : d.sessions;
+    const label = view === 'earnings' ? 'Earnings (DZD)' : 'Sessions';
+    const color = view === 'earnings' ? '#4A7043' : '#bc9e6c';
+    const colorLight = view === 'earnings' ? 'rgba(74,112,67,0.08)' : 'rgba(188,158,108,0.08)';
+
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: d.labels,
+            datasets: [{
+                label,
+                data,
+                borderColor: color,
+                backgroundColor: colorLight,
+                borderWidth: 2.5,
+                pointBackgroundColor: color,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1a2518',
+                    titleFont: { family: 'DM Sans', size: 11 },
+                    bodyFont:  { family: 'DM Sans', size: 13, weight: '600' },
+                    padding: 10,
+                    cornerRadius: 10,
+                    callbacks: {
+                        label: ctx => view === 'earnings'
+                            ? ` ${ctx.parsed.y} DZD`
+                            : ` ${ctx.parsed.y} sessions`,
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { font: { family: 'DM Sans', size: 11 }, color: '#8a9e87' }
+                },
+                y: {
+                    grid: { color: 'rgba(74,112,67,0.07)', drawBorder: false },
+                    border: { display: false, dash: [4,4] },
+                    ticks: { font: { family: 'DM Sans', size: 11 }, color: '#8a9e87' }
+                }
+            }
+        }
+    });
+}
+
+/* ───────────────────────────
+   UPDATE PERIOD
+─────────────────────────── */
+function updatePeriod(period) {
+    currentPeriod = period;
+    const d = PERIOD_DATA[period];
+
+    document.getElementById('heroAmount').innerHTML =
+        d.heroAmount + ' <span style="font-size:1.5rem;opacity:.7;">DZD</span>';
+    document.getElementById('heroSessions').textContent = d.heroSessions;
+    document.getElementById('heroAvg').textContent      = d.heroAvg;
+    document.getElementById('heroRate').textContent     = d.heroRate;
+    document.getElementById('stat1').textContent        = d.stat1;
+    document.getElementById('stat2').textContent        = d.stat2;
+    document.getElementById('chartSub').textContent     = d.chartSub;
+
+    buildChart(period, currentView);
+}
+
+/* ───────────────────────────
+   SWITCH CHART VIEW
+─────────────────────────── */
+function switchView(view, btn) {
+    currentView = view;
+    document.querySelectorAll('.chart-toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildChart(currentPeriod, view);
+}
+
+/* ───────────────────────────
+   PERIOD TABS
+─────────────────────────── */
+document.getElementById('periodTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.period-tab');
+    if (!btn) return;
+    document.querySelectorAll('.period-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updatePeriod(btn.dataset.period);
+});
+
+/* ───────────────────────────
+   TOAST
+─────────────────────────── */
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ───────────────────────────
+   MOBILE SIDEBAR
+─────────────────────────── */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ───────────────────────────
+   INIT
+─────────────────────────── */
+buildChart('month', 'earnings');
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

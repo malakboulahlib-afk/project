@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Profile & Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #F7F4EE;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.11);
+            --border-mid:  rgba(74,112,67,0.20);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --red:         #c0392b;
+            --red-pale:    #fdecea;
+            --sidebar-w:   240px;
+            --radius:      14px;
+            --radius-lg:   20px;
+            --shadow-sm:   0 1px 8px rgba(26,37,24,0.05);
+            --shadow-md:   0 6px 24px rgba(26,37,24,0.08);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══════════════ SIDEBAR ══════════════ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none; margin-bottom: 1.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 32px; height: 32px; background: var(--green);
+            border-radius: 9px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 0.88rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .user-pill {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.65rem 0.85rem; background: var(--green-pale);
+            border-radius: 12px; margin-bottom: 1.5rem;
+        }
+
+        .user-avatar {
+            width: 34px; height: 34px; background: var(--green);
+            border-radius: 9px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.78rem; font-weight: 600; flex-shrink: 0;
+        }
+
+        .user-info h4 { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+        .user-info span { font-size: 0.68rem; color: var(--text-muted); }
+
+        .nav-section-label {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.35rem; margin-top: 0.5rem;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0.58rem 0.8rem; border-radius: 10px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.82rem; font-weight: 500; transition: all 0.18s;
+        }
+
+        .nav-item i { width: 16px; font-size: 0.85rem; opacity: 0.65; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-divider { height: 1px; background: var(--border); margin: 0.6rem 0; }
+        .sidebar-footer { padding-top: 0.85rem; border-top: 1px solid var(--border); }
+
+        /* ══════════════ MAIN ══════════════ */
+        .main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            padding: 2rem 2rem 5rem;
+            max-width: calc(860px + var(--sidebar-w));
+        }
+
+        /* ══════════════ TOPBAR ══════════════ */
+        .topbar {
+            display: flex; align-items: center; gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.1rem; color: var(--text); cursor: pointer;
+        }
+
+        .topbar-text h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem; color: var(--text); letter-spacing: -0.02em;
+        }
+
+        .topbar-text p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* ══════════════ SECTION TABS ══════════════ */
+        .section-tabs {
+            display: flex; gap: 2px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 4px;
+            margin-bottom: 1.75rem;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            padding: 0.48rem 1.1rem; border-radius: 10px;
+            font-size: 0.8rem; font-weight: 500;
+            cursor: pointer; border: none; background: transparent;
+            color: var(--text-muted); font-family: inherit;
+            transition: all 0.18s; white-space: nowrap;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .tab-btn i { font-size: 0.75rem; }
+        .tab-btn:hover { color: var(--green); }
+        .tab-btn.active { background: var(--green); color: white; font-weight: 600; }
+
+        /* ══════════════ PANELS ══════════════ */
+        .panel { display: none; flex-direction: column; gap: 1.25rem; }
+        .panel.active { display: flex; }
+
+        /* ══════════════ CARD ══════════════ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 9px;
+        }
+
+        .card-head-icon {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: var(--green-pale); color: var(--green);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; flex-shrink: 0;
+        }
+
+        .card-head-text h3 { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+        .card-head-text p  { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+
+        .card-body { padding: 1.25rem; }
+
+        /* ══════════════ AVATAR UPLOAD ══════════════ */
+        .avatar-row {
+            display: flex; align-items: center; gap: 1.25rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.25rem;
+        }
+
+        .avatar-circle {
+            width: 72px; height: 72px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--green), var(--green-light));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem; color: white; flex-shrink: 0;
+            position: relative;
+        }
+
+        .avatar-circle .avatar-edit {
+            position: absolute; bottom: 0; right: 0;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--green); color: white;
+            border: 2px solid white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.55rem; cursor: pointer;
+        }
+
+        .avatar-info { flex: 1; }
+        .avatar-info h4 { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+        .avatar-info p  { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+
+        .upload-btn {
+            padding: 0.5rem 1rem; border-radius: 8px;
+            border: 1.5px solid var(--border-mid); background: var(--bg);
+            font-size: 0.76rem; font-weight: 600; color: var(--text-mid);
+            cursor: pointer; font-family: inherit; transition: all 0.18s;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+
+        .upload-btn:hover { background: var(--green-pale); color: var(--green); border-color: var(--border-mid); }
+
+        /* ══════════════ FORM ELEMENTS ══════════════ */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-grid.single { grid-template-columns: 1fr; }
+        .form-grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        .field-label {
+            font-size: 0.72rem; font-weight: 600;
+            color: var(--text-mid); letter-spacing: 0.02em;
+        }
+
+        .field-label .req { color: var(--red); margin-left: 2px; }
+
+        .field-input,
+        .field-select,
+        .field-textarea {
+            padding: 0.65rem 0.85rem;
+            border: 1.5px solid var(--border-mid);
+            border-radius: var(--radius);
+            font-size: 0.84rem; font-family: inherit;
+            color: var(--text); background: var(--bg);
+            transition: all 0.18s; outline: none;
+            width: 100%;
+        }
+
+        .field-input:focus,
+        .field-select:focus,
+        .field-textarea:focus {
+            border-color: var(--green);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(74,112,67,0.09);
+        }
+
+        .field-input::placeholder,
+        .field-textarea::placeholder { color: var(--text-muted); font-size: 0.82rem; }
+
+        .field-select { cursor: pointer; }
+
+        .field-textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.6;
+        }
+
+        .field-hint {
+            font-size: 0.68rem; color: var(--text-muted); margin-top: 1px;
+        }
+
+        /* Char counter */
+        .field-counter {
+            font-size: 0.66rem; color: var(--text-muted);
+            text-align: right; margin-top: -2px;
+        }
+
+        /* ══════════════ CHIP SELECTOR ══════════════ */
+        .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .chip {
+            padding: 0.35rem 0.85rem; border: 1.5px solid var(--border-mid);
+            border-radius: 30px; font-size: 0.75rem; font-weight: 500;
+            cursor: pointer; color: var(--text-mid); background: var(--bg);
+            font-family: inherit; transition: all 0.16s; user-select: none;
+        }
+
+        .chip:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .chip.selected { background: var(--green-pale); border-color: var(--green); color: var(--green); font-weight: 600; }
+
+        /* ══════════════ TOGGLE SWITCH ══════════════ */
+        .toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .toggle-row:first-child { padding-top: 0; }
+
+        .toggle-info h4 { font-size: 0.83rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .toggle-info p  { font-size: 0.72rem; color: var(--text-muted); line-height: 1.45; }
+
+        .toggle-switch {
+            position: relative; width: 40px; height: 22px; flex-shrink: 0;
+        }
+
+        .toggle-switch input { display: none; }
+
+        .toggle-track {
+            position: absolute; inset: 0; border-radius: 22px;
+            background: #d1d5db; cursor: pointer; transition: background 0.22s;
+        }
+
+        .toggle-track::before {
+            content: ''; position: absolute;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: white; top: 3px; left: 3px;
+            transition: transform 0.22s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .toggle-switch input:checked + .toggle-track { background: var(--green); }
+        .toggle-switch input:checked + .toggle-track::before { transform: translateX(18px); }
+
+        /* ══════════════ FEE / SCHEDULE BLOCKS ══════════════ */
+        .fee-row {
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+
+        .fee-prefix {
+            font-size: 0.82rem; font-weight: 600; color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .day-selector { display: flex; gap: 5px; flex-wrap: wrap; }
+
+        .day-chip {
+            width: 36px; height: 36px; border-radius: 9px;
+            border: 1.5px solid var(--border-mid); background: var(--bg);
+            font-size: 0.7rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-mid); font-family: inherit; transition: all 0.16s;
+            user-select: none;
+        }
+
+        .day-chip:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .day-chip.selected { background: var(--green); border-color: var(--green); color: white; }
+
+        /* ══════════════ DANGER ZONE ══════════════ */
+        .danger-block {
+            border: 1px solid rgba(192,57,43,0.18);
+            border-radius: var(--radius-lg);
+            background: var(--red-pale);
+            padding: 1.1rem 1.25rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .danger-block-info h4 { font-size: 0.83rem; font-weight: 600; color: var(--red); margin-bottom: 3px; }
+        .danger-block-info p  { font-size: 0.72rem; color: #7a2020; line-height: 1.45; }
+
+        .danger-btn {
+            padding: 0.55rem 1.1rem; border-radius: 8px;
+            border: 1.5px solid rgba(192,57,43,0.3);
+            background: var(--bg-card); color: var(--red);
+            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+            font-family: inherit; transition: all 0.18s;
+            white-space: nowrap; flex-shrink: 0;
+        }
+
+        .danger-btn:hover { background: var(--red); color: white; }
+
+        /* ══════════════ SAVE BAR ══════════════ */
+        .save-bar {
+            position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
+            background: var(--bg-card); border-top: 1px solid var(--border);
+            padding: 0.85rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; z-index: 50;
+            transition: opacity 0.25s, transform 0.25s;
+            opacity: 0; transform: translateY(8px); pointer-events: none;
+        }
+
+        .save-bar.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+        .save-bar-text { font-size: 0.78rem; color: var(--text-muted); }
+
+        .save-bar-actions { display: flex; gap: 0.6rem; }
+
+        .btn-discard {
+            padding: 0.55rem 1.1rem; border-radius: 8px;
+            border: 1px solid var(--border-mid); background: var(--bg);
+            font-size: 0.78rem; font-weight: 600; color: var(--text-mid);
+            cursor: pointer; font-family: inherit; transition: all 0.18s;
+        }
+
+        .btn-discard:hover { background: var(--red-pale); color: var(--red); border-color: rgba(192,57,43,0.2); }
+
+        .btn-save {
+            padding: 0.55rem 1.4rem; border-radius: 8px;
+            border: none; background: var(--green); color: white;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            font-family: inherit; transition: all 0.18s;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .btn-save:hover { background: var(--green-mid); }
+
+        /* ══════════════ VERIFICATION BADGE ══════════════ */
+        .verify-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.68rem; font-weight: 700; padding: 3px 9px;
+            border-radius: 20px;
+        }
+
+        .verify-badge.verified { background: #d1fae5; color: #065f46; }
+        .verify-badge.pending  { background: var(--gold-pale); color: #7a5820; }
+
+        /* ══════════════ PLAN CARD ══════════════ */
+        .plan-card {
+            background: var(--green-pale); border: 1px solid var(--border-mid);
+            border-radius: var(--radius); padding: 1rem 1.1rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        }
+
+        .plan-card-info h4 { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+        .plan-card-info p  { font-size: 0.72rem; color: var(--text-mid); }
+
+        .plan-manage-btn {
+            padding: 0.5rem 1rem; border-radius: 8px;
+            border: 1.5px solid var(--border-mid); background: var(--bg-card);
+            font-size: 0.75rem; font-weight: 700; color: var(--green);
+            cursor: pointer; font-family: inherit; transition: all 0.18s;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+            white-space: nowrap;
+        }
+
+        .plan-manage-btn:hover { background: var(--green); color: white; border-color: var(--green); }
+
+        /* ══════════════ TOAST ══════════════ */
+        .toast {
+            position: fixed; bottom: 5rem; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text); color: white;
+            padding: 0.65rem 1.25rem; border-radius: 40px;
+            font-size: 0.78rem; font-weight: 500; z-index: 200;
+            transition: all 0.3s cubic-bezier(.34,1.4,.64,1);
+            display: flex; align-items: center; gap: 7px;
+            pointer-events: none; opacity: 0;
+        }
+
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+
+        /* ══════════════ SECTION DIVIDER ══════════════ */
+        .section-sep {
+            height: 1px; background: var(--border); margin: 0.25rem 0;
+        }
+
+        /* ══════════════ RESPONSIVE ══════════════ */
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 5rem; }
+            .mobile-menu-btn { display: block; }
+            .save-bar { left: 0; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid.triple { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 520px) {
+            .section-tabs { width: 100%; overflow-x: auto; }
+            .form-grid.triple { grid-template-columns: 1fr; }
+            .danger-block { flex-direction: column; align-items: flex-start; }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     SIDEBAR
+══════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar">--</div>
+        <div class="user-info">
+            <h4>Loading…</h4>
+            <span>Clinical Psychologist</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html"      class="nav-item"><i class="fas fa-home"></i> Overview</a>
+        <a href="therapist-agenda.html"        class="nav-item"><i class="fas fa-calendar-alt"></i> My Agenda</a>
+        <a href="therapist-patients.html"      class="nav-item"><i class="fas fa-users"></i> My Patients</a>
+        <a href="therapist-session-notes.html" class="nav-item"><i class="fas fa-pen-nib"></i> Session Notes</a>
+        <a href="therapist-revenue.html"       class="nav-item"><i class="fas fa-chart-simple"></i> Revenue</a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile.html" class="nav-item active"><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+        <a href="therapist-renew-sub.html"    class="nav-item "><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html"                 class="nav-item"><i class="fas fa-circle-question"></i> Help Center</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+
+<!-- ══════════════════════════════
+     MAIN
+══════════════════════════════ -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="topbar-text">
+            <h1>Profile &amp; Settings</h1>
+            <p>Manage your professional profile and account preferences</p>
+        </div>
+    </div>
+
+    <!-- Section tabs -->
+    <div class="section-tabs">
+        <button class="tab-btn active" data-tab="profile">
+            <i class="fas fa-user"></i> Profile
+        </button>
+        <button class="tab-btn" data-tab="practice">
+            <i class="fas fa-stethoscope"></i> Practice
+        </button>
+        <button class="tab-btn" data-tab="notifications">
+            <i class="fas fa-bell"></i> Notifications
+        </button>
+        <button class="tab-btn" data-tab="account">
+            <i class="fas fa-shield-halved"></i> Account
+        </button>
+    </div>
+
+
+    <!-- ══ PANEL: PROFILE ══ -->
+    <div class="panel active" id="panel-profile">
+
+        <!-- Identity -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-id-card"></i></div>
+                <div class="card-head-text">
+                    <h3>Personal information</h3>
+                    <p>Your name and contact details visible to patients</p>
+                </div>
+            </div>
+            <div class="card-body">
+
+                <!-- Avatar -->
+                <div class="avatar-row">
+                    <div class="avatar-circle">
+                        AB
+                        <div class="avatar-edit" onclick="showToast('Photo upload available in the mobile app.')">
+                            <i class="fas fa-pencil"></i>
+                        </div>
+                    </div>
+                    <div class="avatar-info">
+                        <h4>Profile photo</h4>
+                        <p>JPG or PNG, max 2 MB. A professional headshot builds patient trust.</p>
+                    </div>
+                    <button class="upload-btn" onclick="showToast('Photo upload available in the mobile app.')">
+                        <i class="fas fa-arrow-up-from-bracket"></i> Upload
+                    </button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="field-label">First name <span class="req">*</span></label>
+                        <input class="field-input" type="text" id="firstName" value="Amina" oninput="markDirty()">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Last name <span class="req">*</span></label>
+                        <input class="field-input" type="text" id="lastName" value="Benamar" oninput="markDirty()">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Email address <span class="req">*</span></label>
+                        <input class="field-input" type="email" id="email" value="amina.benamar@raha.dz" oninput="markDirty()">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Phone number</label>
+                        <input class="field-input" type="tel" id="phone" value="+213 551 234 567" oninput="markDirty()" placeholder="e.g. +213 5XX XX XX XX">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">City / Wilaya <span class="req">*</span></label>
+                        <select class="field-select" id="city" onchange="markDirty()">
+                            <option value="algiers" selected>Algiers</option>
+                            <option value="oran">Oran</option>
+                            <option value="constantine">Constantine</option>
+                            <option value="annaba">Annaba</option>
+                            <option value="blida">Blida</option>
+                            <option value="setif">Sétif</option>
+                            <option value="tizi">Tizi Ouzou</option>
+                            <option value="bejaia">Béjaïa</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Gender</label>
+                        <select class="field-select" id="gender" onchange="markDirty()">
+                            <option value="female" selected>Female</option>
+                            <option value="male">Male</option>
+                            <option value="prefer_not">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-quote-left"></i></div>
+                <div class="card-head-text">
+                    <h3>Professional bio</h3>
+                    <p>Shown on your public profile — make it warm and clear</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="field form-grid single">
+                    <label class="field-label">Bio <span class="req">*</span></label>
+                    <textarea class="field-textarea" id="bio" rows="5" maxlength="500"
+                        oninput="markDirty(); updateCounter('bio','bioCounter',500)"
+                        style="min-height:110px;">Specialised in anxiety disorders and cognitive behavioural therapy. I believe in creating a safe, non-judgmental space where patients can explore their experiences and develop lasting coping strategies. My approach is warm, evidence-based, and deeply collaborative.</textarea>
+                    <div class="field-counter" id="bioCounter">245 / 500</div>
+                </div>
+
+                <div class="field" style="margin-top:1rem;">
+                    <label class="field-label">Languages spoken <span class="req">*</span></label>
+                    <div class="chip-group" id="languageChips">
+                        <div class="chip selected" data-val="arabic">Arabic</div>
+                        <div class="chip selected" data-val="french">Français</div>
+                        <div class="chip selected" data-val="english">English</div>
+                        <div class="chip" data-val="tamazight">Tamazight</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /panel-profile -->
+
+
+    <!-- ══ PANEL: PRACTICE ══ -->
+    <div class="panel" id="panel-practice">
+
+        <!-- Credentials -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-graduation-cap"></i></div>
+                <div class="card-head-text">
+                    <h3>Credentials &amp; verification</h3>
+                    <p>Your professional qualifications on file</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="field-label">License number <span class="req">*</span></label>
+                        <input class="field-input" type="text" value="PSY-ALG-2012-0487" readonly
+                            style="background:#f3f6f2;color:var(--text-muted);cursor:not-allowed;">
+                        <span class="field-hint">Contact support to update your license number.</span>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Verification status</label>
+                        <div style="padding:0.65rem 0.85rem;background:var(--bg);border:1.5px solid var(--border-mid);border-radius:var(--radius);display:flex;align-items:center;gap:8px;">
+                            <span class="verify-badge verified"><i class="fas fa-circle-check"></i> Verified</span>
+                            <span style="font-size:0.72rem;color:var(--text-muted);">Since January 2024</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Primary specialization <span class="req">*</span></label>
+                        <select class="field-select" onchange="markDirty()">
+                            <option selected>Clinical Psychology</option>
+                            <option>Cognitive Behavioral Therapy (CBT)</option>
+                            <option>Psychoanalytic Therapy</option>
+                            <option>Family &amp; Couples Therapy</option>
+                            <option>Trauma &amp; PTSD</option>
+                            <option>Child &amp; Adolescent Psychology</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Years of experience</label>
+                        <select class="field-select" onchange="markDirty()">
+                            <option>0–2 years</option>
+                            <option>3–5 years</option>
+                            <option>6–10 years</option>
+                            <option selected>10+ years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:1rem;">
+                    <label class="field-label">Areas of expertise</label>
+                    <div class="chip-group" id="specialtyChips">
+                        <div class="chip selected" data-val="anxiety">Anxiety</div>
+                        <div class="chip selected" data-val="burnout">Burnout</div>
+                        <div class="chip selected" data-val="cbt">CBT</div>
+                        <div class="chip" data-val="depression">Depression</div>
+                        <div class="chip" data-val="trauma">Trauma / PTSD</div>
+                        <div class="chip" data-val="relationships">Relationships</div>
+                        <div class="chip" data-val="grief">Grief &amp; Loss</div>
+                        <div class="chip" data-val="self-esteem">Self-Esteem</div>
+                        <div class="chip" data-val="sleep">Sleep Disorders</div>
+                        <div class="chip" data-val="ocd">OCD</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Session settings -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-sliders"></i></div>
+                <div class="card-head-text">
+                    <h3>Session preferences</h3>
+                    <p>Fee, format and availability settings</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="form-grid triple">
+                    <div class="field">
+                        <label class="field-label">Session fee (DZD) <span class="req">*</span></label>
+                        <div class="fee-row">
+                            <input class="field-input" type="number" id="sessionFee" value="3500" min="500" step="100" oninput="markDirty()" style="flex:1;">
+                        </div>
+                        <span class="field-hint">Per 50-minute session</span>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Session duration</label>
+                        <select class="field-select" onchange="markDirty()">
+                            <option>30 minutes</option>
+                            <option selected>50 minutes</option>
+                            <option>60 minutes</option>
+                            <option>90 minutes</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Max sessions / week</label>
+                        <input class="field-input" type="number" value="20" min="1" max="60" oninput="markDirty()">
+                    </div>
+                </div>
+
+                <div class="section-sep" style="margin:1.1rem 0;"></div>
+
+                <div class="field">
+                    <label class="field-label" style="margin-bottom:8px;">Session formats accepted</label>
+                    <div class="chip-group">
+                        <div class="chip selected" data-group="format" data-val="video"><i class="fas fa-video" style="font-size:.7rem;margin-right:3px;"></i>Video</div>
+                        <div class="chip selected" data-group="format" data-val="audio"><i class="fas fa-headphones" style="font-size:.7rem;margin-right:3px;"></i>Audio</div>
+                    </div>
+                </div>
+
+                <div class="section-sep" style="margin:1.1rem 0;"></div>
+
+                <div class="field">
+                    <label class="field-label" style="margin-bottom:8px;">Working days</label>
+                    <div class="day-selector" id="daySelector">
+                        <div class="day-chip" data-day="sun">Su</div>
+                        <div class="day-chip selected" data-day="mon">Mo</div>
+                        <div class="day-chip selected" data-day="tue">Tu</div>
+                        <div class="day-chip selected" data-day="wed">We</div>
+                        <div class="day-chip selected" data-day="thu">Th</div>
+                        <div class="day-chip selected" data-day="fri">Fr</div>
+                        <div class="day-chip" data-day="sat">Sa</div>
+                    </div>
+                </div>
+
+                <div class="form-grid" style="margin-top:1rem;">
+                    <div class="field">
+                        <label class="field-label">Working hours — from</label>
+                        <input class="field-input" type="time" value="09:00" oninput="markDirty()">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Working hours — to</label>
+                        <input class="field-input" type="time" value="18:00" oninput="markDirty()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon" style="background:var(--gold-pale);color:var(--gold);"><i class="fas fa-tag"></i></div>
+                <div class="card-head-text">
+                    <h3>Subscription plan</h3>
+                    <p>Your current RAHA plan</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="plan-card">
+                    <div class="plan-card-info">
+                        <h4>Professional Plan · Monthly</h4>
+                        <p>Unlimited sessions · Full analytics · Priority support · 5,900 DZD / month</p>
+                    </div>
+                    <a href="therapist-renew-sub.html" class="plan-manage-btn">
+                        <i class="fas fa-arrow-right" style="font-size:.65rem;"></i> Manage plan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /panel-practice -->
+
+
+    <!-- ══ PANEL: NOTIFICATIONS ══ -->
+    <div class="panel" id="panel-notifications">
+
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-envelope"></i></div>
+                <div class="card-head-text">
+                    <h3>Email notifications</h3>
+                    <p>Choose what RAHA sends to your inbox</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>New booking request</h4>
+                        <p>When a patient sends a session request</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Session reminder</h4>
+                        <p>1 hour before each session starts</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Session cancellation</h4>
+                        <p>When a patient cancels a booked session</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>New patient review</h4>
+                        <p>When a patient leaves a review after a session</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Payout processed</h4>
+                        <p>When a revenue transfer is completed</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Platform updates &amp; news</h4>
+                        <p>Feature announcements and RAHA newsletters</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-mobile-screen"></i></div>
+                <div class="card-head-text">
+                    <h3>In-app notifications</h3>
+                    <p>Real-time alerts while using RAHA</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Patient messages</h4>
+                        <p>In-session chat messages from patients</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Session starting soon</h4>
+                        <p>Alert 15 minutes before a session begins</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Admin announcements</h4>
+                        <p>Important messages from the RAHA team</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /panel-notifications -->
+
+
+    <!-- ══ PANEL: ACCOUNT ══ -->
+    <div class="panel" id="panel-account">
+
+        <!-- Password -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-lock"></i></div>
+                <div class="card-head-text">
+                    <h3>Change password</h3>
+                    <p>Use a strong password of at least 8 characters</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="field full">
+                        <label class="field-label">Current password</label>
+                        <input class="field-input" type="password" placeholder="Enter current password" oninput="markDirty()">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">New password</label>
+                        <input class="field-input" type="password" id="newPass" placeholder="Min. 8 characters" oninput="markDirty(); checkPassStrength()">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Confirm new password</label>
+                        <input class="field-input" type="password" placeholder="Repeat new password" oninput="markDirty()">
+                    </div>
+                </div>
+                <!-- Password strength -->
+                <div style="margin-top:0.85rem;" id="passStrengthWrap" style="display:none;">
+                    <div style="display:flex;gap:4px;margin-bottom:4px;">
+                        <div style="height:3px;flex:1;border-radius:2px;background:var(--border);" id="ps1"></div>
+                        <div style="height:3px;flex:1;border-radius:2px;background:var(--border);" id="ps2"></div>
+                        <div style="height:3px;flex:1;border-radius:2px;background:var(--border);" id="ps3"></div>
+                        <div style="height:3px;flex:1;border-radius:2px;background:var(--border);" id="ps4"></div>
+                    </div>
+                    <span style="font-size:.68rem;color:var(--text-muted);" id="passStrengthLabel"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon"><i class="fas fa-eye"></i></div>
+                <div class="card-head-text">
+                    <h3>Privacy &amp; visibility</h3>
+                    <p>Control what patients and others can see</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Public profile visible</h4>
+                        <p>Your profile appears in RAHA's therapist directory</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Show availability status</h4>
+                        <p>Patients can see if you are currently available</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Show review count</h4>
+                        <p>Display the number of patient reviews on your profile</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="markDirty()">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-icon" style="background:var(--red-pale);color:var(--red);"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="card-head-text">
+                    <h3>Danger zone</h3>
+                    <p>Irreversible actions — proceed carefully</p>
+                </div>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0.85rem;">
+                <div class="danger-block">
+                    <div class="danger-block-info">
+                        <h4>Deactivate account</h4>
+                        <p>Pause your profile. Patients cannot book sessions. You can reactivate at any time.</p>
+                    </div>
+                    <button class="danger-btn" onclick="confirmAction('deactivate')">Deactivate</button>
+                </div>
+                <div class="danger-block">
+                    <div class="danger-block-info">
+                        <h4>Delete account permanently</h4>
+                        <p>All your data, sessions, notes and profile will be permanently erased. This cannot be undone.</p>
+                    </div>
+                    <button class="danger-btn" onclick="confirmAction('delete')">Delete account</button>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /panel-account -->
+
+</main>
+
+
+<!-- ══════════════════════════════
+     SAVE BAR
+══════════════════════════════ -->
+<div class="save-bar" id="saveBar">
+    <span class="save-bar-text">You have unsaved changes</span>
+    <div class="save-bar-actions">
+        <button class="btn-discard" onclick="discardChanges()">Discard</button>
+        <button class="btn-save" onclick="saveChanges()">
+            <i class="fas fa-check" style="font-size:.7rem;"></i> Save changes
+        </button>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     TOAST
+══════════════════════════════ -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+</div>
+
+
+<script>
+/* ════════════════════════
+   TABS
+════════════════════════ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+});
+
+/* ════════════════════════
+   CHIPS — multi-select
+════════════════════════ */
+document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+        markDirty();
+    });
+});
+
+/* ════════════════════════
+   DAY CHIPS
+════════════════════════ */
+document.querySelectorAll('.day-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+        markDirty();
+    });
+});
+
+/* ════════════════════════
+   CHAR COUNTER
+════════════════════════ */
+function updateCounter(inputId, counterId, max) {
+    const len = document.getElementById(inputId).value.length;
+    document.getElementById(counterId).textContent = `${len} / ${max}`;
+}
+
+// Init bio counter
+updateCounter('bio', 'bioCounter', 500);
+
+/* ════════════════════════
+   DIRTY STATE (save bar)
+════════════════════════ */
+let isDirty = false;
+
+function markDirty() {
+    if (!isDirty) {
+        isDirty = true;
+        document.getElementById('saveBar').classList.add('visible');
+    }
+}
+
+function discardChanges() {
+    isDirty = false;
+    document.getElementById('saveBar').classList.remove('visible');
+    showToast('Changes discarded.');
+}
+
+function saveChanges() {
+    isDirty = false;
+    document.getElementById('saveBar').classList.remove('visible');
+
+    // Persist to localStorage (demo)
+    const data = {
+        firstName:    document.getElementById('firstName')?.value,
+        lastName:     document.getElementById('lastName')?.value,
+        email:        document.getElementById('email')?.value,
+        phone:        document.getElementById('phone')?.value,
+        bio:          document.getElementById('bio')?.value,
+        sessionFee:   document.getElementById('sessionFee')?.value,
+        savedAt:      new Date().toISOString(),
+    };
+    localStorage.setItem('therapistProfileSettings', JSON.stringify(data));
+    showToast('Profile saved successfully.');
+}
+
+/* ════════════════════════
+   PASSWORD STRENGTH
+════════════════════════ */
+function checkPassStrength() {
+    const val  = document.getElementById('newPass').value;
+    const wrap = document.getElementById('passStrengthWrap');
+    const lbl  = document.getElementById('passStrengthLabel');
+
+    if (!val) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+
+    let score = 0;
+    if (val.length >= 8)  score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const colors  = ['#ef4444','#f97316','#eab308','#4ade80'];
+    const labels  = ['Too weak','Weak','Good','Strong'];
+    const bars    = ['ps1','ps2','ps3','ps4'];
+
+    bars.forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.style.background = i < score ? colors[score-1] : 'var(--border)';
+    });
+
+    lbl.textContent = labels[score-1] || '';
+    lbl.style.color  = colors[score-1] || 'var(--text-muted)';
+}
+
+/* ════════════════════════
+   DANGER ACTIONS
+════════════════════════ */
+function confirmAction(type) {
+    if (type === 'deactivate') {
+        if (confirm('Deactivate your account? Patients won\'t be able to book sessions until you reactivate.')) {
+            showToast('Account deactivated. You can reactivate anytime from login.');
+        }
+    } else if (type === 'delete') {
+        const confirmed = prompt('Type DELETE to permanently remove your account and all data:');
+        if (confirmed === 'DELETE') {
+            showToast('Account deletion request submitted. Our team will process it within 48 hours.');
+        } else if (confirmed !== null) {
+            showToast('Deletion cancelled — text did not match.');
+        }
+    }
+}
+
+/* ════════════════════════
+   TOAST
+════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ════════════════════════
+   MOBILE SIDEBAR
+════════════════════════ */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ════════════════════════
+   RESTORE SAVED DATA
+════════════════════════ */
+(function restoreData() {
+    const saved = JSON.parse(localStorage.getItem('therapistProfileSettings') || '{}');
+    if (saved.firstName)  document.getElementById('firstName').value  = saved.firstName;
+    if (saved.lastName)   document.getElementById('lastName').value   = saved.lastName;
+    if (saved.email)      document.getElementById('email').value      = saved.email;
+    if (saved.phone)      document.getElementById('phone').value      = saved.phone;
+    if (saved.bio)      { document.getElementById('bio').value        = saved.bio; updateCounter('bio','bioCounter',500); }
+    if (saved.sessionFee) document.getElementById('sessionFee').value = saved.sessionFee;
+})();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+<script>
+(async function loadTherapistProfile() {
+  try {
+    const { user } = await window.RAHAAuth.me();
+    const profile = user.profile || {};
+
+    // Form fields
+    const set = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+    set('firstName',  user.first_name);
+    set('lastName',   user.last_name);
+    set('email',      user.email);
+    set('phone',      user.phone);
+    set('sessionFee', profile.session_fee);
+
+    // Bio textarea
+    const bioEl = document.querySelector('textarea');
+    if (bioEl && profile.bio) bioEl.value = profile.bio;
+
+    // Profile display name in the hero area (if exists)
+    const heroName = document.querySelector('.profile-hero-name, .profile-name');
+    if (heroName) heroName.textContent = `Dr. ${user.first_name || ''} ${user.last_name || ''}`.trim();
+
+  } catch {
+    window.location.href = 'login.html';
+  }
+})();
+</script>
+</body>
+</html>

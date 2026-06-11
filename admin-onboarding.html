@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Administrator Registration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:        #4A7043;
+            --green-mid:    #5a8452;
+            --green-light:  #689F6E;
+            --green-pale:   #f0f5ee;
+            --green-soft:   #e4ede2;
+            --bg:           #FAF7F0;
+            --bg-card:      #ffffff;
+            --text:         #1a2518;
+            --text-mid:     #4a5e47;
+            --text-muted:   #8a9e87;
+            --border:       rgba(74,112,67,0.13);
+            --border-mid:   rgba(74,112,67,0.22);
+            --gold:         #bc9e6c;
+            --gold-pale:    #f7f1e8;
+            --radius:       18px;
+            --radius-lg:    26px;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Top nav ── */
+        .topnav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+        }
+        .nav-logo-icon {
+            width: 34px; height: 34px;
+            background: var(--green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.95rem;
+        }
+        .nav-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem;
+            color: var(--green);
+            letter-spacing: -0.02em;
+        }
+        .nav-right {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .nav-right a { color: var(--green); text-decoration: none; font-weight: 600; }
+        .nav-right a:hover { text-decoration: underline; }
+
+        /* ── Secure banner ── */
+        .secure-banner {
+            background: var(--green);
+            padding: 0.55rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.88);
+            letter-spacing: 0.03em;
+        }
+        .secure-banner i { font-size: 0.72rem; color: rgba(255,255,255,0.7); }
+
+        /* ── Page wrap ── */
+        .page-wrap {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2.5rem 1.25rem 5rem;
+        }
+
+        /* ── Main column ── */
+        .main-col {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* ── Section head ── */
+        .section-head {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .section-head .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--green-pale);
+            color: var(--green);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 0.85rem;
+            letter-spacing: 0.04em;
+        }
+        .section-head h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text);
+            letter-spacing: -0.02em; margin-bottom: 0.4rem;
+        }
+        .section-head p {
+            font-size: 0.875rem; color: var(--text-muted); line-height: 1.5;
+        }
+
+        /* ── Notice card ── */
+        .notice {
+            background: var(--gold-pale);
+            border: 1px solid rgba(188,158,108,0.28);
+            border-radius: var(--radius);
+            padding: 0.9rem 1.1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .notice i { color: var(--gold); font-size: 0.95rem; margin-top: 1px; flex-shrink: 0; }
+        .notice p { font-size: 0.78rem; color: #7a6030; line-height: 1.5; }
+        .notice strong { color: #5a4015; }
+
+        /* ── Card ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+            animation: fadeUp 0.4s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(14px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+        .card-section {
+            padding: 1.4rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-section:last-child { border-bottom: none; }
+
+        /* ── Section label ── */
+        .sec-label {
+            font-size: 0.78rem; font-weight: 600;
+            color: var(--text-mid);
+            margin-bottom: 0.85rem;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .sec-label i { color: var(--green); font-size: 0.76rem; }
+
+        /* ── Form grid ── */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        .field-wrap { display: flex; flex-direction: column; gap: 5px; }
+        .field-label { font-size: 0.75rem; font-weight: 600; color: var(--text-mid); }
+
+        .field-input, .field-select {
+            padding: 0.7rem 0.9rem;
+            border: 1.5px solid var(--border-mid);
+            border-radius: 14px;
+            font-size: 0.875rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text); background: white;
+            outline: none; width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field-input:focus, .field-select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(74,112,67,0.1);
+        }
+        .field-input::placeholder { color: var(--text-muted); font-size: 0.82rem; }
+        .field-select { cursor: pointer; }
+
+        /* ── Role cards (visual role picker) ── */
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+        .role-card {
+            border: 1.5px solid var(--border-mid);
+            border-radius: var(--radius);
+            padding: 0.9rem 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+        .role-card:hover { border-color: var(--green); background: var(--green-pale); }
+        .role-card.selected {
+            border-color: var(--green); background: var(--green-pale);
+            box-shadow: 0 0 0 3px rgba(74,112,67,0.1);
+        }
+        .role-check {
+            position: absolute; top: 8px; right: 8px;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--green); color: white;
+            font-size: 0.55rem;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: scale(0);
+            transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+        }
+        .role-card.selected .role-check { opacity: 1; transform: scale(1); }
+        .role-icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: var(--green-soft); color: var(--green);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .role-card.selected .role-icon,
+        .role-card:hover    .role-icon { background: var(--green); color: white; }
+        .role-info h4 { font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+        .role-info p  { font-size: 0.68rem; color: var(--text-muted); line-height: 1.3; }
+
+        /* Access level selector — three visual options */
+        .access-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+        }
+        .access-card {
+            border: 1.5px solid var(--border-mid);
+            border-radius: var(--radius);
+            padding: 0.85rem 0.6rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            background: white;
+            position: relative;
+            user-select: none;
+        }
+        .access-card:hover { border-color: var(--green); background: var(--green-pale); }
+        .access-card.selected {
+            border-color: var(--green); background: var(--green-pale);
+            box-shadow: 0 0 0 3px rgba(74,112,67,0.1);
+        }
+        .access-card .ac-check {
+            position: absolute; top: 7px; right: 7px;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: var(--green); color: white;
+            font-size: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: scale(0);
+            transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+        }
+        .access-card.selected .ac-check { opacity: 1; transform: scale(1); }
+        .access-icon { font-size: 1.3rem; margin-bottom: 5px; }
+        .access-name { font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+        .access-desc { font-size: 0.65rem; color: var(--text-muted); line-height: 1.3; }
+
+        /* ── Password field with toggle ── */
+        .pass-wrap {
+            position: relative;
+        }
+        .pass-wrap .field-input { padding-right: 2.75rem; }
+        .pass-toggle {
+            position: absolute; right: 0.85rem; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--text-muted); cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0;
+            transition: color 0.2s;
+        }
+        .pass-toggle:hover { color: var(--green); }
+
+        /* ── Checkbox row ── */
+        .check-row {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 1rem; background: var(--green-pale);
+            border-radius: var(--radius);
+        }
+        .check-row input[type="checkbox"] {
+            width: 17px; height: 17px; margin-top: 2px;
+            cursor: pointer; accent-color: var(--green); flex-shrink: 0;
+        }
+        .check-row label {
+            font-size: 0.8rem; color: var(--text-mid);
+            line-height: 1.5; cursor: pointer;
+        }
+        .check-row label strong { color: var(--green); }
+
+        /* ── Inline error ── */
+        .err-hint {
+            display: none;
+            font-size: 0.75rem; color: #c0392b;
+            margin-top: 0.6rem;
+            padding: 0.5rem 0.85rem;
+            background: #fdf2f2; border-radius: 10px;
+            border-left: 3px solid #e74c3c;
+        }
+        .err-hint.show { display: block; }
+
+        /* ── Submit button ── */
+        .submit-btn {
+            width: 100%;
+            padding: 0.95rem;
+            background: var(--green); color: white; border: none;
+            border-radius: 40px; font-size: 0.95rem; font-weight: 700;
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: all 0.25s ease;
+            margin-bottom: 1rem;
+        }
+        .submit-btn:hover {
+            background: var(--green-mid); transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(74,112,67,0.25);
+        }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── Footer note ── */
+        .foot-note {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .foot-note i { color: var(--green); font-size: 0.72rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .topnav    { padding: 0.9rem 1.25rem; }
+            .page-wrap { padding: 1.5rem 0.9rem 4rem; }
+            .form-row  { grid-template-columns: 1fr; }
+            .role-grid { grid-template-columns: 1fr; }
+            .access-grid { grid-template-columns: 1fr 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+    <a href="homepage.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="nav-logo-text">RAHA</span>
+    </a>
+    <span class="nav-right">Need help? <a href="mailto:support@raha.dz">Contact support</a></span>
+</nav>
+
+<!-- ── Secure banner ── -->
+<div class="secure-banner">
+    <i class="fas fa-lock"></i>
+    Authorised personnel only — this portal is end-to-end encrypted
+</div>
+
+<!-- ── Page body ── -->
+<div class="page-wrap">
+    <div class="main-col">
+
+        <!-- Section head -->
+        <div class="section-head">
+            <div class="admin-badge">
+                <i class="fas fa-shield-halved"></i> ADMIN PORTAL
+            </div>
+            <h1>Administrator Registration</h1>
+            <p>Enter your official credentials to activate your administrator account on the RAHA national mental health platform.</p>
+        </div>
+
+        <!-- Notice -->
+        <div class="notice">
+            <i class="fas fa-triangle-exclamation"></i>
+            <p>
+                <strong>Restricted area.</strong>
+                This registration portal is exclusively for authorised RAHA administrative staff.
+                All activity is logged and monitored in compliance with Algerian data protection regulations.
+                Unauthorised access attempts are recorded and may result in legal action.
+            </p>
+        </div>
+
+        <!-- ── Card 1: Identity ── -->
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-user-tie"></i> Identity</p>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Employee ID</label>
+                        <input type="text" class="field-input" id="employeeId"
+                            placeholder="e.g., RAHA-ADMIN-001">
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Department</label>
+                        <select class="field-select" id="department">
+                            <option value="">Select department</option>
+                            <option value="verification">Therapist Verification</option>
+                            <option value="support">User Support</option>
+                            <option value="finance">Finance &amp; Payments</option>
+                            <option value="tech">Technical Operations</option>
+                            <option value="compliance">Compliance &amp; Ethics</option>
+                            <option value="operations">Platform Operations</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Card 2: Role ── -->
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-user-gear"></i> Admin role</p>
+                <div class="role-grid" id="roleGrid">
+
+                    <div class="role-card" data-val="super" onclick="selectRole('super')">
+                        <div class="role-check"><i class="fas fa-check"></i></div>
+                        <div class="role-icon"><i class="fas fa-crown"></i></div>
+                        <div class="role-info">
+                            <h4>Super Admin</h4>
+                            <p>Full platform control &amp; governance</p>
+                        </div>
+                    </div>
+
+                    <div class="role-card" data-val="verification" onclick="selectRole('verification')">
+                        <div class="role-check"><i class="fas fa-check"></i></div>
+                        <div class="role-icon"><i class="fas fa-user-check"></i></div>
+                        <div class="role-info">
+                            <h4>Verification Specialist</h4>
+                            <p>Therapist approval workflow</p>
+                        </div>
+                    </div>
+
+                    <div class="role-card" data-val="support" onclick="selectRole('support')">
+                        <div class="role-check"><i class="fas fa-check"></i></div>
+                        <div class="role-icon"><i class="fas fa-headset"></i></div>
+                        <div class="role-info">
+                            <h4>Support Manager</h4>
+                            <p>User assistance &amp; tickets</p>
+                        </div>
+                    </div>
+
+                    <div class="role-card" data-val="finance" onclick="selectRole('finance')">
+                        <div class="role-check"><i class="fas fa-check"></i></div>
+                        <div class="role-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="role-info">
+                            <h4>Finance Manager</h4>
+                            <p>Payments, revenue &amp; commissions</p>
+                        </div>
+                    </div>
+
+                    <div class="role-card" data-val="compliance" onclick="selectRole('compliance')">
+                        <div class="role-check"><i class="fas fa-check"></i></div>
+                        <div class="role-icon"><i class="fas fa-scale-balanced"></i></div>
+                        <div class="role-info">
+                            <h4>Compliance Officer</h4>
+                            <p>Ethics &amp; system governance</p>
+                        </div>
+                    </div>
+
+                    <div class="role-card" data-val="tech" onclick="selectRole('tech')">
+                        <div class="role-check"><i class="fas fa-check"></i></div>
+                        <div class="role-icon"><i class="fas fa-server"></i></div>
+                        <div class="role-info">
+                            <h4>Technical Operations</h4>
+                            <p>System health &amp; infrastructure</p>
+                        </div>
+                    </div>
+
+                </div>
+                <input type="hidden" id="adminRole">
+            </div>
+
+            <!-- Access level -->
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-lock"></i> Access level</p>
+                <div class="access-grid" id="accessGrid">
+
+                    <div class="access-card" data-val="full" onclick="selectAccess('full')">
+                        <div class="ac-check"><i class="fas fa-check"></i></div>
+                        <div class="access-icon">🔓</div>
+                        <div class="access-name">Full</div>
+                        <div class="access-desc">Read, write &amp; manage all platform modules</div>
+                    </div>
+
+                    <div class="access-card" data-val="moderate" onclick="selectAccess('moderate')">
+                        <div class="ac-check"><i class="fas fa-check"></i></div>
+                        <div class="access-icon">🔐</div>
+                        <div class="access-name">Moderate</div>
+                        <div class="access-desc">Read &amp; write on assigned modules only</div>
+                    </div>
+
+                    <div class="access-card" data-val="restricted" onclick="selectAccess('restricted')">
+                        <div class="ac-check"><i class="fas fa-check"></i></div>
+                        <div class="access-icon">🔒</div>
+                        <div class="access-name">Restricted</div>
+                        <div class="access-desc">Read-only — monitor &amp; report</div>
+                    </div>
+
+                </div>
+                <input type="hidden" id="accessLevel">
+            </div>
+        </div>
+
+        
+        <div class="card">
+            <div class="card-section">
+                <p class="sec-label"><i class="fas fa-key"></i> Platform access code</p>
+                <div class="pass-wrap">
+                    <input type="password" class="field-input" id="adminCode"
+                        placeholder="Enter the secure platform access code">
+                    <button class="pass-toggle" type="button" id="passToggle" onclick="togglePass()">
+                        <i class="fas fa-eye" id="passIcon"></i>
+                    </button>
+                </div>
+                <div class="err-hint" id="codeErr"></div>
+            </div>
+
+            
+            <div class="card-section">
+                <div class="check-row">
+                    <input type="checkbox" id="adminAgreement">
+                    <label for="adminAgreement">
+                        I agree to maintain <strong>strict confidentiality</strong> regarding all patient data,
+                        therapist records, and platform information. I will adhere to RAHA's ethical guidelines
+                        and comply fully with Algerian data protection regulations (Law 18-07).
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="err-hint" id="mainErr" style="margin-bottom:1rem;"></div>
+
+        
+        <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+            <i class="fas fa-shield-halved"></i> Activate Admin Account
+        </button>
+
+        <p class="foot-note">
+            <i class="fas fa-lock"></i>
+            Secured with end-to-end encryption · Role-Based Access Control (RBAC) enforced · All activity is logged
+        </p>
+
+    </div>
+</div>
+
+<script src="auth-client.js"></script>
+<script>
+
+let selectedRole   = null;
+let selectedAccess = null;
+
+
+const ROLE_ACCESS_DEFAULTS = {
+    super:        'full',
+    finance:      'full',
+    verification: 'moderate',
+    support:      'moderate',
+    compliance:   'moderate',
+    tech:         'restricted',
+};
+
+
+const ROLE_DEPT_DEFAULTS = {
+    super:        'operations',
+    verification: 'verification',
+    support:      'support',
+    finance:      'finance',
+    compliance:   'compliance',
+    tech:         'tech',
+};
+
+
+function selectRole(val) {
+    selectedRole = val;
+    document.querySelectorAll('.role-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.val === val);
+    });
+    document.getElementById('adminRole').value = val;
+
+    
+    if (ROLE_ACCESS_DEFAULTS[val]) {
+        selectAccess(ROLE_ACCESS_DEFAULTS[val]);
+    }
+
+    
+    const deptSelect = document.getElementById('department');
+    if (!deptSelect.value && ROLE_DEPT_DEFAULTS[val]) {
+        deptSelect.value = ROLE_DEPT_DEFAULTS[val];
+    }
+}
+window.selectRole = selectRole;
+
+
+function selectAccess(val) {
+    selectedAccess = val;
+    document.querySelectorAll('.access-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.val === val);
+    });
+    document.getElementById('accessLevel').value = val;
+}
+window.selectAccess = selectAccess;
+
+
+function togglePass() {
+    const inp  = document.getElementById('adminCode');
+    const icon = document.getElementById('passIcon');
+    const show = inp.type === 'password';
+    inp.type   = show ? 'text' : 'password';
+    icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+window.togglePass = togglePass;
+
+
+function showErr(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function clearErr(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+
+async function submitForm() {
+    clearErr('mainErr');
+    clearErr('codeErr');
+
+    const employeeId = document.getElementById('employeeId').value.trim();
+    const department = document.getElementById('department').value;
+    const adminCode  = document.getElementById('adminCode').value;
+    const agreement  = document.getElementById('adminAgreement').checked;
+
+    
+    if (!employeeId)
+        return showErr('mainErr', 'Please enter your Employee ID.');
+
+    
+    if (!/^RAHA/i.test(employeeId))
+        return showErr('mainErr', 'Employee ID must start with "RAHA" (e.g., RAHA-ADMIN-001).');
+
+    if (!department)
+        return showErr('mainErr', 'Please select your department.');
+
+    if (!selectedRole)
+        return showErr('mainErr', 'Please select your admin role.');
+
+    if (!selectedAccess)
+        return showErr('mainErr', 'Please select your access level.');
+
+    if (!adminCode)
+        return showErr('codeErr', 'Please enter the platform access code.');
+
+    if (adminCode.length < 6)
+        return showErr('codeErr', 'Access code must be at least 6 characters.');
+
+    if (!agreement)
+        return showErr('mainErr', 'Please accept the confidentiality agreement to continue.');
+
+    
+    if (adminCode !== 'RAHA2026' && adminCode !== 'raha2026') {
+        return showErr('codeErr', 'Invalid access code. Please contact your system administrator.');
+    }
+
+    
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Activating account…';
+
+    try {
+        await window.RAHAAuth.saveAdminProfile({
+            adminRole: selectedRole,
+            employeeId,
+            department,
+            accessLevel: selectedAccess,
+            agreement,
+            adminCode,
+        });
+
+        document.body.style.transition = 'opacity 0.35s ease';
+        document.body.style.opacity = '0';
+        setTimeout(() => { window.location.href = 'admindashboard.html'; }, 350);
+    } catch (error) {
+        showErr('mainErr', error.message || 'Could not save admin profile.');
+        btn.disabled = false;
+        btn.innerHTML = 'Activating account…';
+    }
+}
+window.submitForm = submitForm;
+</script>
+</body>
+</html>

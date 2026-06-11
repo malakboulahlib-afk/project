@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Session Notes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:       #4A7043;
+            --green-mid:   #5a8452;
+            --green-light: #689F6E;
+            --green-pale:  #f0f5ee;
+            --green-soft:  #e4ede2;
+            --bg:          #FAF7F0;
+            --bg-card:     #ffffff;
+            --text:        #1a2518;
+            --text-mid:    #4a5e47;
+            --text-muted:  #8a9e87;
+            --border:      rgba(74,112,67,0.12);
+            --border-mid:  rgba(74,112,67,0.2);
+            --gold:        #bc9e6c;
+            --gold-pale:   #f7f1e8;
+            --sidebar-w:   260px;
+            --radius:      20px;
+            --radius-lg:   28px;
+            --shadow-sm:   0 2px 12px rgba(26,37,24,0.06);
+            --shadow-md:   0 8px 32px rgba(26,37,24,0.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 1.5rem 1rem; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none; margin-bottom: 1.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 34px; height: 34px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 0.95rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem; color: var(--green); letter-spacing: -0.02em;
+        }
+
+        .user-pill {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.75rem 0.9rem; background: var(--green-pale);
+            border-radius: 14px; margin-bottom: 1.5rem;
+        }
+
+        .user-avatar {
+            width: 38px; height: 38px; background: var(--green);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: white;
+            font-size: 0.85rem; font-weight: 600; flex-shrink: 0;
+        }
+
+        .user-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .user-info span { font-size: 0.7rem; color: var(--text-muted); }
+
+        .nav-section-label {
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--text-muted);
+            padding: 0 0.5rem; margin-bottom: 0.4rem; margin-top: 0.5rem;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 9px;
+            padding: 0.6rem 0.85rem; border-radius: 11px;
+            text-decoration: none; color: var(--text-mid);
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.2s ease; position: relative;
+        }
+
+        .nav-item i { width: 17px; font-size: 0.88rem; opacity: 0.7; flex-shrink: 0; }
+        .nav-item:hover { background: var(--green-pale); color: var(--green); }
+        .nav-item:hover i { opacity: 1; }
+        .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+        .nav-item.active i { opacity: 1; }
+
+        .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); }
+
+        .nav-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+
+        .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+        /* ── Main ── */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; padding: 2rem 2rem 4rem; }
+
+        /* ── Topbar ── */
+        .topbar {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 2rem;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+        .topbar-title h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem; color: var(--text); letter-spacing: -0.02em; line-height: 1.2;
+        }
+
+        .topbar-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            font-size: 1.2rem; color: var(--text); cursor: pointer;
+        }
+
+        /* ── Three-column layout ── */
+        .notes-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr 260px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        /* ═══════════════════════════
+           LEFT: Patient list
+        ═══════════════════════════ */
+        .patient-col {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+            position: sticky; top: 1.5rem;
+        }
+
+        .patient-col-header {
+            padding: 1rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .patient-col-title {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;
+        }
+
+        .patient-search {
+            display: flex; align-items: center; gap: 7px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 40px; padding: 0 0.75rem;
+            transition: border-color 0.2s;
+        }
+
+        .patient-search:focus-within { border-color: var(--green-light); }
+        .patient-search i { color: var(--text-muted); font-size: 0.75rem; }
+
+        .patient-search input {
+            border: none; background: none; outline: none;
+            padding: 0.5rem 0; font-size: 0.8rem;
+            color: var(--text); width: 100%; font-family: inherit;
+        }
+
+        .patient-list { max-height: calc(100vh - 280px); overflow-y: auto; }
+
+        .patient-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.75rem 1.1rem; cursor: pointer;
+            transition: all 0.15s ease; border-bottom: 1px solid var(--border);
+        }
+
+        .patient-item:last-child { border-bottom: none; }
+        .patient-item:hover { background: var(--green-pale); }
+        .patient-item.active { background: var(--green-pale); border-left: 3px solid var(--green); }
+
+        .p-ava {
+            width: 32px; height: 32px; border-radius: 9px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.8rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .patient-item.active .p-ava { background: var(--green); color: white; }
+
+        .p-item-info { flex: 1; min-width: 0; }
+        .p-item-name { font-size: 0.8rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-item-cond { font-size: 0.68rem; color: var(--text-muted); }
+
+        .p-note-count {
+            font-size: 0.62rem; font-weight: 700;
+            background: var(--green-pale); color: var(--green);
+            padding: 2px 7px; border-radius: 20px; white-space: nowrap;
+        }
+
+        /* Empty state */
+        .editor-empty {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .editor-empty-icon {
+            width: 56px; height: 56px; background: var(--green-pale);
+            border-radius: 18px; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 1rem;
+            font-size: 1.4rem; color: var(--green); opacity: 0.6;
+        }
+
+        .editor-empty h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .editor-empty p  { font-size: 0.82rem; color: var(--text-muted); }
+
+        /* Editor card */
+        .editor-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+            display: none;
+        }
+
+        .editor-card.visible { display: block; }
+
+        /* Editor header */
+        .editor-header {
+            padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .editor-patient-ava {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--green-soft); display: flex; align-items: center;
+            justify-content: center; font-family: 'DM Serif Display', serif;
+            font-size: 0.95rem; color: var(--green); flex-shrink: 0;
+        }
+
+        .editor-patient-info h3 { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 1px; }
+        .editor-patient-info p  { font-size: 0.72rem; color: var(--text-muted); }
+
+        .editor-header-actions { margin-left: auto; display: flex; gap: 6px; }
+
+        .hdr-btn {
+            padding: 6px 12px; border-radius: 30px; font-size: 0.72rem;
+            font-weight: 600; cursor: pointer; border: none;
+            font-family: inherit; transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .hdr-btn-primary { background: var(--green); color: white; }
+        .hdr-btn-primary:hover { background: var(--green-mid); }
+
+        .hdr-btn-ghost {
+            background: transparent; color: var(--text-muted);
+            border: 1px solid var(--border-mid);
+        }
+
+        .hdr-btn-ghost:hover { background: var(--green-pale); color: var(--green); }
+
+        /* Note meta row */
+        .note-meta-row {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.85rem 1.5rem; border-bottom: 1px solid var(--border);
+            flex-wrap: wrap; background: var(--bg);
+        }
+
+        .meta-field {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.75rem; color: var(--text-muted);
+        }
+
+        .meta-field i { font-size: 0.7rem; color: var(--green-light); }
+
+        .meta-input {
+            border: none; background: none; outline: none;
+            font-family: inherit; font-size: 0.78rem; font-weight: 500;
+            color: var(--text); padding: 0;
+        }
+
+        .meta-select {
+            border: none; background: none; outline: none;
+            font-family: inherit; font-size: 0.78rem; font-weight: 500;
+            color: var(--text); padding: 0; cursor: pointer;
+        }
+
+        .meta-divider {
+            width: 1px; height: 14px; background: var(--border-mid); flex-shrink: 0;
+        }
+
+        /* Title input */
+        .note-title-wrap { padding: 1.25rem 1.5rem 0; }
+
+        .note-title-input {
+            width: 100%; border: none; outline: none; background: none;
+            font-family: 'DM Serif Display', serif; font-size: 1.4rem;
+            color: var(--text); letter-spacing: -0.02em;
+           
+        }
+
+        /* Templates row */
+        .templates-row {
+            padding: 0.75rem 1.5rem;
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .templates-label {
+            font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--text-muted); margin-right: 2px;
+        }
+
+        .tpl-btn {
+            padding: 4px 10px; border-radius: 20px; font-size: 0.7rem;
+            font-weight: 500; cursor: pointer; border: 1px solid var(--border-mid);
+            background: var(--bg); color: var(--text-mid); font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .tpl-btn:hover { background: var(--green-pale); color: var(--green); border-color: var(--green); }
+
+        /* Textarea */
+        .note-textarea-wrap { padding: 1rem 1.5rem; }
+
+        .note-textarea {
+            width: 100%; border: none; outline: none; background: none;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+            color: var(--text); line-height: 1.75; resize: none;
+            min-height: 320px;
+        }
+
+        /* Word count */
+        .note-footer {
+            padding: 0.75rem 1.5rem; border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .word-count { font-size: 0.7rem; color: var(--text-muted); }
+
+        .save-indicator {
+            font-size: 0.7rem; color: var(--text-muted);
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .save-indicator i { color: var(--green); }
+
+        /* ═══════════════════════════
+           RIGHT: Note history
+        ═══════════════════════════ */
+        .history-col {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+            position: sticky; top: 1.5rem;
+        }
+
+        .history-header {
+            padding: 1rem 1.1rem; border-bottom: 1px solid var(--border);
+        }
+
+        .history-title {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted); margin-bottom: 0;
+        }
+
+        .history-list { max-height: calc(100vh - 220px); overflow-y: auto; }
+
+        .history-item {
+            padding: 0.9rem 1.1rem; cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.15s ease; position: relative;
+        }
+
+        .history-item:last-child { border-bottom: none; }
+        .history-item:hover { background: var(--green-pale); }
+        .history-item.active { background: var(--green-pale); border-left: 3px solid var(--green); }
+
+        .history-item-title {
+            font-size: 0.8rem; font-weight: 600; color: var(--text);
+            margin-bottom: 3px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .history-item-date { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 4px; }
+        .history-item-preview {
+            font-size: 0.72rem; color: var(--text-muted);
+            display: -webkit-box; 
+            -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;
+        }
+
+        .history-item-type {
+            margin-top: 5px; display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.62rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 20px;
+        }
+
+        .pill-video { background: var(--green-soft); color: var(--green); }
+        .pill-audio { background: var(--gold-pale); color: #7a6030; }
+
+        .history-empty {
+            padding: 2.5rem 1.1rem; text-align: center;
+        }
+
+        .history-empty i { font-size: 1.5rem; color: var(--text-muted); opacity: 0.3; display: block; margin-bottom: 0.75rem; }
+        .history-empty p { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text); color: white;
+            padding: 11px 22px; border-radius: 40px;
+            font-size: 0.82rem; font-weight: 500; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: #4ade80; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .notes-layout { grid-template-columns: 220px 1fr; }
+            .history-col { display: none; }
+        }
+
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 1.25rem 1rem 4rem; }
+            .mobile-menu-btn { display: block; }
+            .notes-layout { grid-template-columns: 1fr; }
+            .patient-col { position: static; max-height: 260px; }
+            .patient-list { max-height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+    <a href="homepage.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="sidebar-logo-text">RAHA</span>
+    </a>
+
+    <div class="user-pill">
+        <div class="user-avatar">--</div>
+        <div class="user-info">
+            <h4>Loading…</h4>
+            <span>Clinical Psychologist</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <span class="nav-section-label">My Practice</span>
+        <a href="therapistdashboard.html" class="nav-item">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="therapist-agenda.html" class="nav-item">
+            <i class="fas fa-calendar-alt"></i> My Agenda
+        </a>
+        <a href="therapist-patients.html" class="nav-item">
+            <i class="fas fa-users"></i> My Patients
+        </a>
+        <a href="therapist-session-notes.html" class="nav-item active">
+            <i class="fas fa-pen-nib"></i> Session Notes
+        </a>
+        <a href="therapist-revenue.html" class="nav-item">
+            <i class="fas fa-chart-simple"></i> Revenue
+        </a>
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Account</span>
+        <a href="therapist-profile.html" class="nav-item "><i class="fas fa-user-circle"></i> Profile &amp; Settings</a>
+        <a href="therapist-renew-sub.html"    class="nav-item "><i class="fas fa-tag"></i> My Plan</a>
+        <a href="contact.html" class="nav-item">
+            <i class="fas fa-circle-question"></i> Help Center
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="login.html" class="nav-item" style="color:#c0392b;">
+            <i class="fas fa-arrow-right-from-bracket"></i> Log Out
+        </a>
+    </div>
+</aside>
+
+
+
+<!-- ── Main ── -->
+<main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1>Session Notes</h1>
+                <p>Document patient progress after each session</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three-column layout -->
+    <div class="notes-layout">
+
+        <!-- LEFT: Patient list -->
+        <div class="patient-col">
+            <div class="patient-col-header">
+                <div class="patient-col-title">Patients</div>
+                <div class="patient-search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" id="patientSearch" placeholder="Search…">
+                </div>
+            </div>
+            <div class="patient-list" id="patientList"></div>
+        </div>
+
+        <!-- CENTER: Editor -->
+        <div class="editor-col">
+
+            <!-- Empty state -->
+            <div class="editor-empty" id="editorEmpty">
+                <div class="editor-empty-icon"><i class="fas fa-pen-nib"></i></div>
+                <h3>Select a patient</h3>
+                <p>Choose a patient from the list to view their notes or write a new one.</p>
+            </div>
+
+            <!-- Editor card -->
+            <div class="editor-card" id="editorCard">
+
+                <!-- Header -->
+                <div class="editor-header">
+                    <div class="editor-patient-ava" id="editorAvatar"></div>
+                    <div class="editor-patient-info">
+                        <h3 id="editorPatientName">—</h3>
+                        <p id="editorPatientMeta">—</p>
+                    </div>
+                    <div class="editor-header-actions">
+                        <button class="hdr-btn hdr-btn-ghost" onclick="clearEditor()">
+                            <i class="fas fa-rotate-left" style="font-size:.65rem;"></i> Clear
+                        </button>
+                        <button class="hdr-btn hdr-btn-primary" onclick="saveNote()">
+                            <i class="fas fa-check" style="font-size:.65rem;"></i> Save note
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Meta row -->
+                <div class="note-meta-row">
+                    <div class="meta-field">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input class="meta-input" type="date" id="noteDate">
+                    </div>
+                    <div class="meta-divider"></div>
+                    <div class="meta-field">
+                        <i class="fas fa-video"></i>
+                        <select class="meta-select" id="noteType">
+                            <option value="video">Video session</option>
+                            <option value="audio">Audio session</option>
+                        </select>
+                    </div>
+                    <div class="meta-divider"></div>
+                    <div class="meta-field">
+                        <i class="fas fa-clock"></i>
+                        <input class="meta-input" type="text" id="noteDuration" value="50 min" style="width:60px;">
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div class="note-title-wrap">
+                    <input class="note-title-input" type="text" id="noteTitle"
+                           placeholder="Note title…">
+                </div>
+
+                <!-- Templates -->
+                <div class="templates-row">
+                    <span class="templates-label">Templates</span>
+                    <button class="tpl-btn" onclick="insertTemplate('followup')">Follow-up</button>
+                    <button class="tpl-btn" onclick="insertTemplate('initial')">Initial</button>
+                    <button class="tpl-btn" onclick="insertTemplate('cbt')">CBT</button>
+                    <button class="tpl-btn" onclick="insertTemplate('crisis')">Crisis</button>
+                    <button class="tpl-btn" onclick="insertTemplate('discharge')">Discharge</button>
+                </div>
+
+                <!-- Textarea -->
+                <div class="note-textarea-wrap">
+                    <textarea class="note-textarea" id="noteContent"
+                              placeholder="Start writing your session notes…"
+                              oninput="updateWordCount()"></textarea>
+                </div>
+
+                <!-- Footer -->
+                <div class="note-footer">
+                    <span class="word-count" id="wordCount">0 words</span>
+                    <span class="save-indicator" id="saveIndicator" style="opacity:0;">
+                        <i class="fas fa-circle-check"></i> Saved
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT: History -->
+        <div class="history-col">
+            <div class="history-header">
+                <div class="history-title">Note history</div>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="history-empty">
+                    <i class="fas fa-book-open-reader"></i>
+                    <p>Select a patient to see their note history.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg">Note saved</span>
+</div>
+
+
+<script>
+/* ───────────────────────────────
+   DATA
+─────────────────────────────── */
+const PATIENTS = [
+    {
+        id: 1, initials: 'MA', name: 'Mohammed Amrani',
+        condition: 'Anxiety & Stress', sessions: 8,
+        notes: [
+            { id: 101, title: 'Week 8 – Follow-up', date: '2026-05-21', type: 'video',
+              content: 'Patient mood: stable, improving\nAnxiety level: 4/10 (down from 7/10)\n\nTopics discussed:\n– Breathing technique review — patient practicing daily\n– Identified 3 new anxiety triggers at work\n– Discussed reframing techniques for catastrophic thinking\n\nHomework:\n– 10 min mindfulness before bed\n– Thought journal entries x5 this week\n\nNext session goals:\n– Review thought journal\n– Begin exposure hierarchy' },
+            { id: 102, title: 'Week 7 – CBT session', date: '2026-05-14', type: 'audio',
+              content: 'Reviewed breathing exercises from last session.\nPatient reports using them 3-4 times per day — good adherence.\n\nIntroduced thought recording. Patient identified automatic thought: "If I fail this project, I am worthless."\n\nChallenged with Socratic questioning. Patient generated alternative: "One project does not define my value."\n\nHomework: Complete thought record worksheet x3.' },
+            { id: 103, title: 'Week 6 – Initial note', date: '2026-05-07', type: 'video',
+              content: 'Initial assessment completed.\nPrimary concerns: generalised anxiety, work stress, sleep disturbance.\n\nEstablished therapeutic rapport. Psychoeducation on anxiety cycle delivered.\n\nTreatment plan: 12-session CBT protocol.\nGoals: reduce anxiety, improve sleep, develop coping toolkit.' },
+        ]
+    },
+    {
+        id: 2, initials: 'LK', name: 'Leila Khelifa',
+        condition: 'Depression', sessions: 5,
+        notes: [
+            { id: 201, title: 'Week 5 – Mood review', date: '2026-05-20', type: 'video',
+              content: 'PHQ-9 score: 11 (moderate, down from 17 at intake)\n\nBehavioral activation log reviewed — patient completed 4/7 planned activities.\nNotable improvement in social engagement.\n\nNegative thought pattern: "Nothing will ever get better." — challenged collaboratively.\n\nHomework: Daily pleasant activity + mood rating log.' },
+            { id: 202, title: 'Week 4 – Activation', date: '2026-05-13', type: 'audio',
+              content: 'Behavioral activation introduced. Patient identified 5 pleasurable activities that have been abandoned.\n\nActivity scheduling completed for next week.\n\nPatient expressed hopelessness — normalised and validated. Safety checked.' },
+        ]
+    },
+    {
+        id: 3, initials: 'SM', name: 'Sarah Moussaoui',
+        condition: 'Stress Management', sessions: 12,
+        notes: [
+            { id: 301, title: 'Week 12 – Progress review', date: '2026-05-19', type: 'audio',
+              content: 'Excellent session. Patient reporting significant improvements in all domains.\n\nSleep: averaging 7.5h (up from 5h at intake)\nWork stress: 3/10 (down from 9/10)\nBoundaries: successfully declined 3 extra projects this week\n\nPracticed progressive muscle relaxation — patient has made it a daily habit.\n\nPlan: 3 remaining sessions for consolidation and relapse prevention.' },
+        ]
+    },
+    {
+        id: 4, initials: 'YD', name: 'Youssef Djebbari',
+        condition: 'Trauma Recovery', sessions: 4,
+        notes: [
+            { id: 401, title: 'Week 4 – Stabilisation', date: '2026-05-18', type: 'video',
+              content: 'Safety and stabilisation phase ongoing.\n\nGrounding techniques practiced: 5-4-3-2-1 sensory exercise. Patient responded well.\n\nSafety plan reviewed and updated — patient has 3 named contacts.\n\nNOTE: Monitor closely. Trauma processing not yet started. Stabilisation must be solid first.\n\nNext: Continue grounding. Introduce container exercise.' },
+        ]
+    },
+    {
+        id: 5, initials: 'AL', name: 'Amina Lounis',
+        condition: 'Self-Esteem', sessions: 15,
+        notes: [
+            { id: 501, title: 'Week 15 – Confidence', date: '2026-05-22', type: 'video',
+              content: 'Patient entered session visibly more confident.\n\nCore belief work: "I am fundamentally worthless" → shifting to "I have value independent of others\' approval."\n\nEvidence log for positive self-belief now has 14 entries — reviewed together.\n\nPatient initiated difficult conversation with manager this week — great behavioural progress.\n\nHomework: Continue evidence log. Self-compassion letter draft.' },
+        ]
+    },
+    {
+        id: 6, initials: 'KB', name: 'Karim Benaissa',
+        condition: 'Burnout', sessions: 3,
+        notes: [
+            { id: 601, title: 'Week 3 – Workload', date: '2026-05-17', type: 'video',
+              content: 'Burnout inventory reviewed. Patient scoring high on exhaustion and depersonalisation.\n\nIdentified 5 major stressors. Prioritisation matrix completed.\n\nPatient agreed to: leave work by 6pm, no emails after 7pm.\n\nHomework: Time audit for next week.' },
+        ]
+    },
+    {
+        id: 7, initials: 'NF', name: 'Nadia Ferhat',
+        condition: 'Panic Disorder', sessions: 6,
+        notes: [
+            { id: 701, title: 'Week 6 – Breathing', date: '2026-05-20', type: 'video',
+              content: 'Diaphragmatic breathing now habitual — patient uses it in real-world situations.\n\nExposure hierarchy: completed steps 1-3. Step 4 (supermarket alone) planned for this week.\n\nPanic frequency: 1 episode in 7 days (down from 4-5 at intake).\n\nPatient motivated and engaged. Prognosis good.' },
+        ]
+    },
+    {
+        id: 8, initials: 'RB', name: 'Rachid Belkacem',
+        condition: 'Relationship Issues', sessions: 7,
+        notes: [
+            { id: 801, title: 'Week 7 – Communication', date: '2026-05-21', type: 'audio',
+              content: 'Active listening exercise practiced with partner role-play.\n\nPatient identified pattern: criticism → defensiveness → withdrawal.\n\nIntroduced Gottman\'s "soft startup" — patient practiced 3 examples.\n\nPartner reported fewer arguments this week (confirmed independently).\n\nHomework: Use soft startup in 2 real situations before next session.' },
+        ]
+    },
+];
+
+/* ───────────────────────────────
+   TEMPLATES
+─────────────────────────────── */
+const TEMPLATES = {
+    followup: `Patient mood: \nSymptom level (0-10): \n\nTopics discussed:\n– \n– \n\nKey insights:\n– \n\nHomework:\n– \n\nNext session goals:\n– `,
+    initial:  `Chief complaints:\n– \n\nHistory of presenting issue:\n\nMental status:\n– Appearance: \n– Mood/Affect: \n– Thought process: \n\nRisk assessment:\n\nDiagnostic impressions:\n\nTreatment plan:\n– Goals: \n– Approach: \n– Frequency: `,
+    cbt:      `Situation discussed:\n\nAutomatic thoughts:\n– \n\nEvidence for / against:\nFor: \nAgainst: \n\nAlternative / balanced thought:\n\nBehavioural experiment planned:\n\nHomework:\n– `,
+    crisis:   `⚠️ CRISIS SESSION NOTE\n\nPresenting crisis:\n\nRisk assessment:\n– Suicidal ideation: \n– Plan/means: \n– Intent: \n\nSafety plan reviewed: Yes / No\nEmergency contacts confirmed: \n\nDe-escalation techniques used:\n– \n\nAction taken:\n\nFollow-up plan:\n`,
+    discharge:`DISCHARGE SUMMARY\n\nDates of treatment: From:   To: \n\nReason for discharge:\n\nProgress summary:\n– Initial presentation: \n– Goals achieved: \n– Remaining challenges: \n\nRelapse prevention plan:\n– \n\nReferrals made:\n\nPatient statement:\n`,
+};
+
+/* ───────────────────────────────
+   STATE
+─────────────────────────────── */
+let selectedPatient = null;
+let selectedNote    = null;
+let patientData     = JSON.parse(JSON.stringify(PATIENTS)); // working copy
+
+/* ───────────────────────────────
+   RENDER PATIENT LIST
+─────────────────────────────── */
+function renderPatientList(query = '') {
+    const list = document.getElementById('patientList');
+    const q = query.toLowerCase();
+    const filtered = patientData.filter(p =>
+        p.name.toLowerCase().includes(q) || p.condition.toLowerCase().includes(q)
+    );
+
+    list.innerHTML = filtered.map(p => {
+        const active = selectedPatient && selectedPatient.id === p.id ? ' active' : '';
+        return `
+        <div class="patient-item${active}" onclick="selectPatient(${p.id})">
+            <div class="p-ava">${p.initials}</div>
+            <div class="p-item-info">
+                <div class="p-item-name">${p.name}</div>
+                <div class="p-item-cond">${p.condition}</div>
+            </div>
+            <span class="p-note-count">${p.notes.length}</span>
+        </div>`;
+    }).join('');
+}
+
+/* ───────────────────────────────
+   SELECT PATIENT
+─────────────────────────────── */
+function selectPatient(id) {
+    selectedPatient = patientData.find(p => p.id === id);
+    selectedNote    = null;
+    renderPatientList(document.getElementById('patientSearch').value);
+    openNewNote();
+    renderHistory();
+}
+
+/* ───────────────────────────────
+   OPEN NEW NOTE
+─────────────────────────────── */
+function openNewNote() {
+    if (!selectedPatient) return;
+    selectedNote = null;
+
+    // Show editor
+    document.getElementById('editorEmpty').style.display = 'none';
+    document.getElementById('editorCard').classList.add('visible');
+
+    // Fill header
+    document.getElementById('editorAvatar').textContent    = selectedPatient.initials;
+    document.getElementById('editorPatientName').textContent = selectedPatient.name;
+    document.getElementById('editorPatientMeta').textContent =
+        `${selectedPatient.condition} · ${selectedPatient.sessions} sessions`;
+
+    // Reset fields
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('noteDate').value     = today;
+    document.getElementById('noteType').value     = 'video';
+    document.getElementById('noteDuration').value = '50 min';
+    document.getElementById('noteTitle').value    = '';
+    document.getElementById('noteContent').value  = '';
+    updateWordCount();
+    hideSaveIndicator();
+}
+
+/* ───────────────────────────────
+   LOAD EXISTING NOTE
+─────────────────────────────── */
+function loadNote(noteId) {
+    if (!selectedPatient) return;
+    const note = selectedPatient.notes.find(n => n.id === noteId);
+    if (!note) return;
+    selectedNote = note;
+
+    document.getElementById('editorEmpty').style.display = 'none';
+    document.getElementById('editorCard').classList.add('visible');
+    document.getElementById('editorAvatar').textContent     = selectedPatient.initials;
+    document.getElementById('editorPatientName').textContent = selectedPatient.name;
+    document.getElementById('editorPatientMeta').textContent =
+        `${selectedPatient.condition} · ${selectedPatient.sessions} sessions`;
+
+    document.getElementById('noteDate').value    = note.date;
+    document.getElementById('noteType').value    = note.type;
+    document.getElementById('noteTitle').value   = note.title;
+    document.getElementById('noteContent').value = note.content;
+    updateWordCount();
+    hideSaveIndicator();
+    renderHistory();
+}
+
+/* ───────────────────────────────
+   RENDER HISTORY
+─────────────────────────────── */
+function renderHistory() {
+    const hl = document.getElementById('historyList');
+    if (!selectedPatient || selectedPatient.notes.length === 0) {
+        hl.innerHTML = `
+            <div class="history-empty">
+                <i class="fas fa-book-open-reader"></i>
+                <p>No notes yet for this patient.</p>
+            </div>`;
+        return;
+    }
+
+    const sorted = [...selectedPatient.notes].sort((a,b) => b.date.localeCompare(a.date));
+    hl.innerHTML = sorted.map(n => {
+        const active = selectedNote && selectedNote.id === n.id ? ' active' : '';
+        const d = new Date(n.date + 'T00:00:00');
+        const dateStr = d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+        return `
+        <div class="history-item${active}" onclick="loadNote(${n.id})">
+            <div class="history-item-title">${n.title}</div>
+            <div class="history-item-date">${dateStr}</div>
+            <div class="history-item-preview">${n.content}</div>
+            <span class="history-item-type ${n.type==='video'?'pill-video':'pill-audio'}">
+                <i class="fas ${n.type==='video'?'fa-video':'fa-headphones'}" style="font-size:.55rem;"></i>
+                ${n.type==='video'?'Video':'Audio'}
+            </span>
+        </div>`;
+    }).join('');
+}
+
+/* ───────────────────────────────
+   SAVE NOTE
+─────────────────────────────── */
+function saveNote() {
+    if (!selectedPatient) return;
+
+    const title   = document.getElementById('noteTitle').value.trim();
+    const content = document.getElementById('noteContent').value.trim();
+    const date    = document.getElementById('noteDate').value;
+    const type    = document.getElementById('noteType').value;
+
+    if (!title)   { showToast('Please add a note title.'); return; }
+    if (!content) { showToast('Please write some content.'); return; }
+
+    if (selectedNote) {
+        // Update existing
+        const idx = selectedPatient.notes.findIndex(n => n.id === selectedNote.id);
+        if (idx !== -1) {
+            selectedPatient.notes[idx] = { ...selectedNote, title, content, date, type };
+            selectedNote = selectedPatient.notes[idx];
+        }
+    } else {
+        // Create new
+        const newNote = {
+            id: Date.now(), title, content, date, type
+        };
+        selectedPatient.notes.unshift(newNote);
+        selectedNote = newNote;
+        selectedPatient.sessions += 1;
+        // Sync back to patientData
+        const pi = patientData.findIndex(p => p.id === selectedPatient.id);
+        if (pi !== -1) patientData[pi] = selectedPatient;
+        renderPatientList(document.getElementById('patientSearch').value);
+    }
+
+    renderHistory();
+    showSaveIndicator();
+    showToast('Note saved successfully.');
+}
+
+/* ───────────────────────────────
+   CLEAR EDITOR
+─────────────────────────────── */
+function clearEditor() {
+    document.getElementById('noteTitle').value   = '';
+    document.getElementById('noteContent').value = '';
+    selectedNote = null;
+    updateWordCount();
+    hideSaveIndicator();
+    renderHistory();
+}
+
+/* ───────────────────────────────
+   INSERT TEMPLATE
+─────────────────────────────── */
+function insertTemplate(key) {
+    const ta = document.getElementById('noteContent');
+    const tpl = TEMPLATES[key] || '';
+    const cur = ta.value.trim();
+    ta.value = cur ? cur + '\n\n' + tpl : tpl;
+    ta.focus();
+    updateWordCount();
+}
+
+/* ───────────────────────────────
+   WORD COUNT
+─────────────────────────────── */
+function updateWordCount() {
+    const text = document.getElementById('noteContent').value.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    document.getElementById('wordCount').textContent = words + ' word' + (words !== 1 ? 's' : '');
+}
+
+/* ───────────────────────────────
+   SAVE INDICATOR
+─────────────────────────────── */
+function showSaveIndicator() {
+    const el = document.getElementById('saveIndicator');
+    el.style.opacity = '1';
+    setTimeout(() => el.style.opacity = '0', 3000);
+}
+
+function hideSaveIndicator() {
+    document.getElementById('saveIndicator').style.opacity = '0';
+}
+
+/* ───────────────────────────────
+   TOAST
+─────────────────────────────── */
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ───────────────────────────────
+   SEARCH
+─────────────────────────────── */
+document.getElementById('patientSearch').addEventListener('input', e => {
+    renderPatientList(e.target.value.trim());
+});
+
+/* ───────────────────────────────
+   MOBILE SIDEBAR
+─────────────────────────────── */
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const sidebar   = document.getElementById('sidebar');
+mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', e => {
+    if (window.innerWidth <= 860 &&
+        !sidebar.contains(e.target) &&
+        !mobileBtn.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+/* ───────────────────────────────
+   KEYBOARD SHORTCUT: Ctrl+S
+─────────────────────────────── */
+document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        saveNote();
+    }
+});
+
+/* ───────────────────────────────
+   INIT
+─────────────────────────────── */
+renderPatientList();
+</script>
+<script src="auth-client.js"></script>
+<script src="dashboard-client.js"></script>
+</body>
+</html>

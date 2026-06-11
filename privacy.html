@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Privacy Policy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="raha-shared.css">
+    <style>
+
+
+
+/* ── Animations ── */
+
+
+/* ── Page layout ── */
+.page-wrap {
+    max-width:1240px; margin:0 auto;
+    padding:calc(68px + 4rem) 2rem 6rem;
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:4rem;
+    align-items:start;
+}
+@media(max-width:900px){ .page-wrap{grid-template-columns:1fr; gap:2.5rem;} }
+
+/* ── Sidebar TOC ── */
+.toc-sidebar {
+    position:sticky; top:calc(68px + 2rem);
+    opacity:0; animation:fadeUp .6s .1s ease both;
+}
+.toc-header {
+    font-size:.68rem; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--text-muted);
+    margin-bottom:1rem; padding-left:.25rem;
+}
+.toc-list { display:flex; flex-direction:column; gap:.15rem; }
+.toc-link {
+    display:flex; align-items:center; gap:.55rem;
+    padding:.55rem .8rem; border-radius:10px;
+    font-size:.8rem; font-weight:500; color:var(--text-muted);
+    transition:all .2s; border-left:2px solid transparent;
+    cursor:pointer;
+}
+.toc-link:hover { color:var(--text-mid); background:var(--green-pale); }
+.toc-link.active {
+    color:var(--green); background:var(--green-pale);
+    border-left-color:var(--green); font-weight:600;
+}
+.toc-link i { font-size:.65rem; width:14px; text-align:center; }
+.toc-divider { height:1px; background:var(--border); margin:.75rem 0; }
+.toc-meta {
+    padding:.9rem 1rem;
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius); font-size:.75rem;
+    color:var(--text-muted); line-height:1.65;
+}
+.toc-meta strong { color:var(--text-mid); display:block; margin-bottom:.35rem; font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+.toc-meta a {
+    color:var(--green); font-size:.76rem; display:block;
+    padding:.2rem 0; transition:opacity .2s;
+}
+.toc-meta a:hover { opacity:.7; }
+.toc-meta a i { font-size:.6rem; margin-right:4px; }
+
+/* ── Commitment cards (hero pillars) ── */
+.commit-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem;
+    margin-bottom:1rem;
+}
+@media(max-width:640px){ .commit-grid{grid-template-columns:1fr;} }
+.commit-card {
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius); padding:1.1rem 1.2rem;
+    transition:all .22s;
+}
+.commit-card:hover { border-color:var(--border-mid); box-shadow:var(--shadow-sm); transform:translateY(-2px); }
+.commit-icon {
+    width:36px; height:36px; border-radius:10px;
+    background:var(--green-pale); color:var(--green);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.85rem; margin-bottom:.7rem;
+}
+.commit-card h4 { font-size:.82rem; font-weight:700; color:var(--text); margin-bottom:.25rem; }
+.commit-card p  { font-size:.73rem; color:var(--text-muted); line-height:1.55; }
+
+/* ── Main content ── */
+.privacy-main {
+    opacity:0; animation:fadeUp .65s .2s ease both;
+    min-width:0;
+}
+
+/* Hero strip */
+.privacy-hero {
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:2.5rem 2.5rem 2rem;
+    margin-bottom:1.25rem; position:relative; overflow:hidden;
+}
+.privacy-hero::after {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--green), var(--green-light));
+}
+.privacy-eyebrow {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--green); margin-bottom:1rem;
+}
+.privacy-eyebrow::before {
+    content:''; width:14px; height:2px;
+    background:var(--green); border-radius:2px;
+}
+.privacy-hero h1 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(1.9rem,3.5vw,2.6rem);
+    color:var(--text); letter-spacing:-.03em;
+    line-height:1.15; margin-bottom:.85rem;
+}
+.privacy-hero p {
+    font-size:.88rem; color:var(--text-mid);
+    line-height:1.75; max-width:600px;
+}
+.privacy-hero-meta {
+    display:flex; gap:1.5rem; margin-top:1.5rem;
+    padding-top:1.25rem; border-top:1px solid var(--border);
+    flex-wrap:wrap;
+}
+.meta-item {
+    display:flex; align-items:center; gap:.5rem;
+    font-size:.75rem; color:var(--text-muted);
+}
+.meta-item i { color:var(--green); font-size:.7rem; }
+.meta-item strong { color:var(--text-mid); font-weight:600; }
+
+/* ── Sections ── */
+.privacy-section {
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:2rem 2.5rem;
+    margin-bottom:1rem; scroll-margin-top:calc(68px + 1.5rem);
+    transition:border-color .2s;
+}
+.privacy-section:hover { border-color:var(--border-mid); }
+
+.section-label {
+    display:flex; align-items:center; gap:.65rem;
+    margin-bottom:1rem;
+}
+.section-num {
+    width:28px; height:28px; border-radius:8px;
+    background:var(--green-pale); color:var(--green);
+    font-size:.78rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+}
+.privacy-section h2 {
+    font-size:1.05rem; font-weight:700;
+    color:var(--text); letter-spacing:-.01em;
+}
+.privacy-section p {
+    font-size:.86rem; color:var(--text-mid);
+    line-height:1.78; margin-bottom:.75rem;
+}
+.privacy-section p:last-child { margin-bottom:0; }
+.privacy-section strong { color:var(--text); font-weight:600; }
+
+/* Data table — what we collect */
+.data-table {
+    width:100%; border-collapse:collapse;
+    margin:.85rem 0; font-size:.82rem;
+}
+.data-table th {
+    text-align:left; padding:.6rem .9rem;
+    background:var(--green-pale); color:var(--green);
+    font-weight:700; font-size:.72rem; letter-spacing:.04em; text-transform:uppercase;
+}
+.data-table th:first-child { border-radius:var(--radius) 0 0 var(--radius); }
+.data-table th:last-child  { border-radius:0 var(--radius) var(--radius) 0; }
+.data-table td {
+    padding:.65rem .9rem; border-bottom:1px solid var(--border);
+    vertical-align:top; color:var(--text-mid); line-height:1.55;
+}
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:var(--bg); }
+.td-type { font-weight:600; color:var(--text); white-space:nowrap; }
+
+/* Rights grid */
+.rights-grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:.65rem;
+    margin:.85rem 0;
+}
+@media(max-width:560px){ .rights-grid{grid-template-columns:1fr;} }
+.right-tile {
+    display:flex; align-items:flex-start; gap:.7rem;
+    padding:.8rem 1rem; background:var(--bg);
+    border-radius:var(--radius); border:1px solid var(--border);
+    transition:all .2s;
+}
+.right-tile:hover { border-color:var(--border-mid); background:var(--green-pale); }
+.right-icon {
+    width:30px; height:30px; border-radius:8px; flex-shrink:0;
+    background:var(--green-pale); color:var(--green);
+    display:flex; align-items:center; justify-content:center; font-size:.72rem;
+}
+.right-tile:hover .right-icon { background:var(--white); }
+.right-body h4 { font-size:.8rem; font-weight:700; color:var(--text); margin-bottom:2px; }
+.right-body p  { font-size:.72rem; color:var(--text-muted); line-height:1.5; }
+
+/* Inline list */
+.priv-list { display:flex; flex-direction:column; gap:.45rem; margin:.75rem 0; }
+.priv-list-item {
+    display:flex; align-items:flex-start; gap:.7rem;
+    font-size:.84rem; color:var(--text-mid); line-height:1.65;
+}
+.priv-list-item::before {
+    content:''; width:5px; height:5px; border-radius:50%;
+    background:var(--green); flex-shrink:0; margin-top:.55em;
+}
+
+/* Highlight box */
+.priv-box {
+    background:var(--green-pale); border-left:3px solid var(--green);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:.9rem 1.2rem; margin:.85rem 0;
+    font-size:.82rem; color:var(--text-mid); line-height:1.7;
+}
+.priv-box strong { color:var(--green); }
+
+/* Section divider */
+.s-divider { height:1px; background:var(--border); margin:1.25rem 0; }
+
+/* ── Contact strip ── */
+.contact-strip {
+    background:var(--green); border-radius:var(--radius-lg);
+    padding:1.75rem 2.5rem; margin-bottom:1rem;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:1.5rem; flex-wrap:wrap;
+}
+.contact-strip-text h3 {
+    font-size:1rem; font-weight:700; color:#fff; margin-bottom:.25rem;
+}
+.contact-strip-text p { font-size:.8rem; color:rgba(255,255,255,.72); }
+.contact-strip-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+    color:#fff; font-size:.83rem; font-weight:700;
+    padding:.65rem 1.4rem; border-radius:40px;
+    transition:all .2s; white-space:nowrap;
+    font-family:'DM Sans',sans-serif;
+}
+.contact-strip-btn:hover { background:rgba(255,255,255,.25); }
+</style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="homepage.html" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+            <span class="nav-logo-text">RAHA</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="homepage.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="ourtherapists.html">Therapists</a></li>
+            <li><a href="howitworks.html">How it works</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="login.html"  class="btn-login">Log in</a>
+            <a href="signup.html" class="btn-signup">Get started</a>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+        <a href="homepage.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="ourtherapists.html">Therapists</a>
+        <a href="howitworks.html">How it works</a>
+        <a href="contact.html">Contact</a>
+        <div class="mobile-drawer-actions">
+            <a href="login.html"  class="m-login">Log in</a>
+            <a href="signup.html" class="m-signup">Get started — it's free</a>
+        </div>
+    </nav>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page-wrap">
+
+    <!-- ── Sidebar TOC ── -->
+    <aside class="toc-sidebar">
+        <div class="toc-header">Contents</div>
+        <nav class="toc-list" id="tocList">
+            <a class="toc-link active" data-target="s-commitment">
+                <i class="fas fa-heart"></i> Our commitment
+            </a>
+            <a class="toc-link" data-target="s-collect">
+                <i class="fas fa-database"></i> What we collect
+            </a>
+            <a class="toc-link" data-target="s-use">
+                <i class="fas fa-chart-line"></i> How we use it
+            </a>
+            <a class="toc-link" data-target="s-sharing">
+                <i class="fas fa-share-nodes"></i> Sharing
+            </a>
+            <a class="toc-link" data-target="s-security">
+                <i class="fas fa-lock"></i> Security
+            </a>
+            <a class="toc-link" data-target="s-retention">
+                <i class="fas fa-clock"></i> Retention
+            </a>
+            <a class="toc-link" data-target="s-rights">
+                <i class="fas fa-user-check"></i> Your rights
+            </a>
+            <a class="toc-link" data-target="s-cookies">
+                <i class="fas fa-cookie-bite"></i> Cookies
+            </a>
+            <a class="toc-link" data-target="s-updates">
+                <i class="fas fa-rotate"></i> Updates
+            </a>
+            <a class="toc-link" data-target="s-contact">
+                <i class="fas fa-envelope"></i> Contact
+            </a>
+        </nav>
+
+        <div class="toc-divider"></div>
+
+        <div class="toc-meta">
+            <strong>Related documents</strong>
+            <a href="terms.html"><i class="fas fa-arrow-right"></i> Terms of Service</a>
+        </div>
+    </aside>
+
+    <!-- ── Main content ── -->
+    <main class="privacy-main">
+
+        <!-- Hero strip -->
+        <div class="privacy-hero">
+            <div class="privacy-eyebrow"><i class="fas fa-shield-halved" style="font-size:.75rem;"></i> Legal</div>
+            <h1>Privacy Policy</h1>
+            <p>We built RAHA on the principle that mental health care requires absolute trust. This policy explains exactly what data we collect, how we use it, and the choices you always have — in plain language.</p>
+            <div class="privacy-hero-meta">
+                <div class="meta-item"><i class="fas fa-calendar-alt"></i> <strong>Effective:</strong> January 1, 2026</div>
+                <div class="meta-item"><i class="fas fa-rotate"></i> <strong>Last updated:</strong> May 1, 2026</div>
+                <div class="meta-item"><i class="fas fa-globe-africa"></i> <strong>Jurisdiction:</strong> Algeria (DZ)</div>
+            </div>
+        </div>
+
+        <!-- Three-promise pillars -->
+        <div class="commit-grid">
+            <div class="commit-card">
+                <div class="commit-icon"><i class="fas fa-ban"></i></div>
+                <h4>We never sell your data</h4>
+                <p>Your information is never sold, rented, or traded to advertisers or third parties.</p>
+            </div>
+            <div class="commit-card">
+                <div class="commit-icon"><i class="fas fa-lock"></i></div>
+                <h4>End-to-end encrypted</h4>
+                <p>Every session, message, and file is protected with AES-256 encryption in transit and at rest.</p>
+            </div>
+            <div class="commit-card">
+                <div class="commit-icon"><i class="fas fa-sliders"></i></div>
+                <h4>You are in control</h4>
+                <p>Access, correct, export, or delete your data at any time from your account settings.</p>
+            </div>
+        </div>
+
+        <!-- 1. Our commitment -->
+        <div class="privacy-section" id="s-commitment">
+            <div class="section-label">
+                <div class="section-num">1</div>
+                <h2>Our commitment to privacy</h2>
+            </div>
+            <p>Mental health data is among the most sensitive information that exists. RAHA treats it accordingly. This Privacy Policy ("Policy") explains how RAHA ("we", "us", "the Platform") processes personal data collected through our website and application, in compliance with Algerian data protection law.</p>
+            <div class="priv-box">
+                <strong>Plain-language promise:</strong> We collect only what we need to run the Platform, we protect it with the highest security standards available, and we give you full control over it at all times.
+            </div>
+        </div>
+
+        <!-- 2. What we collect -->
+        <div class="privacy-section" id="s-collect">
+            <div class="section-label">
+                <div class="section-num">2</div>
+                <h2>What we collect</h2>
+            </div>
+            <p>We collect the minimum data necessary to deliver a safe, effective service. Here is exactly what, and why.</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Data type</th>
+                        <th>Examples</th>
+                        <th>Why we collect it</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="td-type">Account data</td>
+                        <td>Full name, email, phone number, password</td>
+                        <td>Create and secure your account</td>
+                    </tr>
+                    <tr>
+                        <td class="td-type">Profile data</td>
+                        <td>City, occupation, age, therapy preferences</td>
+                        <td>Match you with suitable therapists</td>
+                    </tr>
+                    <tr>
+                        <td class="td-type">Health data</td>
+                        <td>Symptoms, severity, session notes</td>
+                        <td>Provide and improve your care</td>
+                    </tr>
+                    <tr>
+                        <td class="td-type">Voice assessment</td>
+                        <td>Real-time audio analysis (3–5 min)</td>
+                        <td>AI-powered therapist matching only</td>
+                    </tr>
+                    <tr>
+                        <td class="td-type">Payment data</td>
+                        <td>Transaction IDs, payment method type</td>
+                        <td>Process bookings securely</td>
+                    </tr>
+                    <tr>
+                        <td class="td-type">Usage data</td>
+                        <td>Log-in times, pages visited, session duration</td>
+                        <td>Platform stability and improvement</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="priv-box">
+                <strong>Voice data:</strong> Your voice assessment audio is processed in real time for emotional analysis and is <strong>never stored</strong> after the session ends unless you give explicit written consent.
+            </div>
+            <p>We do not collect any data not listed above. We do not use third-party advertising trackers.</p>
+        </div>
+
+        <!-- 3. How we use it -->
+        <div class="privacy-section" id="s-use">
+            <div class="section-label">
+                <div class="section-num">3</div>
+                <h2>How we use your data</h2>
+            </div>
+            <p>We use your data exclusively to operate and improve RAHA. Specifically:</p>
+            <div class="priv-list">
+                <div class="priv-list-item">Match you with therapists whose specialties align with your stated needs.</div>
+                <div class="priv-list-item">Schedule, confirm, and manage session bookings and payments.</div>
+                <div class="priv-list-item">Deliver secure video and audio therapy sessions.</div>
+                <div class="priv-list-item">Store private session notes and track your wellbeing progress over time.</div>
+                <div class="priv-list-item">Send appointment reminders, account notifications, and support responses.</div>
+                <div class="priv-list-item">Detect fraud, enforce our Terms of Service, and maintain platform security.</div>
+                <div class="priv-list-item">Improve our AI matching algorithm using anonymised, aggregated data.</div>
+            </div>
+            <p>We will never use your health or session data for purposes beyond delivering care to you. We do not run profiling, targeted advertising, or third-party data monetisation of any kind.</p>
+        </div>
+
+        <!-- 4. Sharing -->
+        <div class="privacy-section" id="s-sharing">
+            <div class="section-label">
+                <div class="section-num">4</div>
+                <h2>Sharing your data</h2>
+            </div>
+            <p>We do not sell or trade your data. We share it in only three limited circumstances:</p>
+            <div class="priv-list">
+                <div class="priv-list-item"><strong>With your therapist:</strong> Your profile and session notes are visible only to the therapist you select. You control what personal details you share beyond that.</div>
+                <div class="priv-list-item"><strong>With trusted service providers:</strong> Our payment processors, cloud hosting provider, and email service operate under strict confidentiality and data processing agreements. They cannot use your data for their own purposes.</div>
+                <div class="priv-list-item"><strong>When required by law:</strong> We may disclose data in response to a valid court order or Algerian regulatory authority, and we will notify you whenever legally permitted to do so.</div>
+            </div>
+            <p>No other sharing occurs without your explicit written consent. We will never sell your data — not now, not ever.</p>
+        </div>
+
+        <!-- 5. Security -->
+        <div class="privacy-section" id="s-security">
+            <div class="section-label">
+                <div class="section-num">5</div>
+                <h2>Security</h2>
+            </div>
+            <p>We apply industry-leading technical and organisational measures to protect your data:</p>
+            <div class="priv-list">
+                <div class="priv-list-item"><strong>AES-256 encryption</strong> for all data at rest and TLS 1.3 for all data in transit.</div>
+                <div class="priv-list-item"><strong>End-to-end encryption</strong> on all video sessions, audio calls, and in-platform messages.</div>
+                <div class="priv-list-item"><strong>Role-based access controls</strong> so staff can only access data strictly necessary for their function.</div>
+                <div class="priv-list-item"><strong>Regular security audits</strong> and vulnerability assessments by independent third parties.</div>
+                <div class="priv-list-item"><strong>Automatic session timeouts</strong> and brute-force protection on all authentication flows.</div>
+            </div>
+            <p>In the unlikely event of a data breach that affects your rights, we will notify you within 72 hours of discovery and provide clear guidance on steps to protect yourself. Full technical details are available in our <a href="security.html" style="color:var(--green);font-weight:600;">Security Overview</a>.</p>
+        </div>
+
+        <!-- 6. Retention -->
+        <div class="privacy-section" id="s-retention">
+            <div class="section-label">
+                <div class="section-num">6</div>
+                <h2>How long we keep your data</h2>
+            </div>
+            <p>We keep your data only for as long as necessary to fulfil the purpose it was collected for, or as required by Algerian law.</p>
+            <div class="priv-list">
+                <div class="priv-list-item"><strong>Account data:</strong> Retained for the lifetime of your account plus 30 days after deletion, to allow reactivation.</div>
+                <div class="priv-list-item"><strong>Clinical session notes:</strong> Retained for 7 years in compliance with Algerian professional standards for health records.</div>
+                <div class="priv-list-item"><strong>Payment records:</strong> Retained for 5 years to satisfy financial regulatory requirements.</div>
+                <div class="priv-list-item"><strong>Voice assessment audio:</strong> Deleted immediately after real-time processing unless you provide explicit consent for storage.</div>
+                <div class="priv-list-item"><strong>Anonymised analytics:</strong> May be retained indefinitely in aggregated form that cannot be linked back to any individual.</div>
+            </div>
+            <p>When your account is closed, all personal data beyond legal retention obligations is securely and permanently deleted within 30 days.</p>
+        </div>
+
+        <!-- 7. Your rights -->
+        <div class="privacy-section" id="s-rights">
+            <div class="section-label">
+                <div class="section-num">7</div>
+                <h2>Your rights</h2>
+            </div>
+            <p>Under Algerian data protection law, you have the following rights regarding your personal data. You can exercise all of them directly from your account settings or by writing to <a href="mailto:privacy@raha.dz" style="color:var(--green);font-weight:600;">privacy@raha.dz</a>.</p>
+
+            <div class="rights-grid">
+                <div class="right-tile">
+                    <div class="right-icon"><i class="fas fa-eye"></i></div>
+                    <div class="right-body">
+                        <h4>Access</h4>
+                        <p>Request a copy of all personal data we hold about you.</p>
+                    </div>
+                </div>
+                <div class="right-tile">
+                    <div class="right-icon"><i class="fas fa-pen"></i></div>
+                    <div class="right-body">
+                        <h4>Correction</h4>
+                        <p>Update or correct any inaccurate information in your profile.</p>
+                    </div>
+                </div>
+                <div class="right-tile">
+                    <div class="right-icon"><i class="fas fa-trash-can"></i></div>
+                    <div class="right-body">
+                        <h4>Deletion</h4>
+                        <p>Request deletion of your data, subject to legal retention obligations.</p>
+                    </div>
+                </div>
+                <div class="right-tile">
+                    <div class="right-icon"><i class="fas fa-download"></i></div>
+                    <div class="right-body">
+                        <h4>Portability</h4>
+                        <p>Receive your data in a machine-readable format to transfer elsewhere.</p>
+                    </div>
+                </div>
+                <div class="right-tile">
+                    <div class="right-icon"><i class="fas fa-hand"></i></div>
+                    <div class="right-body">
+                        <h4>Objection</h4>
+                        <p>Object to certain processing, including AI-based decision making.</p>
+                    </div>
+                </div>
+                <div class="right-tile">
+                    <div class="right-icon"><i class="fas fa-pause"></i></div>
+                    <div class="right-body">
+                        <h4>Restriction</h4>
+                        <p>Ask us to limit how we process your data while a dispute is resolved.</p>
+                    </div>
+                </div>
+            </div>
+
+            <p>We respond to all rights requests within <strong>30 days</strong>. We will never penalise you for exercising your rights.</p>
+        </div>
+
+        <!-- 8. Cookies -->
+        <div class="privacy-section" id="s-cookies">
+            <div class="section-label">
+                <div class="section-num">8</div>
+                <h2>Cookies</h2>
+            </div>
+            <p>We use a minimal set of cookies, all strictly necessary to operate the Platform:</p>
+            <div class="priv-list">
+                <div class="priv-list-item"><strong>Session cookies:</strong> Keep you securely logged in during a browser session. Deleted when you close your browser.</div>
+                <div class="priv-list-item"><strong>Preference cookies:</strong> Remember your language and display choices. Stored for up to 12 months.</div>
+                <div class="priv-list-item"><strong>Security cookies:</strong> Protect against cross-site request forgery (CSRF) and similar attacks.</div>
+            </div>
+            <p>We do not use advertising cookies, social media tracking pixels, or any third-party analytics that share your data with external companies. You can clear all cookies at any time via your browser settings.</p>
+        </div>
+
+        <!-- 9. Updates -->
+        <div class="privacy-section" id="s-updates">
+            <div class="section-label">
+                <div class="section-num">9</div>
+                <h2>Updates to this policy</h2>
+            </div>
+            <p>We may update this Policy as our services evolve or regulations change. When we make a material change — one that meaningfully affects your rights or how we use your data — we will:</p>
+            <div class="priv-list">
+                <div class="priv-list-item">Update the "Last updated" date at the top of this page.</div>
+                <div class="priv-list-item">Send a notification to the email address associated with your account.</div>
+                <div class="priv-list-item">Display a prominent notice inside the Platform for at least 14 days.</div>
+            </div>
+            <p>Minor changes (correcting typos, clarifying wording without changing meaning) will be applied without notice. Continued use of RAHA after the effective date of any update constitutes acceptance of the revised Policy.</p>
+        </div>
+
+        <!-- 10. Contact -->
+        <div class="privacy-section" id="s-contact">
+            <div class="section-label">
+                <div class="section-num">10</div>
+                <h2>Contact our privacy team</h2>
+            </div>
+            <p>If you have questions about this Policy, wish to exercise a right, or want to report a privacy concern, please contact us directly:</p>
+            <div class="priv-list">
+                <div class="priv-list-item"><strong>Privacy enquiries:</strong> <a href="mailto:privacy@raha.dz" style="color:var(--green);font-weight:600;">privacy@raha.dz</a></div>
+                <div class="priv-list-item"><strong>General support:</strong> <a href="mailto:support@raha.dz" style="color:var(--green);font-weight:600;">support@raha.dz</a></div>
+                <div class="priv-list-item"><strong>Office:</strong> Annaba, Algeria (by appointment — <a href="contact.html" style="color:var(--green);font-weight:600;">contact us</a>)</div>
+            </div>
+            <div class="priv-box">
+                We take every privacy enquiry seriously and commit to responding within <strong>5 business days</strong>.
+            </div>
+        </div>
+
+        <!-- Contact CTA strip -->
+        <div class="contact-strip">
+            <div class="contact-strip-text">
+                <h3>Questions about your privacy?</h3>
+                <p>Our privacy team is here to help — no question is too small.</p>
+            </div>
+            <a href="contact.html" class="contact-strip-btn">
+                <i class="fas fa-envelope"></i> Get in touch
+            </a>
+        </div>
+
+    </main>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div>
+            <div class="footer-logo">
+                <div class="footer-logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <span class="footer-logo-text">RAHA</span>
+            </div>
+            <p class="footer-tagline">National Algerian platform for mental health and well-being. AI-assisted therapy with verified therapists, total privacy, and secure sessions.</p>
+            <div class="footer-socials">
+                <a href="#" class="footer-social"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>For patients</h4>
+            <a href="ourtherapists.html">Find a therapist</a>
+            <a href="howitworks.html">How it works</a>
+            <a href="signup.html">Book a session</a>
+            <a href="contact.html">Support</a>
+        </div>
+        <div class="footer-col">
+            <h4>For therapists</h4>
+            <a href="signup.html">Join the platform</a>
+            <a href="therapistsub.html">Subscriptions</a>
+            <a href="howitworks.html">Verification process</a>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact</a>
+            <a href="terms.html">Terms of service</a>
+            <a href="privacy.html">Privacy policy</a>
+        </div>
+    </div>
+    <div class="emerg-bar">
+        <strong>⚠ Important:</strong> RAHA is not an emergency service. If you are in immediate danger, call
+        <strong>Police 17</strong> · <strong>Ambulance 14</strong> · <strong>Gendarmerie 1055</strong>.
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 RAHA — University project by Boulaloua Anfel, Boulahlib Malak, Boumekah Roumaissa</span>
+        <div class="footer-legal">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+
+
+sections.forEach(s => io.observe(s));
+</script>
+<script src="raha-shared.js"></script>
+</body>
+</html>

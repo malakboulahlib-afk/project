@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Secure Payment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="bookpay.css">
+
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+    <a href="homepage.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="nav-logo-text">RAHA</span>
+    </a>
+    <a href="patientbooking.html" class="back-link">
+        <i class="fas fa-chevron-left"></i> Back to booking
+    </a>
+    <div class="secure-badge">
+        <i class="fas fa-lock"></i> Secure checkout
+    </div>
+</nav>
+
+<!-- ── Steps ── -->
+<div class="steps-bar">
+    <div class="step-item done">
+        <span class="step-label"><span class="step-dot">1</span> Choose therapist</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item done">
+        <span class="step-label"><span class="step-dot">2</span> Book session</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item active">
+        <span class="step-label"><span class="step-dot">3</span> Payment</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+        <span class="step-label"><span class="step-dot">4</span> Confirmed</span>
+    </div>
+</div>
+
+<!-- ── Page body ── -->
+<div class="page-body">
+
+    <!-- LEFT: payment form -->
+    <div class="left-col">
+
+        <!-- Welcome offer -->
+        <div class="offer-banner">
+            <div class="offer-icon">🎁</div>
+            <div class="offer-text">
+                <h3>Welcome offer — first month</h3>
+                <p>Your first 2 sessions this month are at 50% off. This discount has been applied automatically.</p>
+            </div>
+            <div class="offer-badge">−50%</div>
+        </div>
+
+        <!-- Session summary -->
+        <div class="card" style="margin-bottom:1.25rem;">
+            <div class="card-header">
+                <h2>Session details</h2>
+            </div>
+            <div class="card-body">
+                <div class="session-summary">
+                    <div class="session-date-block">
+                        <div class="day" id="summDay">28</div>
+                        <div class="mon" id="summMon">Mar</div>
+                    </div>
+                    <div class="session-details">
+                        <h4 id="summTherapist">Dr. Amina Benamar</h4>
+                        <p>
+                            <i class="fas fa-clock" style="font-size:.65rem;"></i>
+                            <span id="summTime">2:00 PM</span> · <span id="summDur">50 min</span>
+                            &nbsp;<span class="session-type-pill pill-video" id="summTypePill">Video</span>
+                        </p>
+                    </div>
+                    <a href="patientbooking.html" style="font-size:0.72rem;color:var(--green);text-decoration:none;font-weight:600;white-space:nowrap;">Change</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment method -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Payment method</h2>
+                <p>Your information is encrypted end-to-end</p>
+            </div>
+            <div class="card-body">
+
+                <p class="method-label">Choose how you'd like to pay</p>
+                <div class="methods-grid">
+                    <button class="method-btn selected" data-method="card" onclick="selectMethod('card')">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Card</span>
+                    </button>
+                    <button class="method-btn" data-method="edahabia" onclick="selectMethod('edahabia')">
+                        <i class="fas fa-id-card"></i>
+                        <span>Edahabia</span>
+                    </button>
+                    <button class="method-btn" data-method="baridimob" onclick="selectMethod('baridimob')">
+                        <i class="fas fa-mobile-screen"></i>
+                        <span>BaridiMob</span>
+                    </button>
+                </div>
+
+                <!-- Card form -->
+                <div class="payment-form active" id="form-card">
+                    <div class="form-group">
+                        <label>Cardholder name</label>
+                        <input class="form-input" type="text" id="cardName" placeholder="AS SHOWN ON YOUR CARD" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()">
+                    </div>
+                    <div class="form-group">
+                        <label>Card number</label>
+                        <input class="form-input" type="text" id="cardNumber"
+                               placeholder="1234  5678  9012  3456" maxlength="22">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expiry date</label>
+                            <input class="form-input" type="text" id="expiry" placeholder="MM / YY" maxlength="7">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input class="form-input" type="password" id="cvv" placeholder="•••" maxlength="4">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edahabia form -->
+                <div class="payment-form" id="form-edahabia">
+                    <div class="form-group">
+                        <label>Edahabia card number</label>
+                        <input class="form-input" type="text" id="edahabiaNumber" placeholder="1234  5678  9012  3456" maxlength="22">
+                    </div>
+                    <div class="form-group">
+                        <label>PIN code</label>
+                        <input class="form-input" type="password" id="edahabiaPin" placeholder="••••" maxlength="4">
+                    </div>
+                </div>
+
+                <!-- BaridiMob form -->
+                <div class="payment-form" id="form-baridimob">
+                    <div class="form-group">
+                        <label>Phone number</label>
+                        <input class="form-input" type="tel" id="baridiPhone" placeholder="05XX XX XX XX" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label>OTP code</label>
+                        <input class="form-input" type="text" placeholder="Code sent to your phone" maxlength="6">
+                    </div>
+                </div>
+
+                <div class="trust-strip">
+                    <div class="trust-item"><i class="fas fa-lock"></i> SSL secured</div>
+                    <div class="trust-item"><i class="fas fa-shield-halved"></i> PCI compliant</div>
+                    <div class="trust-item"><i class="fas fa-clock"></i> Cancel 24h free</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: order summary -->
+    <div class="right-col">
+        <div class="card">
+            <div class="card-header">
+                <h2>Order summary</h2>
+            </div>
+            <div class="card-body">
+
+                <div class="summary-row">
+                    <span class="lbl">Session fee</span>
+                    <span class="val" id="baseDisplay">3,500 DA</span>
+                </div>
+                <div class="summary-row discount" id="offerRow">
+                    <span class="lbl">🎁 Welcome offer (−50%)</span>
+                    <span class="val" id="discountDisplay">−1,750 DA</span>
+                </div>
+                <div class="summary-row">
+                    <span class="lbl">Platform fee (5%)</span>
+                    <span class="val" id="feeDisplay">88 DA</span>
+                </div>
+                <div class="summary-row" id="promoRow" style="display:none;">
+                    <span class="lbl" style="color:var(--gold);">Promo code</span>
+                    <span class="val" id="promoDiscount" style="color:var(--gold);font-weight:600;">−0 DA</span>
+                </div>
+
+                <div class="sep"></div>
+
+                <div class="summary-row total">
+                    <span class="lbl">Total today</span>
+                    <span class="val" id="totalDisplay">1,838 DA</span>
+                </div>
+
+                <!-- Promo -->
+                <div class="promo-wrap">
+                    <input class="promo-input" type="text" id="promoInput" placeholder="Promo code">
+                    <button class="promo-btn" onclick="applyPromo()">Apply</button>
+                </div>
+                <div class="promo-msg" id="promoMsg"></div>
+
+                <!-- Pay button -->
+                <button class="pay-btn" id="payBtn" onclick="handlePay()">
+                    <i class="fas fa-lock"></i>
+                    Pay <span id="payBtnAmt">1,838 DA</span>
+                </button>
+
+                <p class="pay-note">
+                    By confirming you agree to our
+                    <a href="terms.html">Terms of Service</a> and
+                    <a href="privacy.html">Privacy Policy</a>.
+                    Free cancellation up to 24 hours before your session.
+                </p>
+            </div>
+        </div>
+
+        <!-- What's next card -->
+        <div class="card" style="margin-top:1rem;">
+            <div class="card-body" style="padding:1.1rem 1.4rem;">
+                <p class="whats-next-title">
+                    <i class="fas fa-circle-info" style="color:var(--green);margin-right:5px;"></i>
+                    What happens next?
+                </p>
+                <div style="display:flex;flex-direction:column;gap:0.6rem;">
+                    <div class="next-item">
+                        <div class="next-icon"><i class="fas fa-envelope"></i></div>
+                        Confirmation email sent instantly
+                    </div>
+                    <div class="next-item">
+                        <div class="next-icon"><i class="fas fa-bell"></i></div>
+                        Reminder 1 hour before session
+                    </div>
+                    <div class="next-item">
+                        <div class="next-icon"><i class="fas fa-video"></i></div>
+                        Join directly from your dashboard
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Success overlay ── -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-box">
+        <div class="success-icon"><i class="fas fa-check"></i></div>
+        <h2>Payment confirmed!</h2>
+        <p>
+            Your session with <strong id="confTherapist">Dr. Amina Benamar</strong> on
+            <strong id="confDate">March 28 at 2:00 PM</strong> is booked.<br><br>
+            A confirmation has been sent to your email.
+        </p>
+        <div class="success-actions">
+            <a href="patientdashboard.html" class="btn-success-primary">
+                <i class="fas fa-home"></i> Go to my dashboard
+            </a>
+            <a href="patient-history.html" class="btn-success-ghost">
+                View my sessions
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Shared utilities: isLoggedIn, fmtTime, fmtDate,
+     MONTH_NAMES, MONTHS_SHORT, readBooking,
+     readSelectedTherapist, saveSessionHistory -->
+<script>
+/* ============================================================
+   bookpay.js — RAHA Shared JavaScript
+   Covers: patientbooking.html + payment.html
+
+   Load BEFORE each page's own <script> block:
+     <script src="bookpay.js"><\/script>
+
+   Exports (globals available to both pages):
+     - isLoggedIn()
+     - fmtTime(t)
+     - MONTH_NAMES   (full names, Jan–Dec)
+     - MONTHS_SHORT  (3-letter abbreviations)
+     - saveSessionHistory(entry)
+     - readBooking()
+     - readSelectedTherapist()
+   ============================================================ */
+
+
+/* ══════════════════════════════════════════════════════════════
+   1. AUTH HELPER
+   Checks localStorage for any active patient session.
+   Used in patientbooking.html  : gates the Continue button flow
+   Used in payment.html         : (available for future guard use)
+   ══════════════════════════════════════════════════════════════ */
+/**
+ * Returns true if a patient is currently logged in.
+ * Checks both legacy key (patientData) and current key (currentUser).
+ * @returns {boolean}
+ */
+function isLoggedIn() {
+    return !!(
+        localStorage.getItem('patientData') ||
+        localStorage.getItem('currentUser') ||
+        localStorage.getItem('authUser')
+    );
+}
+
+async function refreshAuthMarker() {
+    try {
+        const response = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!response.ok) {
+            localStorage.removeItem('authUser');
+            return;
+        }
+        const data = await response.json();
+        if (data?.user) {
+            localStorage.setItem('authUser', JSON.stringify(data.user));
+        }
+    } catch {
+        localStorage.removeItem('authUser');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', refreshAuthMarker);
+
+
+/* ══════════════════════════════════════════════════════════════
+   2. TIME FORMATTER
+   Converts a 24-hour "HH:MM" string to "H:MM AM/PM".
+   Used in patientbooking.html  : summary panel + auth-gate sub-line
+   Used in payment.html         : session summary strip + success modal
+   ══════════════════════════════════════════════════════════════ */
+/**
+ * Format a "HH:MM" 24-h string as "H:MM AM/PM".
+ * Returns null if input is falsy.
+ * @param {string} t  e.g. "14:30"
+ * @returns {string|null}  e.g. "2:30 PM"
+ */
+function fmtTime(t) {
+    if (!t) return null;
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   3. DATE FORMATTER
+   Converts a "YYYY-MM-DD" string to a short readable date.
+   Used in patientbooking.html  : summary panel + auth-gate sub-line
+   ══════════════════════════════════════════════════════════════ */
+/**
+ * Format a "YYYY-MM-DD" string as "Fri, 28 Mar 2026".
+ * Returns null if input is falsy.
+ * @param {string} str  e.g. "2026-03-28"
+ * @returns {string|null}
+ */
+function fmtDate(str) {
+    if (!str) return null;
+    const d = new Date(str + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   4. MONTH NAME ARRAYS
+   Defined once here; referenced by both pages.
+   patientbooking.html : calendar header + date formatting
+   payment.html        : session summary strip + success modal
+   ══════════════════════════════════════════════════════════════ */
+/** Full month names, index 0 = January. */
+const MONTH_NAMES = [
+    'January', 'February', 'March', 'April',
+    'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December'
+];
+
+/** 3-letter month abbreviations, index 0 = Jan. */
+const MONTHS_SHORT = [
+    'Jan', 'Feb', 'Mar', 'Apr',
+    'May', 'Jun', 'Jul', 'Aug',
+    'Sep', 'Oct', 'Nov', 'Dec'
+];
+
+
+/* ══════════════════════════════════════════════════════════════
+   5. LOCALSTORAGE HELPERS
+   Thin wrappers around the three localStorage keys both pages
+   share, with safe JSON parsing and sensible defaults.
+   ══════════════════════════════════════════════════════════════ */
+
+/**
+ * Read and parse the currentBooking object from localStorage.
+ * Returns an empty object if the key is missing or invalid.
+ * @returns {Object}
+ */
+function readBooking() {
+    try {
+        return JSON.parse(localStorage.getItem('currentBooking') || '{}');
+    } catch {
+        return {};
+    }
+}
+
+/**
+ * Read and parse the selectedTherapist object from localStorage.
+ * Returns null if the key is missing or invalid.
+ * @returns {Object|null}
+ */
+function readSelectedTherapist() {
+    try {
+        return JSON.parse(localStorage.getItem('selectedTherapist') || 'null');
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Append a session entry to the sessionHistory array in localStorage.
+ * Used by payment.html after a successful payment.
+ * @param {{ status: string, date: string, therapist: string, amount: number }} entry
+ */
+function saveSessionHistory(entry) {
+    try {
+        const history = JSON.parse(localStorage.getItem('sessionHistory') || '[]');
+        history.push(entry);
+        localStorage.setItem('sessionHistory', JSON.stringify(history));
+    } catch {
+        console.error('bookpay.js: could not write sessionHistory');
+    }
+}
+
+/**
+ * Read the full sessionHistory array from localStorage.
+ * Returns an empty array if the key is missing or invalid.
+ * @returns {Array}
+ */
+function readSessionHistory() {
+    try {
+        return JSON.parse(localStorage.getItem('sessionHistory') || '[]');
+    } catch {
+        return [];
+    }
+}
+</script>
+<script src="auth-client.js"></script>
+<script>
+/* ── Booking data from localStorage (with fallbacks) ── */
+const booking   = readBooking();
+const _t = readSelectedTherapist();
+const base = booking.baseFee || (_t && _t.fee) || 1500;
+const typeVal   = booking.type     || 'video';
+const dateStr   = booking.date     || '2026-03-28';
+const timeStr   = booking.time     || '14:00';
+const therapist = booking.therapist || 'Dr. Amina Benamar';
+
+/* ── Populate session summary ──
+   MONTH_NAMES, MONTHS_SHORT, fmtTime() come from bookpay.js  */
+const d = new Date(dateStr + 'T00:00:00');
+
+document.getElementById('summDay').textContent       = d.getDate();
+document.getElementById('summMon').textContent       = MONTHS_SHORT[d.getMonth()];
+document.getElementById('summTherapist').textContent = therapist;
+document.getElementById('summDur').textContent      = (booking.duration || 50) + ' min';
+
+/* fmtTime() comes from bookpay.js */
+
+document.getElementById('summTime').textContent = fmtTime(timeStr);
+
+const typePill = document.getElementById('summTypePill');
+if (typeVal === 'audio') {
+    typePill.textContent = 'Audio';
+    typePill.className = 'session-type-pill pill-audio';
+} else {
+    typePill.textContent = 'Video';
+    typePill.className = 'session-type-pill pill-video';
+}
+
+/* ── Pricing logic ── */
+const WELCOME_DISCOUNT = 0.50;   // 50% off first 2 sessions
+const PLATFORM_FEE_PCT = 0.05;
+
+/* Check if user is eligible for welcome offer
+   (new user — no completed sessions in localStorage) */
+function isWelcomeEligible() {
+    /* readSessionHistory() comes from bookpay.js */
+    const history   = readSessionHistory();
+    const completed = history.filter(s => s.status === 'completed').length;
+    // Eligible if fewer than 2 sessions completed this month
+    return completed < 2;
+}
+
+const eligible = isWelcomeEligible();
+
+let discountAmt  = eligible ? Math.round(base * WELCOME_DISCOUNT) : 0;
+let afterDiscount = base - discountAmt;
+let serviceFee    = Math.round(afterDiscount * PLATFORM_FEE_PCT);
+let promoAmt      = 0;
+let total         = afterDiscount + serviceFee;
+let promoApplied  = false;
+
+if (!eligible) {
+    document.getElementById('offerRow').style.display = 'none';
+}
+
+function renderPricing() {
+    document.getElementById('baseDisplay').textContent     = base.toLocaleString() + ' DA';
+    document.getElementById('discountDisplay').textContent = '−' + discountAmt.toLocaleString() + ' DA';
+    document.getElementById('feeDisplay').textContent      = serviceFee.toLocaleString() + ' DA';
+    document.getElementById('totalDisplay').textContent    = total.toLocaleString() + ' DA';
+    document.getElementById('payBtnAmt').textContent       = total.toLocaleString() + ' DA';
+
+    if (promoAmt > 0) {
+        document.getElementById('promoRow').style.display = 'flex';
+        document.getElementById('promoDiscount').textContent = '−' + promoAmt.toLocaleString() + ' DA';
+    } else {
+        document.getElementById('promoRow').style.display = 'none';
+    }
+}
+
+renderPricing();
+
+/* ── Promo code ── */
+const validPromos = {
+    'RAHA10'    : 0.10,
+    'WELCOME10' : 0.10,
+    'RAHA20'    : 0.20,
+};
+
+function applyPromo() {
+    if (promoApplied) return;
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    const msg  = document.getElementById('promoMsg');
+
+    if (!code) {
+        msg.textContent = 'Please enter a promo code.';
+        msg.className = 'promo-msg err'; return;
+    }
+
+    if (validPromos[code]) {
+        promoAmt = Math.round(afterDiscount * validPromos[code]);
+        total    = afterDiscount + serviceFee - promoAmt;
+        if (total < 0) total = 0;
+        promoApplied = true;
+        document.getElementById('promoInput').disabled = true;
+        msg.textContent = `✓ Promo "${code}" applied — ${(validPromos[code]*100).toFixed(0)}% off!`;
+        msg.className = 'promo-msg ok';
+        renderPricing();
+    } else {
+        msg.textContent = 'Invalid promo code. Try RAHA10 or RAHA20.';
+        msg.className = 'promo-msg err';
+    }
+}
+
+/* ── Method selection ── */
+function selectMethod(method) {
+    document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelector(`[data-method="${method}"]`).classList.add('selected');
+    document.querySelectorAll('.payment-form').forEach(f => f.classList.remove('active'));
+    document.getElementById(`form-${method}`).classList.add('active');
+}
+
+/* ── Card formatting ── */
+document.getElementById('cardNumber')?.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,16);
+    v = v.match(/.{1,4}/g)?.join('  ') || v;
+    e.target.value = v;
+});
+
+document.getElementById('expiry')?.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g,'');
+    if (v.length >= 3) v = v.slice(0,2) + ' / ' + v.slice(2,4);
+    e.target.value = v;
+});
+
+/* ── Edahabia number formatting (same as card — groups of 4) ── */
+document.getElementById('edahabiaNumber')?.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,16);
+    v = v.match(/.{1,4}/g)?.join('  ') || v;
+    e.target.value = v;
+});
+
+/* ── BaridiMob — only allow Algerian numbers starting 05/06/07, max 10 digits ── */
+document.getElementById('baridiPhone')?.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,10);
+    e.target.value = v;
+});
+document.getElementById('baridiPhone')?.addEventListener('blur', e => {
+    const v = e.target.value;
+    if (v.length > 0 && !(/^0[567]/.test(v))) {
+        e.target.style.borderColor = '#ef4444';
+        e.target.title = 'Must start with 05, 06, or 07';
+    } else {
+        e.target.style.borderColor = '';
+        e.target.title = '';
+    }
+});
+
+/* ── Payment handler ── */
+function handlePay() {
+    const method = document.querySelector('.method-btn.selected')?.dataset.method;
+    if (!validateForm(method)) return;
+
+    const btn = document.getElementById('payBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…';
+    
+
+
+    setTimeout(async () => {
+        try {
+            if (booking.sessionId) {
+                await window.RAHAAuth.request(`/api/sessions/${booking.sessionId}/confirm`, {
+                    method: 'POST'
+                });
+            } else if (isLoggedIn()) {
+                const created = await window.RAHAAuth.request('/api/sessions', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        date: dateStr,
+                        time: timeStr,
+                        type: typeVal,
+                        notes: booking.notes,
+                        baseFee: base,
+                        svcFee: Math.round(base * 0.05),
+                        total,
+                        therapistName: therapist,
+                        therapistId: booking.therapistObj?.id || null,
+                        therapistInitials: booking.therapistObj?.initials || '',
+                        therapistCity: booking.therapistObj?.city || '',
+                        status: 'pending',
+                    }),
+                });
+                if (created?.session?.id) {
+                    booking.sessionId = created.session.id;
+                    localStorage.setItem('currentBooking', JSON.stringify(booking));
+                }
+            }
+        } catch {
+            /* Keep the UX moving even if persistence fails. */
+        }
+
+        /* Append session to history via shared helper (bookpay.js) */
+        saveSessionHistory({
+            status: 'completed',
+            date: dateStr,
+            therapist,
+            amount: total
+        });
+
+        /* Populate success modal */
+        document.getElementById('confTherapist').textContent = therapist;
+        document.getElementById('confDate').textContent =
+            `${MONTH_NAMES[d.getMonth()]} ${d.getDate()} at ${fmtTime(timeStr)}`;
+
+        document.getElementById('successOverlay').classList.add('open');
+    }, 1800);
+}
+
+function validateForm(method) {
+    if (method === 'card') {
+        if (!document.getElementById('cardName').value.trim())
+            return alert('Please enter the cardholder name.'), false;
+        if (document.getElementById('cardNumber').value.replace(/\s/g,'').length < 16)
+            return alert('Please enter a valid 16-digit card number.'), false;
+        const expiryRaw = document.getElementById('expiry').value.replace(/\D/g,'');
+        if (expiryRaw.length < 4)
+            return alert('Please enter a valid expiry date.'), false;
+        const expMonth = parseInt(expiryRaw.slice(0,2), 10);
+        const expYear  = 2000 + parseInt(expiryRaw.slice(2,4), 10);
+        if (expMonth < 1 || expMonth > 12)
+            return alert('Please enter a valid month (01–12).'), false;
+        if (expYear < 2026)
+            return alert('Card expiry year cannot be before 2026.'), false;
+        if (document.getElementById('cvv').value.length < 3)
+            return alert('Please enter a valid CVV.'), false;
+    }
+    if (method === 'edahabia') {
+        const num = document.getElementById('edahabiaNumber').value.replace(/\s/g,'');
+        if (num.length < 16)
+            return alert('Please enter a valid 16-digit Edahabia card number.'), false;
+        if (document.getElementById('edahabiaPin').value.length < 4)
+            return alert('Please enter your 4-digit PIN.'), false;
+    }
+    if (method === 'baridimob') {
+        const phone = document.getElementById('baridiPhone').value;
+        if (phone.length < 10)
+            return alert('Please enter a valid 10-digit phone number.'), false;
+        if (!/^0[567]/.test(phone))
+            return alert('Phone number must start with 05, 06, or 07.'), false;
+    }
+    return true;
+}
+</script>
+</body>
+</html>

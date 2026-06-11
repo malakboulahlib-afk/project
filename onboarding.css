@@ -1,0 +1,561 @@
+
+:root {
+    --green:        #4A7043;
+    --green-mid:    #5a8452;
+    --green-light:  #689F6E;
+    --green-pale:   #f0f5ee;
+    --green-soft:   #e4ede2;
+    --bg:           #FAF7F0;
+    --bg-card:      #ffffff;
+    --text:         #1a2518;
+    --text-mid:     #4a5e47;
+    --text-muted:   #8a9e87;
+    --border:       rgba(74,112,67,0.13);
+    --border-mid:   rgba(74,112,67,0.22);
+    --radius:       18px;
+    --radius-lg:    26px;
+}
+
+/* ── Box-model reset ── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+
+
+
+.topnav {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.nav-logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.95rem;
+}
+
+.nav-logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--green);
+    letter-spacing: -0.02em;
+}
+
+.nav-right {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.nav-right a {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav-right a:hover {
+    text-decoration: underline;
+}
+
+
+
+.steps-bar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.steps-inner {
+    display: flex;
+    align-items: center;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+}
+
+.step-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 0 1.25rem;
+}
+
+.step-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e5e7e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.3s;
+}
+
+/* Completed step — shows a checkmark via pseudo-element */
+.step-item.done .step-dot {
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 0; /* hides the number */
+}
+
+.step-item.done .step-dot::after {
+    content: '\f00c';               /* Font Awesome check icon */
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 0.65rem;
+}
+
+/* Active (current) step */
+.step-item.active .step-dot {
+    background: var(--green);
+    color: white;
+}
+
+.step-item.active .step-label {
+    color: var(--green);
+    font-weight: 600;
+}
+
+/* Connector line between steps */
+.step-connector {
+    width: 40px;
+    height: 1px;
+    background: var(--border);
+}
+
+
+/* ============================================================
+   PAGE WRAPPER  (max-width differs per page — see bottom)
+   ============================================================ */
+
+.page-wrap {
+    margin: 2.5rem auto 5rem;
+    padding: 0 1.25rem;
+}
+
+
+/* ============================================================
+   SECTION HEADING
+   ============================================================ */
+
+.section-head {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.section-head h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+}
+
+.section-head p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+
+/* ============================================================
+   CARD  &  CARD SECTIONS
+   ============================================================ */
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.card-section {
+    padding: 1.4rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-section:last-child {
+    border-bottom: none;
+}
+
+
+/* ============================================================
+   SECTION LABEL  (small heading inside a card)
+   ============================================================ */
+
+.sec-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sec-label i {
+    color: var(--green);
+    font-size: 0.76rem;
+}
+
+.sec-label .opt {
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 2px;
+}
+
+
+/* ============================================================
+   FORM LAYOUT
+   ============================================================ */
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.field-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-mid);
+}
+
+
+/* ============================================================
+   FORM CONTROLS  (input, select, textarea)
+   ============================================================ */
+
+.field-input,
+.field-select,
+.field-textarea {
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 14px;
+    font-size: 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: white;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(74,112,67,0.1);
+}
+
+.field-input::placeholder,
+.field-textarea::placeholder {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.field-select {
+    cursor: pointer;
+}
+
+/* Textarea extras */
+.field-textarea {
+    resize: none;
+    min-height: 80px;
+    line-height: 1.5;
+}
+
+
+/* ============================================================
+   PILL BUTTONS  — single-select
+   ============================================================ */
+
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pill {
+    padding: 7px 16px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-mid);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+    user-select: none;
+}
+
+.pill:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-pale);
+}
+
+.pill.selected {
+    border-color: var(--green);
+    background: var(--green);
+    color: white;
+}
+
+
+/* ============================================================
+   CHIP BUTTONS  — multi-select
+   ============================================================ */
+
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    padding: 7px 14px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-mid);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+    user-select: none;
+}
+
+.chip:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-pale);
+}
+
+.chip.selected {
+    border-color: var(--green);
+    background: var(--green-pale);
+    color: var(--green);
+}
+
+
+/* ============================================================
+   CHECKBOX ROW  (consent / disclaimer)
+   ============================================================ */
+
+.check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 1rem;
+    background: var(--green-pale);
+    border-radius: var(--radius);
+}
+
+.check-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    cursor: pointer;
+    accent-color: var(--green);
+    flex-shrink: 0;
+}
+
+.check-row label {
+    font-size: 0.8rem;
+    color: var(--text-mid);
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+/* patient page uses <strong> inside the label */
+.check-row label strong {
+    color: var(--green);
+}
+
+
+/* ============================================================
+   INLINE ERROR HINT
+   ============================================================ */
+
+.err-hint {
+    display: none;
+    font-size: 0.75rem;
+    color: #c0392b;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    background: #fdf2f2;
+    border-radius: 10px;
+    border-left: 3px solid #e74c3c;
+}
+
+.err-hint.show {
+    display: block;
+}
+
+
+/* ============================================================
+   NAVIGATION BUTTONS
+   ============================================================ */
+
+.nav-btns {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* ← Back button */
+.btn-prev {
+    padding: 0.85rem 1.5rem;
+    background: white;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 40px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-mid);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.btn-prev:hover {
+    background: var(--green-pale);
+    border-color: var(--green);
+    color: var(--green);
+}
+
+/* Continue / Submit buttons */
+.btn-next,
+.btn-submit {
+    flex: 1;
+    padding: 0.9rem 1.5rem;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 40px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+}
+
+.btn-next:hover,
+.btn-submit:hover {
+    background: var(--green-mid);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(74,112,67,0.25);
+}
+
+
+/* ============================================================
+   STEP SECTIONS  (show / hide + entrance animations)
+   ============================================================ */
+
+.step-section {
+    display: none;
+}
+
+.step-section.active {
+    display: block;
+    animation: stepIn 0.35s ease both;
+}
+
+/* Forward animation */
+@keyframes stepIn {
+    from { opacity: 0; transform: translateX(18px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Back animation (class added by JS before .active) */
+.step-section.going-back {
+    animation: stepBack 0.35s ease both;
+}
+
+@keyframes stepBack {
+    from { opacity: 0; transform: translateX(-18px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+
+
+@media (max-width: 600px) {
+    .topnav {
+        padding: 0.9rem 1.25rem;
+    }
+
+    .page-wrap {
+        padding: 0 0.9rem;
+        margin-top: 1.75rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    
+    .step-label span:not(.step-dot) {
+        display: none;
+    }
+
+    .step-connector {
+        width: 22px;
+    }
+}
+

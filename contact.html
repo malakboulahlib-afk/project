@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | Contact Us</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="raha-shared.css">
+    <style>
+
+
+
+
+
+/* ── Page hero ── */
+.page-hero {
+    padding-top:68px;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+    position:relative; overflow:hidden;
+}
+.hero-bg-blob {
+    position:absolute; inset:0; pointer-events:none;
+    background:
+        radial-gradient(ellipse 65% 60% at 80% 40%, rgba(104,159,110,.09) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 50% at 5%  75%, rgba(188,158,108,.07) 0%, transparent 60%);
+}
+.hero-inner {
+    max-width:1240px; margin:0 auto;
+    padding:4.5rem 2rem 3.5rem;
+    position:relative; z-index:1;
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:5rem; align-items:center;
+}
+
+.hero-eyebrow {
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:.7rem; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase;
+    color:var(--green); background:var(--green-pale);
+    padding:.4rem 1rem; border-radius:40px; margin-bottom:1.4rem;
+    opacity:0; animation:fadeUp .7s .1s ease both;
+}
+.hero-h1 {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(2.2rem,4vw,3.2rem);
+    line-height:1.1; letter-spacing:-.03em;
+    color:var(--text); margin-bottom:1rem;
+    opacity:0; animation:fadeUp .7s .2s ease both;
+}
+.hero-h1 em { font-style:italic; color:var(--green); }
+.hero-
+
+/* Contact channel cards in hero */
+.hero-channels {
+    display:flex; flex-direction:column; gap:.75rem;
+    opacity:0; animation:fadeUp .8s .35s ease both;
+}
+.channel-card {
+    background:var(--white); border:1px solid var(--border);
+    border-radius:var(--radius); padding:1.1rem 1.25rem;
+    display:flex; align-items:center; gap:1rem;
+    transition:all .22s ease; cursor:pointer;
+    text-decoration:none; color:inherit;
+}
+.channel-card:hover {
+    border-color:var(--border-mid);
+    box-shadow:var(--shadow-sm);
+    transform:translateX(5px);
+}
+.channel-icon {
+    width:42px; height:42px; border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem; flex-shrink:0;
+}
+.ci-green  { background:var(--green-pale); color:var(--green); }
+.ci-gold   { background:var(--gold-pale);  color:var(--gold); }
+.ci-dark   { background:#1e2a1e;           color:#7ec47e; }
+.channel-info { flex:1; }
+.channel-info h4 { font-size:.85rem; font-weight:700; color:var(--text); margin-bottom:1px; }
+.channel-info p  { font-size:.73rem; color:var(--text-muted); }
+.channel-arrow { color:var(--text-muted); font-size:.75rem; transition:all .2s; }
+.channel-card:hover .channel-arrow { color:var(--green); transform:translateX(3px); }
+
+/* Hours badge */
+.hours-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--green-pale); border-radius:40px;
+    padding:.4rem 1rem; font-size:.72rem;
+    font-weight:600; color:var(--green); margin-top:.5rem;
+}
+.hours-dot {
+    width:7px; height:7px; border-radius:50%;
+    background:var(--green); animation:pulse 2s infinite;
+}
+@keyframes pulse {
+    0%,100%{opacity:1;} 50%{opacity:.4;}
+}
+
+@media(max-width:860px){
+    .hero-inner { grid-template-columns:1fr; gap:2.5rem; padding:3rem 1.5rem 2.5rem; }
+}
+
+/* ── Main layout ── */
+.main-wrap {
+    max-width:1240px; margin:0 auto;
+    padding:3.5rem 2rem 5rem;
+    display:grid; grid-template-columns:1.1fr 1fr;
+    gap:3rem; align-items:start;
+}
+@media(max-width:860px){ .main-wrap{grid-template-columns:1fr;} }
+
+/* ── Contact form card ── */
+.form-card {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+}
+.form-card-head {
+    padding:1.5rem 1.75rem 1rem;
+    border-bottom:1px solid var(--border);
+}
+.form-card-head h2 {
+    font-family:'DM Serif Display',serif;
+    font-size:1.3rem; color:var(--text);
+    letter-spacing:-.01em; margin-bottom:3px;
+}
+.form-card-head p { font-size:.78rem; color:var(--text-muted); }
+
+.form-body { padding:1.5rem 1.75rem 1.75rem; }
+
+/* Subject tabs */
+.subject-tabs {
+    display:flex; gap:.4rem; flex-wrap:wrap;
+    margin-bottom:1.5rem;
+}
+.subj-tab {
+    padding:.45rem 1rem; border-radius:30px;
+    font-size:.75rem; font-weight:600;
+    border:1.5px solid var(--border-mid);
+    background:transparent; color:var(--text-muted);
+    cursor:pointer; transition:all .2s;
+    font-family:'DM Sans',sans-serif;
+}
+.subj-tab:hover { border-color:var(--green); color:var(--green); }
+.subj-tab.active {
+    background:var(--green); border-color:var(--green);
+    color:#fff;
+}
+
+/* Form fields */
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+@media(max-width:520px){ .field-row{grid-template-columns:1fr;} }
+
+.field-group { margin-bottom:.85rem; }
+.field-group label {
+    display:block; font-size:.76rem; font-weight:600;
+    color:var(--text-mid); margin-bottom:.4rem;
+}
+.field-input {
+    width:100%; padding:.75rem 1rem;
+    border:1.5px solid var(--border-mid);
+    border-radius:var(--radius); background:var(--white);
+    font-size:.85rem; font-family:'DM Sans',sans-serif;
+    color:var(--text); outline:none; transition:all .2s;
+}
+.field-input:focus {
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(74,112,67,.09);
+}
+.field-input::placeholder { color:var(--text-muted); font-size:.82rem; }
+textarea.field-input { resize:vertical; min-height:110px; line-height:1.6; }
+
+/* Hidden subject input */
+#subjectHidden { display:none; }
+
+/* Submit */
+.submit-btn {
+    width:100%; padding:.9rem;
+    background:var(--green); color:#fff;
+    border:none; border-radius:40px;
+    font-size:.9rem; font-weight:700;
+    cursor:pointer; transition:all .22s;
+    font-family:'DM Sans',sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-top:.25rem;
+}
+.submit-btn:hover {
+    background:var(--green-mid); transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(74,112,67,.22);
+}
+.submit-btn:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* Success state */
+.success-msg {
+    display:none; align-items:center; gap:.75rem;
+    padding:.9rem 1.1rem;
+    background:#eaf5e8; border-radius:var(--radius);
+    font-size:.82rem; color:#2e7030; font-weight:600;
+    margin-bottom:1rem;
+}
+.success-msg.show { display:flex; }
+.success-msg i { font-size:1rem; flex-shrink:0; }
+
+/* ── Right column ── */
+.right-col { display:flex; flex-direction:column; gap:1.25rem; }
+
+/* ── FAQ mini ── */
+.faq-card {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+}
+.faq-card-head {
+    padding:1.25rem 1.5rem .9rem;
+    border-bottom:1px solid var(--border);
+}
+.faq-card-head h3 {
+    font-size:.95rem; font-weight:700; color:var(--text); margin-bottom:2px;
+}
+.faq-card-head p { font-size:.75rem; color:var(--text-muted); }
+
+.faq-list { padding:.5rem; }
+
+.faq-item:last-child { margin-bottom:0; }
+
+/* ── Support hours card ── */
+.hours-card {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:1.25rem 1.5rem;
+}
+.hours-card h3 {
+    font-size:.9rem; font-weight:700; color:var(--text);
+    margin-bottom:1rem; display:flex; align-items:center; gap:7px;
+}
+.hours-card h3 i { color:var(--green); font-size:.85rem; }
+
+.hours-row {
+    display:flex; justify-content:space-between;
+    align-items:center; padding:.55rem 0;
+    border-bottom:1px solid var(--border);
+    font-size:.8rem;
+}
+.hours-row:last-child { border-bottom:none; }
+.hours-day { font-weight:600; color:var(--text-mid); }
+.hours-time { color:var(--text-muted); }
+.hours-time.closed { color:#c0392b; font-weight:600; }
+.hours-time.always { color:var(--green); font-weight:600; }
+
+/* ── Emergency card ── */
+.emergency-card {
+    background:#1e2a1e;
+    border-radius:var(--radius-lg);
+    padding:1.25rem 1.5rem;
+    display:flex; align-items:flex-start; gap:.85rem;
+}
+.emergency-icon {
+    width:38px; height:38px; border-radius:11px;
+    background:rgba(248,113,113,.15);
+    display:flex; align-items:center; justify-content:center;
+    color:#f87171; font-size:.95rem; flex-shrink:0;
+}
+.emergency-text h4 {
+    font-size:.82rem; font-weight:700; color:#f87171; margin-bottom:.35rem;
+}
+.emergency-text p {
+    font-size:.75rem; color:rgba(200,220,200,.65); line-height:1.6;
+}
+.emergency-text strong { color:rgba(200,220,200,.85); }
+    </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="homepage.html" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fa-solid fa-brain"></i></div>
+            <span class="nav-logo-text">RAHA</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="homepage.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="ourtherapists.html">Therapists</a></li>
+            <li><a href="howitworks.html">How it works</a></li>
+            <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="login.html"  class="btn-login">Log in</a>
+            <a href="signup.html" class="btn-signup">Get started</a>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+        <a href="homepage.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="ourtherapists.html">Therapists</a>
+        <a href="howitworks.html">How it works</a>
+        <a href="contact.html">Contact</a>
+        <div class="mobile-drawer-actions">
+            <a href="login.html"  class="m-login">Log in</a>
+            <a href="signup.html" class="m-signup">Get started — it's free</a>
+        </div>
+    </nav>
+</nav>
+
+<!-- ── Hero ── -->
+<header class="page-hero">
+    <div class="hero-bg-blob"></div>
+    <div class="hero-inner">
+
+        <div class="hero-text">
+            <div class="hero-eyebrow"><i class="fas fa-headset"></i> We're here to help</div>
+            <h1 class="hero-h1">Get in touch<br><em>with RAHA.</em></h1>
+            <p class="hero-body">
+                Whether you have a question about booking, your account, therapist verification, or anything else — our team responds within 24 hours.
+            </p>
+            <div class="hours-badge" style="margin-top:1.25rem; opacity:0; animation:fadeUp .7s .4s ease both;">
+                <span class="hours-dot"></span>
+                Support open · Sun–Thu 9 AM–6 PM
+            </div>
+        </div>
+
+        <div class="hero-channels">
+            <a href="mailto:support@raha.dz" class="channel-card">
+                <div class="channel-icon ci-green"><i class="fas fa-envelope"></i></div>
+                <div class="channel-info">
+                    <h4>Email support</h4>
+                    <p>support@raha.dz · Reply within 24 h</p>
+                </div>
+                <i class="fas fa-arrow-right channel-arrow"></i>
+            </a>
+
+            <a href="tel:+213123456789" class="channel-card">
+                <div class="channel-icon ci-gold"><i class="fas fa-phone-alt"></i></div>
+                <div class="channel-info">
+                    <h4>Phone support</h4>
+                    <p>+213 (0) 123 456 789 · Sun–Thu 9–18 h</p>
+                </div>
+                <i class="fas fa-arrow-right channel-arrow"></i>
+            </a>
+
+            <div class="channel-card" style="cursor:default;">
+                <div class="channel-icon ci-dark"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="channel-info">
+                    <h4>Office · Annaba, Algeria</h4>
+                    <p>By appointment only</p>
+                </div>
+                <i class="fas fa-calendar-alt channel-arrow" style="color:var(--text-muted);"></i>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<!-- ── Main ── -->
+<div class="main-wrap">
+
+    <!-- LEFT: Contact form -->
+    <div class="form-card reveal">
+        <div class="form-card-head">
+            <h2>Send us a message</h2>
+            <p>Fill in the form — we'll get back to you within one business day.</p>
+        </div>
+
+        <div class="form-body">
+            <!-- Success message -->
+            <div class="success-msg" id="successMsg">
+                <i class="fas fa-circle-check"></i>
+                Message sent! We'll reply within 24 hours.
+            </div>
+
+            <!-- Subject quick-select -->
+            <div class="subject-tabs" id="subjectTabs">
+                <button class="subj-tab active" data-val="General inquiry">General</button>
+                <button class="subj-tab" data-val="Account support">Account</button>
+                <button class="subj-tab" data-val="Technical issue">Technical</button>
+                <button class="subj-tab" data-val="Billing question">Billing</button>
+                <button class="subj-tab" data-val="Therapist match">Therapist match</button>
+                <button class="subj-tab" data-val="Feedback">Feedback</button>
+            </div>
+            <input type="hidden" id="subjectHidden" value="General inquiry">
+
+            <form id="contactForm" novalidate>
+                <div class="field-row">
+                    <div class="field-group">
+                        <label for="fullName">Full name</label>
+                        <input class="field-input" type="text" id="fullName"
+                               placeholder="Your name" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="email">Email address</label>
+                        <input class="field-input" type="email" id="email"
+                               placeholder="your@email.com" required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="phone">Phone number <span style="font-weight:400;color:var(--text-muted);">(optional)</span></label>
+                    <input class="field-input" type="tel" id="phone"
+                           placeholder="+213 5XX XX XX XX">
+                </div>
+
+                <div class="field-group">
+                    <label for="message">Message</label>
+                    <textarea class="field-input" id="message" rows="5"
+                              placeholder="Describe your question or concern in detail…" required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Send message
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- RIGHT column -->
+    <div class="right-col">
+
+        <!-- FAQ mini -->
+        <div class="faq-card reveal">
+            <div class="faq-card-head">
+                <h3>Quick answers</h3>
+                <p>Most common questions, answered instantly.</p>
+            </div>
+            <div class="faq-list">
+
+                <div class="faq-item">
+                    <button class="faq-q">
+                        How do I book my first session?
+                        <i class="fas fa-chevron-down faq-chevron"></i>
+                    </button>
+                    <div class="faq-a">Create a free account, complete your profile, then use the AI voice assessment to get matched. You can also browse therapists directly and book in under a minute.</div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-q">
+                        How are therapists verified?
+                        <i class="fas fa-chevron-down faq-chevron"></i>
+                    </button>
+                    <div class="faq-a">Every therapist submits their diploma, professional licence, and government ID. Our team validates each document with Algerian regulatory authorities before approving the profile.</div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-q">
+                        Is my data secure and private?
+                        <i class="fas fa-chevron-down faq-chevron"></i>
+                    </button>
+                    <div class="faq-a">Yes. All sessions and messages are end-to-end encrypted with AES-256. We never sell or share your data. You stay fully anonymous until you choose to share details with your therapist.</div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-q">
+                        What is the cancellation policy?
+                        <i class="fas fa-chevron-down faq-chevron"></i>
+                    </button>
+                    <div class="faq-a">You can cancel any session free of charge up to 24 hours before it starts. Late cancellations or no-shows incur the full session fee. If your therapist cancels late, you receive a full refund plus a session credit.</div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-q">
+                        How much does a session cost?
+                        <i class="fas fa-chevron-down faq-chevron"></i>
+                    </button>
+                    <div class="faq-a">Sessions range from 2,500 to 4,000 DA depending on the therapist. A small 5–10% platform fee is added at checkout. New patients get 50% off their first two sessions in their first month.</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Support hours -->
+        <div class="hours-card reveal">
+            <h3><i class="fas fa-clock"></i> Support hours</h3>
+            <div class="hours-row">
+                <span class="hours-day">Sunday – Thursday</span>
+                <span class="hours-time">9:00 AM – 6:00 PM</span>
+            </div>
+            <div class="hours-row">
+                <span class="hours-day">Friday</span>
+                <span class="hours-time">9:00 AM – 12:00 PM</span>
+            </div>
+            <div class="hours-row">
+                <span class="hours-day">Saturday</span>
+                <span class="hours-time closed">Closed</span>
+            </div>
+            <div class="hours-row">
+                <span class="hours-day">Emergency support</span>
+                <span class="hours-time always">24 / 7</span>
+            </div>
+        </div>
+
+        <!-- Emergency -->
+        <div class="emergency-card reveal">
+            <div class="emergency-icon"><i class="fas fa-phone-volume"></i></div>
+            <div class="emergency-text">
+                <h4>In a crisis? Don't contact us — call emergency services.</h4>
+                <p>
+                    RAHA is not an emergency service.<br>
+                    <strong>Police: 17 · Ambulance: 14 · Gendarmerie: 1055</strong><br>
+                    Or go to the nearest hospital immediately.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="footer-logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <span class="footer-logo-text">RAHA</span>
+            </div>
+            <p class="footer-tagline">National Algerian platform for mental health and well-being. AI-assisted therapy with verified therapists, total privacy, and secure sessions.</p>
+            <div class="footer-socials">
+                <a href="#" class="footer-social"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="footer-social"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>For patients</h4>
+            <a href="ourtherapists.html">Find a therapist</a>
+            <a href="howitworks.html">How it works</a>
+            <a href="signup.html">Book a session</a>
+            <a href="contact.html">Support</a>
+        </div>
+        <div class="footer-col">
+            <h4>For therapists</h4>
+            <a href="signup.html">Join the platform</a>
+            <a href="therapistsub.html">Subscriptions</a>
+            <a href="howitworks.html">Verification process</a>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact</a>
+            <a href="terms.html">Terms of service</a>
+            <a href="privacy.html">Privacy policy</a>
+        </div>
+    </div>
+    <div class="emergency-bar">
+        <strong>⚠ Important:</strong> RAHA is not an emergency service. If you are in immediate danger, call
+        <strong>Police 17</strong> · <strong>Ambulance 14</strong> · <strong>Gendarmerie 1055</strong>.
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 RAHA — University project by Boulaloua Anfel, Boulahlib Malak, Boumekah Roumaissa</span>
+        <div class="footer-legal">
+            <a href="privacy.html">Privacy policy</a>
+            <a href="terms.html">Terms of service</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ── Subject tabs ── */
+document.querySelectorAll('.subj-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.subj-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('subjectHidden').value = btn.dataset.val;
+    });
+});
+
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+/* ── Form submission ── */
+document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const name    = document.getElementById('fullName').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const subject = document.getElementById('subjectHidden').value;
+
+    if (!name || !email || !message) {
+        alert('Please fill in your name, email, and message.');
+        return;
+    }
+
+    const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRx.test(email)) {
+        alert('Please enter a valid email address.');
+        return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+
+    setTimeout(() => {
+        /* Save to localStorage for demo */
+        const entry = {
+            name, email,
+            phone: document.getElementById('phone').value,
+            subject, message,
+            sentAt: new Date().toISOString()
+        };
+        localStorage.setItem('lastContactMessage', JSON.stringify(entry));
+
+        /* Show success */
+        document.getElementById('successMsg').classList.add('show');
+        document.getElementById('contactForm').reset();
+        document.querySelectorAll('.subj-tab').forEach(b => b.classList.remove('active'));
+        document.querySelector('.subj-tab').classList.add('active');
+        document.getElementById('subjectHidden').value = 'General inquiry';
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send message';
+
+        setTimeout(() => document.getElementById('successMsg').classList.remove('show'), 6000);
+    }, 1400);
+});
+
+</script>
+<script src="raha-shared.js"></script>
+</body>
+</html>

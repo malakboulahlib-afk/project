@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHA | AI Assessment with Voice</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #4A7043;
+            --green-mid: #5a8452;
+            --green-light: #689F6E;
+            --green-pale: #f0f5ee;
+            --green-soft: #e4ede2;
+            --bg: #FAF7F0;
+            --white: #ffffff;
+            --text: #1a2518;
+            --text-mid: #4a5e47;
+            --text-muted: #8a9e87;
+            --border: rgba(74,112,67,0.13);
+            --border-mid: rgba(74,112,67,0.22);
+            --gold: #bc9e6c;
+            --radius: 18px;
+            --radius-lg: 26px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        
+        html[lang="ar"] body,
+        html[lang="ar"] button,
+        html[lang="ar"] input,
+        html[lang="ar"] textarea {
+            font-family: 'Cairo', sans-serif;
+        }
+        html[lang="ar"] .q-bubble {
+            border-radius: var(--radius-lg) 0 var(--radius-lg) var(--radius-lg);
+        }
+        html[lang="ar"] .answer-opt:hover { transform: translateX(-4px); }
+        html[lang="ar"] .progress-label { flex-direction: row-reverse; }
+        html[lang="ar"] .q-bubble-sender { flex-direction: row-reverse; }
+        html[lang="ar"] .top-right { flex-direction: row-reverse; }
+        html[lang="ar"] .match-score-col { text-align: left; }
+        html[lang="ar"] .match-verified { margin-left: 0; margin-right: 0.5rem; }
+
+        
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.28;
+        }
+        .blob-1 { width: 520px; height: 520px; background: radial-gradient(circle, #a8d5a2, transparent); top: -120px; right: -120px; }
+        .blob-2 { width: 420px; height: 420px; background: radial-gradient(circle, #ddd2be, transparent); bottom: -80px; left: -80px; }
+
+        /* Topbar */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            height: 64px;
+            background: rgba(250, 247, 240, 0.92);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+        .top-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+        .top-logo-icon {
+            width: 32px; height: 32px;
+            background: var(--green);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.85rem;
+        }
+        .top-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem;
+            color: var(--green);
+        }
+        .top-right { display: flex; align-items: center; gap: 1rem; }
+        .top-skip {
+            font-size: 0.8rem; font-weight: 600;
+            color: var(--text-muted);
+            background: none; border: none;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 5px;
+            font-family: inherit;
+        }
+        .top-skip:hover { color: var(--green); }
+        .top-secure {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 0.72rem; color: var(--text-muted);
+        }
+        .top-secure i { color: var(--green); }
+
+        /* Language Switcher */
+        .lang-switcher {
+            display: flex;
+            gap: 3px;
+            background: var(--green-pale);
+            border-radius: 30px;
+            padding: 3px;
+        }
+        .lang-switcher button {
+            font-size: 0.68rem; font-weight: 700;
+            padding: 0.28rem 0.65rem;
+            border-radius: 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-family: inherit;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .lang-switcher button.active {
+            background: var(--green);
+            color: #fff;
+        }
+        .lang-switcher button:not(.active):hover {
+            color: var(--green);
+        }
+
+        /* Page */
+        .page {
+            min-height: 100vh;
+            padding-top: 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-bottom: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Phases */
+        .phase { display: none; width: 100%; }
+        .phase.on { display: flex; flex-direction: column; align-items: center; }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Intro Phase */
+        .intro-wrap {
+            max-width: 560px; width: 100%;
+            padding: 5rem 2rem 3rem;
+            text-align: center;
+        }
+        .intro-orb {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green), var(--green-light));
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2rem; color: #fff;
+            box-shadow: 0 12px 35px rgba(74, 112, 67, 0.28);
+            animation: fadeUp 0.6s 0.1s ease both;
+        }
+        .intro-eyebrow {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.68rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--green);
+            background: var(--green-pale);
+            padding: 0.35rem 0.9rem;
+            border-radius: 40px;
+            margin-bottom: 1.25rem;
+            animation: fadeUp 0.6s 0.15s ease both;
+        }
+        .intro-h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            color: var(--text);
+            margin-bottom: 1rem;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+        html[lang="ar"] .intro-h1 { font-family: 'Cairo', sans-serif; font-weight: 700; }
+        .intro-h1 em { font-style: italic; color: var(--green); }
+        .intro-body {
+            font-size: 0.93rem; color: var(--text-mid);
+            line-height: 1.75; margin-bottom: 2.5rem;
+            animation: fadeUp 0.6s 0.25s ease both;
+        }
+        .intro-pills {
+            display: flex; justify-content: center;
+            gap: 0.6rem; flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.6s 0.3s ease both;
+        }
+        .pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.74rem; font-weight: 600;
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--text-mid);
+            padding: 0.4rem 0.9rem;
+            border-radius: 30px;
+        }
+        .pill i { color: var(--green); font-size: 0.68rem; }
+        .btn-start {
+            display: inline-flex; align-items: center; gap: 9px;
+            background: var(--green); color: #fff;
+            font-size: 0.95rem; font-weight: 700;
+            padding: 1rem 2.2rem;
+            border-radius: 40px; border: none;
+            cursor: pointer; transition: all 0.22s;
+            font-family: inherit;
+            animation: fadeUp 0.6s 0.35s ease both;
+        }
+        .btn-start:hover { background: var(--green-mid); transform: translateY(-2px); }
+        .intro-note {
+            margin-top: 1.5rem;
+            font-size: 0.72rem; color: var(--text-muted);
+            animation: fadeUp 0.6s 0.4s ease both;
+        }
+
+        
+        .chat-wrap {
+            max-width: 640px; width: 100%;
+            padding: 2rem 1.5rem 1rem;
+        }
+        .progress-bar-outer {
+            width: 100%; height: 3px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--green);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .progress-label {
+            font-size: 0.72rem; color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            display: flex; justify-content: space-between;
+        }
+        .q-bubble {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            max-width: 90%;
+            animation: fadeUp 0.4s ease both;
+        }
+        .q-bubble-sender {
+            display: flex; align-items: center; gap: 7px;
+            font-size: 0.7rem; font-weight: 700;
+            color: var(--green);
+            margin-bottom: 0.6rem;
+        }
+        .q-bubble-sender-icon {
+            width: 22px; height: 22px;
+            border-radius: 6px;
+            background: var(--green); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem;
+        }
+        .q-bubble p { font-size: 0.9rem; color: var(--text); line-height: 1.65; }
+        .answer-input-wrap { margin-bottom: 2rem; }
+        .answer-input {
+            width: 100%;
+            padding: 0.9rem 1.1rem;
+            border: 1.5px solid var(--border-mid);
+            border-radius: var(--radius);
+            font-size: 0.88rem;
+            font-family: inherit;
+            background: var(--white);
+            outline: none;
+            resize: vertical;
+            margin-bottom: 0.75rem;
+        }
+        .answer-input:focus { border-color: var(--green); }
+        .btn-continue {
+            background: var(--green); color: #fff;
+            font-size: 0.88rem; font-weight: 700;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px; border: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn-continue:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+        /* Voice Phase */
+        .voice-wrap {
+            max-width: 520px; width: 100%;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        .voice-orb-container {
+            position: relative;
+            width: 160px; height: 160px;
+            margin: 0 auto 2rem;
+        }
+        .voice-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1.5px solid rgba(74, 112, 67, 0.2);
+            animation: voiceRing 2.5s infinite ease-out;
+        }
+        .voice-ring:nth-child(1) { width: 160px; height: 160px; }
+        .voice-ring:nth-child(2) { width: 160px; height: 160px; animation-delay: 0.7s; }
+        .voice-ring:nth-child(3) { width: 160px; height: 160px; animation-delay: 1.4s; }
+        .voice-ring.idle { animation: none; opacity: 0; }
+        @keyframes voiceRing {
+            0% { transform: scale(0.7); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .voice-orb {
+            width: 96px; height: 96px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green), var(--green-light));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: #fff;
+            position: relative; z-index: 1;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+        .voice-orb.listening { box-shadow: 0 8px 40px rgba(74, 112, 67, 0.5); animation: micPulse 1.2s infinite; }
+        .voice-orb.idle { background: linear-gradient(135deg, #cdd5ca, #b0bfac); }
+        @keyframes micPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(74, 112, 67, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(74, 112, 67, 0); }
+        }
+        .waveform {
+            display: flex; align-items: center; justify-content: center;
+            gap: 4px; height: 40px;
+            margin-bottom: 1.5rem;
+        }
+        .wave-bar {
+            width: 4px; border-radius: 2px;
+            background: var(--green);
+            animation: wavePulse 1s infinite ease-in-out;
+        }
+        @keyframes wavePulse {
+            0%, 100% { height: 6px; opacity: 0.3; }
+            50% { height: 28px; opacity: 1; }
+        }
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.05s; }
+        .wave-bar:nth-child(6) { animation-delay: 0.25s; }
+        .wave-bar:nth-child(7) { animation-delay: 0.1s; }
+        .waveform.idle .wave-bar { animation: none; height: 4px; opacity: 0.2; }
+        .voice-status-label {
+            font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        .voice-prompt { font-size: 0.95rem; color: var(--text); line-height: 1.6; margin-bottom: 0.5rem; }
+        .voice-sub { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .transcript-box {
+            width: 100%;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem; color: var(--text-mid);
+            line-height: 1.6; min-height: 100px;
+            text-align: left;
+        }
+        html[lang="ar"] .transcript-box { text-align: right; }
+        .transcript-box.empty { color: var(--text-muted); font-style: italic; }
+        .voice-controls {
+            display: flex; gap: 1rem;
+            align-items: center; justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-mic {
+            width: 60px; height: 60px;
+            border-radius: 50%; border: none;
+            background: var(--green); color: #fff;
+            font-size: 1.3rem; cursor: pointer;
+            transition: all 0.25s;
+        }
+        .btn-mic:hover { transform: scale(1.05); }
+        .btn-mic.recording { background: #dc2626; animation: micPulse 1.2s infinite; }
+        .btn-done {
+            background: var(--green); color: #fff;
+            font-size: 0.85rem; font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px; border: none;
+            cursor: pointer; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 7px;
+            transition: all 0.2s;
+        }
+        .btn-done:hover { background: var(--green-mid); }
+        .voice-skip-link {
+            margin-top: 1.25rem;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: underline;
+            background: none; border: none;
+            font-family: inherit;
+        }
+        .voice-skip-link:hover { color: var(--green); }
+
+        /* Browser warning */
+        .browser-warning {
+            background: #fff8e1;
+            border: 1px solid #f9c74f;
+            border-radius: var(--radius);
+            padding: 0.8rem 1rem;
+            font-size: 0.78rem;
+            color: #7a5c00;
+            text-align: left;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        html[lang="ar"] .browser-warning { text-align: right; }
+
+        /* Analysing Phase */
+        .analysing-wrap { text-align: center; padding: 4rem 2rem; }
+        .analyse-spinner {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            border: 3px solid var(--green-soft);
+            border-top-color: var(--green);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 2rem;
+        }
+        .analyse-h {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem; color: var(--text);
+            margin-bottom: 0.75rem;
+        }
+        html[lang="ar"] .analyse-h { font-family: 'Cairo', sans-serif; font-weight: 700; }
+        .analyse-p { font-size: 0.9rem; color: var(--text-mid); max-width: 400px; margin: 0 auto; }
+        .analyse-steps {
+            margin-top: 2rem;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto; margin-right: auto;
+        }
+        html[lang="ar"] .analyse-steps { text-align: right; }
+        .analyse-step {
+            display: flex; align-items: center; gap: 0.8rem;
+            padding: 0.7rem 1rem;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem; color: var(--text-muted);
+        }
+        .analyse-step.active { border-color: var(--green); color: var(--text); }
+        .analyse-step.completed { border-color: var(--green-soft); color: var(--text-mid); }
+        .step-icon {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+        .step-icon.wait { background: #f3f4f6; color: var(--text-muted); }
+        .step-icon.spin { background: var(--green-pale); color: var(--green); }
+        .step-icon.done { background: var(--green); color: #fff; }
+
+        /* Results Phase */
+        .results-wrap { max-width: 700px; width: 100%; padding: 2rem 1.5rem; }
+        .results-head { text-align: center; margin-bottom: 2rem; }
+        .results-head h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem; color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+        html[lang="ar"] .results-head h2 { font-family: 'Cairo', sans-serif; font-weight: 700; }
+        .results-head p { font-size: 0.85rem; color: var(--text-mid); }
+        .insight-card {
+            background: var(--green);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem; margin-bottom: 1.5rem;
+        }
+        .insight-card h3 {
+            font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 1rem;
+        }
+        .insight-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .insight-tag {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 0.75rem; font-weight: 600;
+            padding: 0.3rem 0.9rem;
+            border-radius: 30px;
+        }
+        .match-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1rem; overflow: hidden;
+            transition: all 0.25s; cursor: pointer;
+        }
+        .match-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .match-card-inner { display: flex; gap: 1rem; padding: 1.25rem; }
+        .match-avatar {
+            width: 55px; height: 55px;
+            background: linear-gradient(135deg, var(--green-soft), var(--green-pale));
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem; color: var(--green);
+            flex-shrink: 0;
+        }
+        .match-info { flex: 1; min-width: 0; }
+        .match-name { font-size: 1rem; font-weight: 700; color: var(--text); }
+        .match-verified {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 0.65rem; font-weight: 600;
+            color: #2e7d32; background: #e8f5e9;
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px; margin-left: 0.5rem;
+        }
+        .match-title { font-size: 0.75rem; color: var(--text-muted); margin: 0.3rem 0; }
+        .match-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+        .match-tag {
+            background: var(--green-pale); color: var(--green);
+            font-size: 0.65rem; font-weight: 600;
+            padding: 0.2rem 0.7rem; border-radius: 20px;
+        }
+        .match-score-col { text-align: right; flex-shrink: 0; }
+        .match-score { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--green); line-height: 1; }
+        .match-score-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .match-rating { font-size: 0.7rem; color: var(--gold); margin-top: 0.3rem; }
+        .match-footer {
+            padding: 0.75rem 1.25rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+            display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 0.5rem;
+        }
+        .match-meta {
+            font-size: 0.7rem; color: var(--text-muted);
+            display: flex; gap: 1rem; flex-wrap: wrap;
+        }
+        .match-meta i { color: var(--green); width: 14px; }
+        .btn-book-match {
+            background: var(--green); color: #fff;
+            font-size: 0.75rem; font-weight: 600;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px; border: none;
+            cursor: pointer; font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn-book-match:hover { background: var(--green-mid); }
+        .results-actions { text-align: center; margin-top: 1.5rem; }
+        .btn-browse-all {
+            background: none;
+            border: 1.5px solid var(--border-mid);
+            color: var(--text-mid);
+            font-size: 0.85rem; font-weight: 600;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px; cursor: pointer;
+            font-family: inherit; transition: all 0.2s;
+        }
+        .btn-browse-all:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+        .results-note { font-size: 0.7rem; color: var(--text-muted); margin-top: 1rem; }
+
+
+        @media (max-width: 600px) {
+            .topbar { padding: 0 1rem; }
+            .top-secure { display: none; }
+            .match-card-inner { flex-direction: column; text-align: center; }
+            .match-score-col { text-align: center; margin-top: 0.5rem; }
+            .match-footer { flex-direction: column; text-align: center; }
+            .match-meta { justify-content: center; }
+            .lang-switcher button { padding: 0.25rem 0.5rem; font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+
+<!-- Topbar -->
+<header class="topbar">
+    <a href="homepage.html" class="top-logo">
+        <div class="top-logo-icon"><i class="fa-solid fa-brain"></i></div>
+        <span class="top-logo-text">RAHA</span>
+    </a>
+    <div class="top-right">
+        <!-- Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Select language">
+            <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+            <button id="btn-fr" onclick="setLang('fr')">FR</button>
+            <button id="btn-ar" onclick="setLang('ar')">ع</button>
+        </div>
+        <div class="top-secure"><i class="fas fa-lock"></i> <span id="secureLabel">End-to-end encrypted</span></div>
+        <button class="top-skip" id="skipBtn" onclick="goToBrowse()"> <a href="ourtherapists.html" > Skip <i class="fas fa-arrow-right"></i></a></button>
+    </div>
+</header>
+
+<div class="page" id="page">
+
+    <!-- PHASE 1: INTRO -->
+    <div class="phase on" id="phase-intro">
+        <div class="intro-wrap">
+            <div class="intro-orb"><i class="fas fa-microphone-alt"></i></div>
+            <div class="intro-eyebrow" id="introEyebrow"><i class="fas fa-heart"></i> <span id="introEyebrowText">A conversation, not a form</span></div>
+            <h1 class="intro-h1" id="introTitle">Let's find your<br><em>perfect therapist match.</em></h1>
+            <p class="intro-body" id="introBody">
+                Just say what's true for you. Nour our AI companion will listen without judgment, ask a few gentle questions, then find the therapist who genuinely fits where you are right now.
+            </p>
+            <div class="intro-pills">
+                <div class="pill"><i class="fas fa-clock"></i> <span id="pill1">About 3-5 minutes</span></div>
+                <div class="pill"><i class="fas fa-lock"></i> <span id="pill2">Fully private</span></div>
+                <div class="pill"><i class="fas fa-shield-alt"></i> <span id="pill3">Never stored</span></div>
+            </div>
+            <button class="btn-start" onclick="startAssessment()">
+                <i class="fas fa-comments"></i> <span id="startBtnText">Start talking to Nour</span>
+            </button>
+            <p class="intro-note" id="introNote">You can skip at any time and browse therapists directly.</p>
+        </div>
+    </div>
+
+    
+    <div class="phase" id="phase-questions">
+        <div class="chat-wrap">
+            <div>
+                <div class="progress-label">
+                    <span id="qLabel">Question 1 of 4</span>
+                    <span id="qPercent">25%</span>
+                </div>
+                <div class="progress-bar-outer">
+                    <div class="progress-bar-fill" id="progressFill" style="width: 25%"></div>
+                </div>
+            </div>
+            <div id="chatArea"></div>
+        </div>
+    </div>
+
+    
+    <div class="phase" id="phase-voice">
+        <div class="voice-wrap">
+            <div class="voice-status-label" id="voiceStatusLabel">Ready when you are</div>
+
+            <div class="voice-orb-container">
+                <div class="voice-ring idle" id="ring1"></div>
+                <div class="voice-ring idle" id="ring2"></div>
+                <div class="voice-ring idle" id="ring3"></div>
+                <div class="voice-orb idle" id="voiceOrb">
+                    <i class="fas fa-microphone-alt"></i>
+                </div>
+            </div>
+
+            <div class="waveform idle" id="waveform">
+                <div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+
+            <p class="voice-prompt" id="voicePrompt">
+                Whenever you feel ready, press the microphone and just speak freely.
+            </p>
+            <p class="voice-sub" id="voiceSub">
+                Share what's been on your mind. There's nothing too small or too big to say.
+            </p>
+
+            <div class="browser-warning" id="browserWarning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="browserWarningText">Voice recognition works best in Chrome or Edge on desktop. You can still type in the questions above.</span>
+            </div>
+
+            <div class="transcript-box empty" id="transcriptBox">
+                Your words will appear here as you speak...
+            </div>
+
+            <div class="voice-controls">
+                <button class="btn-mic" id="micBtn" aria-label="Start recording">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button class="btn-done" id="doneBtn" style="display: none;" onclick="finishVoice()">
+                    <i class="fas fa-check"></i> <span id="doneBtnText">Analyse my responses</span>
+                </button>
+            </div>
+            <button class="voice-skip-link" id="voiceSkipLink" onclick="skipVoice()">
+                Skip voice — use text answers only
+            </button>
+        </div>
+    </div>
+
+    
+    <div class="phase" id="phase-analysing">
+        <div class="analysing-wrap">
+            <div class="analyse-spinner"></div>
+            <h2 class="analyse-h" id="analyseTitle">Understanding what you shared...</h2>
+            <p class="analyse-p" id="analyseSubtitle">Nour is carefully reading your words to find the best therapist match for you.</p>
+            <div class="analyse-steps" id="analyseSteps">
+                <div class="analyse-step" id="step1">
+                    <div class="step-icon wait" id="step1Icon"><i class="fas fa-circle"></i></div>
+                    <span id="step1Text">Analyzing your emotional patterns</span>
+                </div>
+                <div class="analyse-step" id="step2">
+                    <div class="step-icon wait" id="step2Icon"><i class="fas fa-circle"></i></div>
+                    <span id="step2Text">Identifying key concerns</span>
+                </div>
+                <div class="analyse-step" id="step3">
+                    <div class="step-icon wait" id="step3Icon"><i class="fas fa-circle"></i></div>
+                    <span id="step3Text">Matching with therapists</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="phase" id="phase-results">
+        <div class="results-wrap">
+            <div class="results-head">
+                <h2 id="resultsTitle">✨ Your matches</h2>
+                <p id="resultsSubtitle">Based on what you shared, here are therapists who may be a great fit.</p>
+            </div>
+
+            <div class="insight-card">
+                <h3 id="insightCardTitle">🧠 What Nour understood</h3>
+                <div class="insight-tags" id="insightTags">
+                    <span class="insight-tag">Loading...</span>
+                </div>
+            </div>
+
+            <div class="match-list" id="matchList"></div>
+
+            <div class="results-actions">
+                <button class="btn-browse-all" onclick="goToBrowse()">
+                    <i class="fas fa-search"></i> <span id="browseAllText">Browse all therapists</span>
+                </button>
+                <p class="results-note" id="resultsNote">You can retake this assessment anytime.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    
+    const GEMINI_API_KEY = "";
+    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    const API_KEY_IS_SET = GEMINI_API_KEY !== "" && GEMINI_API_KEY.startsWith("AIzaSy");
+
+    
+    const LANGS = {
+        en: {
+            dir: 'ltr',
+            speechLang: 'en-US',
+            secureLabel: 'End-to-end encrypted',
+            skipBtn: 'Skip',
+            introEyebrow: 'A conversation, not a form',
+            introTitle: "Let's find your<br><em>perfect therapist match.</em>",
+            introBody: "Just say what's true for you. Nour — our AI companion — will listen without judgment, ask a few gentle questions, then find the therapist who genuinely fits where you are right now.",
+            pill1: 'About 5 minutes', pill2: 'Fully private', pill3: 'Never stored',
+            startBtn: 'Start talking to Nour',
+            introNote: 'You can skip at any time and browse therapists directly.',
+            questionOf: (c, t) => `Question ${c} of ${t}`,
+            nourSender: 'Nour (RAHA AI)',
+            nourSub: "There's no right or wrong answer. Just be honest with yourself.",
+            continueBtn: 'Continue',
+            voiceStatusReady: 'Ready when you are',
+            voiceStatusListening: '🔴 Listening... speak freely',
+            voiceStatusPaused: 'Microphone paused',
+            voicePrompt: 'Whenever you feel ready, press the microphone and just speak freely.',
+            voiceSub: "Share what's been on your mind. There's nothing too small or too big to say.",
+            transcriptPlaceholder: 'Your words will appear here as you speak...',
+            transcriptListening: '🎙️ Listening... Speak now.',
+            doneBtn: 'Analyse my responses',
+            voiceSkip: 'Skip voice — use text answers only',
+            browserWarning: 'Voice recognition works best in Chrome or Edge on desktop. You can still type your answers in the questions above.',
+            micDenied: '⚠️ Microphone access denied. Please allow microphone access in your browser settings and try again.',
+            micError: '⚠️ Microphone issue detected. Please check your browser permissions and try again.',
+            analyseTitle: 'Understanding what you shared...',
+            analyseSubtitle: 'Nour is carefully reading your words to find the best therapist match for you.',
+            step1: 'Analyzing your emotional patterns',
+            step2: 'Identifying key concerns',
+            step3: 'Matching with therapists',
+            insightCardTitle: '🧠 What Nour understood',
+            resultsTitle: '✨ Your matches',
+            resultsDefault: 'Based on what you shared, here are therapists who may be a great fit.',
+            browseAll: 'Browse all therapists',
+            resultsNote: 'You can retake this assessment anytime.',
+            verifiedLabel: 'Verified',
+            matchLabel: 'match',
+            bookBtn: 'Book session',
+            sessionFee: 'DA/session',
+            fallbackReasoning: "Based on what you shared, we've matched you with therapists who specialize in areas aligned with your needs.",
+            questions: [
+                { text: "It takes courage to be here. To start, can you tell us what's been on your mind or heart lately?", placeholder: "Take your time... share whatever feels right..." },
+                { text: "When you feel overwhelmed, anxious, or down — what does that feel like for you?", placeholder: "Describe how it shows up in your body, thoughts, or daily life..." },
+                { text: "What would you most hope to get from therapy right now?", placeholder: "Tools to cope? Someone to listen? Understanding yourself better?..." },
+                { text: "Is there anything else you'd want your therapist to know about you?", placeholder: "Anything that feels important to share..." }
+            ],
+            aiPromptLang: 'Respond with insight tags in English.',
+        },
+
+        fr: {
+            dir: 'ltr',
+            speechLang: 'fr-FR',
+            secureLabel: 'Chiffrement de bout en bout',
+            skipBtn: 'Passer',
+            introEyebrow: 'Une conversation, pas un formulaire',
+            introTitle: "Trouvons votre<br><em>thérapeute idéal.</em>",
+            introBody: "Dites simplement ce qui est vrai pour vous. Nour — notre compagnon IA — vous écoutera sans jugement, posera quelques questions douces, puis trouvera le thérapeute qui vous convient vraiment.",
+            pill1: 'Environ 5 minutes', pill2: 'Entièrement privé', pill3: 'Jamais stocké',
+            startBtn: 'Commencer avec Nour',
+            introNote: 'Vous pouvez passer à tout moment et parcourir les thérapeutes directement.',
+            questionOf: (c, t) => `Question ${c} sur ${t}`,
+            nourSender: 'Nour (RAHA IA)',
+            nourSub: "Il n'y a pas de bonne ou mauvaise réponse. Soyez simplement honnête avec vous-même.",
+            continueBtn: 'Continuer',
+            voiceStatusReady: 'Prêt quand vous voulez',
+            voiceStatusListening: '🔴 Écoute en cours... parlez librement',
+            voiceStatusPaused: 'Microphone en pause',
+            voicePrompt: 'Quand vous vous sentez prêt(e), appuyez sur le micro et parlez librement.',
+            voiceSub: "Partagez ce qui vous préoccupe. Rien n'est trop petit ou trop grand.",
+            transcriptPlaceholder: 'Vos mots apparaîtront ici pendant que vous parlez...',
+            transcriptListening: '🎙️ Écoute... Parlez maintenant.',
+            doneBtn: 'Analyser mes réponses',
+            voiceSkip: 'Ignorer la voix — utiliser les réponses texte uniquement',
+            browserWarning: 'La reconnaissance vocale fonctionne mieux sur Chrome ou Edge (bureau). Vous pouvez toujours taper vos réponses ci-dessus.',
+            micDenied: "⚠️ Accès au microphone refusé. Veuillez autoriser l'accès au microphone dans les paramètres de votre navigateur.",
+            micError: '⚠️ Problème de microphone. Veuillez vérifier les permissions de votre navigateur.',
+            analyseTitle: 'Comprendre ce que vous avez partagé...',
+            analyseSubtitle: 'Nour lit attentivement vos mots pour trouver le meilleur thérapeute pour vous.',
+            step1: 'Analyse de vos schémas émotionnels',
+            step2: 'Identification des préoccupations clés',
+            step3: 'Mise en correspondance avec les thérapeutes',
+            insightCardTitle: '🧠 Ce que Nour a compris',
+            resultsTitle: '✨ Vos correspondances',
+            resultsDefault: "D'après ce que vous avez partagé, voici des thérapeutes qui pourraient vous convenir.",
+            browseAll: 'Voir tous les thérapeutes',
+            resultsNote: 'Vous pouvez refaire cette évaluation à tout moment.',
+            verifiedLabel: 'Vérifié',
+            matchLabel: 'match',
+            bookBtn: 'Réserver',
+            sessionFee: 'DA/séance',
+            fallbackReasoning: "D'après ce que vous avez partagé, nous vous avons mis en relation avec des thérapeutes spécialisés dans des domaines adaptés à vos besoins.",
+            questions: [
+                { text: "C'est courageux d'être ici. Pour commencer, pouvez-vous nous dire ce qui vous a occupé l'esprit ou le cœur dernièrement ?", placeholder: "Prenez votre temps... partagez ce qui vous semble juste..." },
+                { text: "Quand vous vous sentez submergé(e), anxieux(se) ou déprimé(e) — comment cela se manifeste-t-il pour vous ?", placeholder: "Décrivez comment cela se manifeste dans votre corps, vos pensées ou votre vie quotidienne..." },
+                { text: "Qu'espérez-vous obtenir de la thérapie en ce moment ?", placeholder: "Des outils pour faire face ? Quelqu'un pour écouter ? Mieux vous comprendre ?..." },
+                { text: "Y a-t-il autre chose que vous voudriez que votre thérapeute sache sur vous ?", placeholder: "Tout ce qui vous semble important à partager..." }
+            ],
+            aiPromptLang: 'Réponds avec les tags en FRANÇAIS.',
+        },
+
+        ar: {
+            dir: 'rtl',
+            speechLang: 'ar-SA',
+            secureLabel: 'تشفير كامل من طرف إلى طرف',
+            skipBtn: 'تخطي',
+            introEyebrow: 'محادثة، وليس نموذجاً',
+            introTitle: "دعنا نجد<br><em>معالجك المثالي.</em>",
+            introBody: "قل فقط ما تشعر به بصدق. نور — رفيقتك الذكية — ستستمع دون أي حكم، تطرح بعض الأسئلة اللطيفة، ثم تجد المعالج الذي يناسبك حقاً.",
+            pill1: 'حوالي 5 دقائق', pill2: 'خاص تماماً', pill3: 'لا يُخزَّن أبداً',
+            startBtn: 'ابدأ الحديث مع نور',
+            introNote: 'يمكنك التخطي في أي وقت واستعراض المعالجين مباشرة.',
+            questionOf: (c, t) => `السؤال ${c} من ${t}`,
+            nourSender: 'نور (ذكاء راحة الاصطناعي)',
+            nourSub: 'لا توجد إجابة صحيحة أو خاطئة. كن صادقاً مع نفسك فقط.',
+            continueBtn: 'متابعة',
+            voiceStatusReady: 'جاهز عندما تكون مستعداً',
+            voiceStatusListening: '🔴 جارٍ الاستماع... تحدث بحرية',
+            voiceStatusPaused: 'الميكروفون في وضع الإيقاف المؤقت',
+            voicePrompt: 'عندما تكون مستعداً، اضغط على الميكروفون وتحدث بحرية.',
+            voiceSub: 'شارك ما يدور في ذهنك. لا شيء صغير أو كبير جداً.',
+            transcriptPlaceholder: 'ستظهر كلماتك هنا أثناء حديثك...',
+            transcriptListening: '🎙️ جارٍ الاستماع... تحدث الآن.',
+            doneBtn: 'تحليل إجاباتي',
+            voiceSkip: 'تخطي الصوت — استخدام الإجابات النصية فقط',
+            browserWarning: 'التعرف على الصوت يعمل بشكل أفضل على Chrome أو Edge على سطح المكتب. يمكنك دائماً كتابة إجاباتك في الأسئلة أعلاه.',
+            micDenied: '⚠️ تم رفض الوصول إلى الميكروفون. يرجى السماح بالوصول إلى الميكروفون في إعدادات المتصفح والمحاولة مرة أخرى.',
+            micError: '⚠️ تم الكشف عن مشكلة في الميكروفون. يرجى التحقق من أذونات المتصفح والمحاولة مرة أخرى.',
+            analyseTitle: 'فهم ما شاركته...',
+            analyseSubtitle: 'نور تقرأ كلماتك بعناية لإيجاد أفضل معالج نفسي مناسب لك.',
+            step1: 'تحليل أنماطك العاطفية',
+            step2: 'تحديد المخاوف الرئيسية',
+            step3: 'المطابقة مع المعالجين النفسيين',
+            insightCardTitle: '🧠 ما فهمته نور',
+            resultsTitle: '✨ تطابقاتك',
+            resultsDefault: 'بناءً على ما شاركته، إليك معالجون قد يكونون مناسبين لك.',
+            browseAll: 'استعراض جميع المعالجين',
+            resultsNote: 'يمكنك إعادة هذا التقييم في أي وقت.',
+            verifiedLabel: 'موثق',
+            matchLabel: 'تطابق',
+            bookBtn: 'احجز جلسة',
+            sessionFee: 'دج/جلسة',
+            fallbackReasoning: 'بناءً على ما شاركته، وجدنا لك معالجين متخصصين في مجالات تتوافق مع احتياجاتك.',
+            questions: [
+                { text: "يتطلب الأمر شجاعة للوصول إلى هنا. للبداية، هل يمكنك إخبارنا بما يشغل عقلك أو قلبك مؤخراً؟", placeholder: "خذ وقتك... شارك ما يبدو مناسباً..." },
+                { text: "عندما تشعر بالإرهاق أو القلق أو الحزن — كيف يبدو ذلك بالنسبة لك؟", placeholder: "صف كيف يظهر ذلك في جسدك أو أفكارك أو حياتك اليومية..." },
+                { text: "ما الذي تأمل في الحصول عليه من العلاج النفسي الآن؟", placeholder: "أدوات للتكيّف؟ شخص يستمع إليك؟ فهم نفسك بشكل أفضل؟..." },
+                { text: "هل هناك أي شيء آخر تريد أن يعرفه معالجك النفسي عنك؟", placeholder: "أي شيء يبدو مهماً للمشاركة..." }
+            ],
+            aiPromptLang: 'أجب بالوسوم باللغة العربية فقط.',
+        }
+    };
+
+    
+    const STATIC_THERAPISTS_CHAT = [
+        { id: 's1', name: "Dr. Amina Benamar", initials: "AB", title: "Clinical Psychologist · Algiers", city: "Algiers", tags: ["Anxiety", "CBT", "Stress"], specialties: ["Anxiety", "CBT", "Stress"], rating: 4.9, reviews: 127, fee: 1500, next: 5, experience: "12 years", languages: ["Arabic", "French", "English"] },
+        { id: 's2', name: "Dr. Sarah Lounès",  initials: "SL", title: "Psychotherapist · Constantine",  city: "Constantine", tags: ["Depression", "Trauma", "Grief"], specialties: ["Depression", "Trauma", "Grief"], rating: 4.9, reviews: 156, fee: 1800, next: 4, experience: "15 years", languages: ["Arabic", "French", "English"] },
+        { id: 's3', name: "Dr. Karim Meziane", initials: "KM", title: "CBT Specialist · Oran",           city: "Oran", tags: ["Burnout", "Stress", "Work-life"], specialties: ["Burnout", "Stress", "Work-life"], rating: 4.8, reviews: 98,  fee: 1200, next: 6, experience: "8 years",  languages: ["Arabic", "French"] },
+        { id: 's4', name: "Dr. Leila Messaoudi",initials: "LM", title: "Trauma Specialist · Blida",      city: "Blida", tags: ["Trauma", "PTSD", "EMDR"], specialties: ["Trauma", "PTSD", "EMDR"], rating: 5.0, reviews: 203, fee: 2000, next: 5, experience: "18 years", languages: ["Arabic", "French", "English", "Spanish"] },
+        { id: 's5', name: "Dr. Rachid Khelifa", initials: "RK", title: "Relationship Therapist · Sétif", city: "Sétif", tags: ["Relationships", "Couples", "Communication"], specialties: ["Relationships", "Couples", "Communication"], rating: 4.6, reviews: 67,  fee: 800, next: 7, experience: "7 years",  languages: ["Arabic", "French"] },
+        { id: 's6', name: "Dr. Youcef Boudiaf", initials: "YB", title: "Family Therapist · Annaba",      city: "Annaba", tags: ["Family", "Adolescents", "Parenting"], specialties: ["Family", "Adolescents", "Parenting"], rating: 4.7, reviews: 82,  fee: 1000, next: 10, experience: "10 years", languages: ["Arabic", "French"] }
+    ];
+
+    let therapists = [...STATIC_THERAPISTS_CHAT];
+
+    
+    async function loadTherapistsForChat() {
+        try {
+            const res  = await fetch('/api/therapists');
+            const data = await res.json();
+            const fromDB = data.therapists || [];
+            const staticNames = new Set(STATIC_THERAPISTS_CHAT.map(t => t.name.toLowerCase()));
+            fromDB.forEach(dbT => {
+                const mapped = {
+                    id:         dbT.id,
+                    name:       dbT.name,
+                    initials:   dbT.initials,
+                    title:      `${dbT.title} · ${dbT.city}`,
+                    city:       dbT.city,
+                    tags:       dbT.specialties.slice(0, 3),
+                    specialties:dbT.specialties,
+                    rating:     dbT.rating || 4.5,
+                    reviews:    dbT.reviewCount || 0,
+                    fee:        dbT.fee ? Math.min(2000, Math.max(500, parseInt(dbT.fee))) : 1500,
+                    next:       dbT.nextIn || 7,
+                    experience: dbT.experience ? dbT.experience + ' years' : '—',
+                    languages:  dbT.languages,
+                };
+                const idx = therapists.findIndex(s => s.name.toLowerCase() === dbT.name.toLowerCase());
+                if (idx !== -1) therapists[idx] = mapped;
+                else therapists.push(mapped);
+            });
+        } catch { /* keep static list */ }
+    }
+
+    
+    let currentQuestionIndex = 0;
+    let userAnswers = [];
+    let speechRecognition = null;
+    let isListening = false;
+    let transcriptText = "";
+    let currentLang = 'en';
+
+    
+    function setLang(lang) {
+        if (!LANGS[lang]) return;
+        currentLang = lang;
+        const t = LANGS[lang];
+
+        
+        document.documentElement.lang = lang;
+        document.documentElement.dir = t.dir;
+
+        
+        ['en', 'fr', 'ar'].forEach(l => {
+            const btn = document.getElementById(`btn-${l}`);
+            if (btn) btn.classList.toggle('active', l === lang);
+        });
+
+       
+        if (speechRecognition) {
+            speechRecognition.lang = t.speechLang;
+        }
+
+       
+        document.getElementById('secureLabel').textContent = t.secureLabel;
+        document.getElementById('skipBtn').innerHTML = `${t.skipBtn} <i class="fas fa-arrow-right"></i>`;
+        document.getElementById('introEyebrowText').textContent = t.introEyebrow;
+        document.getElementById('introTitle').innerHTML = t.introTitle;
+        document.getElementById('introBody').textContent = t.introBody;
+        document.getElementById('pill1').textContent = t.pill1;
+        document.getElementById('pill2').textContent = t.pill2;
+        document.getElementById('pill3').textContent = t.pill3;
+        document.getElementById('startBtnText').textContent = t.startBtn;
+        document.getElementById('introNote').textContent = t.introNote;
+        document.getElementById('voiceStatusLabel').textContent = t.voiceStatusReady;
+        document.getElementById('voicePrompt').textContent = t.voicePrompt;
+        document.getElementById('voiceSub').textContent = t.voiceSub;
+        document.getElementById('transcriptBox').textContent = t.transcriptPlaceholder;
+        document.getElementById('doneBtnText').textContent = t.doneBtn;
+        document.getElementById('voiceSkipLink').textContent = t.voiceSkip;
+        document.getElementById('analyseTitle').textContent = t.analyseTitle;
+        document.getElementById('analyseSubtitle').textContent = t.analyseSubtitle;
+        document.getElementById('step1Text').textContent = t.step1;
+        document.getElementById('step2Text').textContent = t.step2;
+        document.getElementById('step3Text').textContent = t.step3;
+        document.getElementById('insightCardTitle').textContent = t.insightCardTitle;
+        document.getElementById('resultsTitle').textContent = t.resultsTitle;
+        document.getElementById('browseAllText').textContent = t.browseAll;
+        document.getElementById('resultsNote').textContent = t.resultsNote;
+
+        
+        const qPhase = document.getElementById('phase-questions');
+        if (qPhase.classList.contains('on')) {
+            renderQuestion();
+        }
+    }
+
+    
+    function showPhase(phaseId) {
+        document.querySelectorAll('.phase').forEach(p => p.classList.remove('on'));
+        document.getElementById(`phase-${phaseId}`).classList.add('on');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startAssessment() {
+        currentQuestionIndex = 0;
+        userAnswers = [];
+        transcriptText = "";
+        showPhase('questions');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const t = LANGS[currentLang];
+        const q = t.questions[currentQuestionIndex];
+        const total = t.questions.length;
+        const chatArea = document.getElementById('chatArea');
+        const pct = Math.round(((currentQuestionIndex + 1) / total) * 100);
+
+        document.getElementById('qLabel').textContent = t.questionOf(currentQuestionIndex + 1, total);
+        document.getElementById('qPercent').textContent = `${pct}%`;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+
+        
+        chatArea.innerHTML = `<div style="padding:1rem;color:var(--text-muted);font-size:0.8rem;">...</div>`;
+
+        setTimeout(() => {
+            chatArea.innerHTML = `
+                <div class="q-bubble">
+                    <div class="q-bubble-sender">
+                        <div class="q-bubble-sender-icon"><i class="fas fa-brain"></i></div>
+                        ${t.nourSender}
+                    </div>
+                    <p>${q.text}</p>
+                    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem;">${t.nourSub}</p>
+                </div>
+                <div class="answer-input-wrap">
+                    <textarea class="answer-input" id="answerInput" rows="3" placeholder="${q.placeholder}"></textarea>
+                    <button class="btn-continue" id="continueBtn">
+                        ${t.continueBtn} <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+           
+            const ta = document.getElementById('answerInput');
+            if (ta) ta.focus();
+            document.getElementById('continueBtn').addEventListener('click', saveAndContinue);
+        }, 600);
+    }
+
+    function saveAndContinue() {
+        const answerInput = document.getElementById('answerInput');
+        if (!answerInput) return;
+        const answer = answerInput.value.trim();
+        if (!answer) {
+            answerInput.style.borderColor = '#dc2626';
+            setTimeout(() => { answerInput.style.borderColor = ''; }, 1500);
+            return;
+        }
+
+        userAnswers.push(answer);
+        currentQuestionIndex++;
+
+        const total = LANGS[currentLang].questions.length;
+        if (currentQuestionIndex < total) {
+            renderQuestion();
+        } else {
+           
+            showPhase('voice');
+            initVoiceRecognition();
+        }
+    }
+
+    
+    function initVoiceRecognition() {
+        const t = LANGS[currentLang];
+        transcriptText = "";
+        document.getElementById('transcriptBox').textContent = t.transcriptPlaceholder;
+        document.getElementById('transcriptBox').className = 'transcript-box empty';
+        document.getElementById('doneBtn').style.display = 'none';
+
+        const hasSpeechAPI = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+        if (!hasSpeechAPI) {
+            document.getElementById('browserWarning').style.display = 'block';
+            document.getElementById('browserWarningText').textContent = t.browserWarning;
+            document.getElementById('micBtn').disabled = true;
+            document.getElementById('micBtn').style.opacity = '0.4';
+            document.getElementById('doneBtn').style.display = 'inline-flex';
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        speechRecognition = new SpeechRecognition();
+        speechRecognition.continuous = true;
+        speechRecognition.interimResults = true;
+        speechRecognition.lang = t.speechLang;
+
+        speechRecognition.onstart = () => {
+            isListening = true;
+            updateVoiceUI(true);
+            document.getElementById('transcriptBox').textContent = t.transcriptListening;
+            document.getElementById('transcriptBox').classList.remove('empty');
+        };
+
+        speechRecognition.onresult = (event) => {
+            let interimTranscript = '';
+            let finalTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript + ' ';
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+            if (finalTranscript) transcriptText += finalTranscript;
+            const displayText = transcriptText + (interimTranscript ? ' ' + interimTranscript : '');
+            document.getElementById('transcriptBox').textContent = displayText || t.transcriptListening;
+        };
+
+        speechRecognition.onerror = (event) => {
+            console.error('Speech recognition error:', event.error);
+            updateVoiceUI(false);
+            if (event.error === 'not-allowed') {
+                document.getElementById('transcriptBox').textContent = t.micDenied;
+            } else {
+                document.getElementById('transcriptBox').textContent = t.micError;
+            }
+            document.getElementById('transcriptBox').classList.remove('empty');
+        };
+
+        speechRecognition.onend = () => {
+            isListening = false;
+            updateVoiceUI(false);
+            if (transcriptText.trim().length > 10) {
+                document.getElementById('doneBtn').style.display = 'inline-flex';
+            }
+        };
+
+        const micBtn = document.getElementById('micBtn');
+        micBtn.onclick = () => {
+            if (isListening) {
+                speechRecognition.stop();
+            } else {
+                transcriptText = "";
+                try {
+                    speechRecognition.start();
+                } catch (e) {
+                    console.error('Could not start speech recognition:', e);
+                }
+            }
+        };
+    }
+
+    function updateVoiceUI(isActive) {
+        const t = LANGS[currentLang];
+        const micBtn = document.getElementById('micBtn');
+        const voiceOrb = document.getElementById('voiceOrb');
+        const waveform = document.getElementById('waveform');
+        const rings = document.querySelectorAll('.voice-ring');
+        const statusLabel = document.getElementById('voiceStatusLabel');
+
+        if (isActive) {
+            micBtn.classList.add('recording');
+            micBtn.innerHTML = '<i class="fas fa-stop"></i>';
+            micBtn.setAttribute('aria-label', 'Stop recording');
+            voiceOrb.classList.add('listening');
+            voiceOrb.classList.remove('idle');
+            waveform.classList.remove('idle');
+            rings.forEach(r => r.classList.remove('idle'));
+            statusLabel.textContent = t.voiceStatusListening;
+        } else {
+            micBtn.classList.remove('recording');
+            micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            micBtn.setAttribute('aria-label', 'Start recording');
+            voiceOrb.classList.remove('listening');
+            voiceOrb.classList.add('idle');
+            waveform.classList.add('idle');
+            rings.forEach(r => r.classList.add('idle'));
+            statusLabel.textContent = t.voiceStatusPaused;
+        }
+    }
+
+    function finishVoice() {
+        if (isListening && speechRecognition) {
+            speechRecognition.stop();
+        }
+        userAnswers.push(transcriptText.trim().length > 0
+            ? transcriptText.trim()
+            : '(No voice input provided)'
+        );
+        runAIAnalysis();
+    }
+
+    function skipVoice() {
+        if (isListening && speechRecognition) {
+            speechRecognition.stop();
+        }
+  
+        runAIAnalysis();
+    }
+
+    
+    async function runAIAnalysis() {
+        showPhase('analysing');
+
+      
+        const animationPromise = Promise.all([
+            animateStep('step1', 0),
+            new Promise(r => setTimeout(r, 900)).then(() => animateStep('step2', 1)),
+            new Promise(r => setTimeout(r, 1800)).then(() => animateStep('step3', 2))
+        ]);
+
+        const t = LANGS[currentLang];
+        const patientContext = userAnswers.join('\n\n---\n\n');
+
+        const prompt = `You are Nour, a compassionate AI mental health assistant for RAHA, an Algerian online therapy platform.
+
+A patient has shared the following about their mental health:
+
+"""
+${patientContext}
+"""
+
+Based on this information, please:
+
+1. Identify 4-6 key emotional or therapeutic needs as short phrases (e.g. "Anxiety management", "Grief support", "Stress relief"). ${t.aiPromptLang}
+
+2. Recommend the BEST 3 therapists from this list based on their specialties:
+${therapists.map(th => `- ${th.name} (ID: ${th.id}): ${(th.specialties || th.tags).join(', ')}`).join('\n')}
+
+3. Write a brief, warm reasoning sentence in the SAME language as the insights.
+
+Respond with ONLY valid JSON — no markdown, no extra text:
+{
+  "insights": ["tag1", "tag2", "tag3", "tag4"],
+  "recommendedTherapistIds": [1, 2, 3],
+  "matchScores": [95, 88, 82],
+  "reasoning": "A warm explanation of why these therapists were chosen"
+}`;
+
+        let aiResult;
+        try {
+            if (!API_KEY_IS_SET) throw new Error('No valid API key');
+
+            const response = await fetch(GEMINI_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+
+            if (!response.ok) throw new Error(`API responded with status ${response.status}`);
+
+            const data = await response.json();
+            let aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            aiText = aiText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+            try {
+                aiResult = JSON.parse(aiText);
+            } catch (e) {
+                console.warn("JSON parse failed, using fallback:", e);
+                aiResult = fallbackAnalysis();
+            }
+        } catch (error) {
+            console.error("AI analysis error:", error);
+            aiResult = fallbackAnalysis();
+        }
+
+        await animationPromise;
+        displayResults(aiResult);
+    }
+
+    function animateStep(stepId, index) {
+        return new Promise(async resolve => {
+            await new Promise(r => setTimeout(r, 300));
+            const step = document.getElementById(stepId);
+            if (!step) { resolve(); return; }
+            const icon = step.querySelector('.step-icon');
+            icon.className = 'step-icon spin';
+            icon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            step.classList.add('active');
+            await new Promise(r => setTimeout(r, 700));
+            icon.className = 'step-icon done';
+            icon.innerHTML = '<i class="fas fa-check"></i>';
+            step.classList.remove('active');
+            step.classList.add('completed');
+            resolve();
+        });
+    }
+
+    function fallbackAnalysis() {
+        const allText = userAnswers.join(' ').toLowerCase();
+        const t = LANGS[currentLang];
+        let insights = [];
+
+       
+        const keywordMap = [
+            { pattern: /anxious|worry|worried|nervous|anxiety|anxieux|inquiet|nerveux|قلق|توتر/, insight: "Anxiety management",    specialty: /anxiety|cbt|stress/i },
+            { pattern: /sad|empty|hopeless|depress|down|triste|déprimé|حزن|اكتئاب/,             insight: "Emotional support",     specialty: /depression|trauma|grief/i },
+            { pattern: /trauma|past hurt|abuse|ptsd/,                                            insight: "Trauma-informed care",  specialty: /trauma|ptsd|emdr/i },
+            { pattern: /relationship|partner|couple|communicat/,                                  insight: "Relationship guidance", specialty: /relationship|couple|communication/i },
+            { pattern: /work|burnout|tired|exhaust|stress|travail|épuisement/,                   insight: "Burnout recovery",      specialty: /burnout|stress|work/i },
+            { pattern: /family|parent|child|kid/,                                                 insight: "Family therapy",        specialty: /family|adolescent|parenting/i },
+            { pattern: /قلق|توتر|خوف/,                                                            insight: "إدارة القلق",           specialty: /anxiety|cbt/i },
+            { pattern: /حزن|اكتئاب|يأس/,                                                          insight: "الدعم العاطفي",         specialty: /depression|grief/i },
+        ];
+
+        
+        const scores = {};
+        therapists.forEach(th => { scores[String(th.id)] = 0; });
+
+        keywordMap.forEach(({ pattern, insight, specialty }) => {
+            if (allText.match(pattern)) {
+                insights.push(insight);
+                therapists.forEach(th => {
+                    const tags = (th.specialties || th.tags || []).join(' ');
+                    if (specialty.test(tags)) scores[String(th.id)] = (scores[String(th.id)] || 0) + 10;
+                });
+            }
+        });
+
+  
+        const ranked = therapists
+            .map(th => ({ id: th.id, score: scores[String(th.id)] || 0 }))
+            .sort((a, b) => b.score - a.score);
+
+        const topIds = ranked.slice(0, 3).map(r => r.id);
+        const matchScores = ranked.slice(0, 3).map((r, i) => Math.max(92 - i * 7, 70));
+
+        if (insights.length === 0) {
+            insights = currentLang === 'ar'
+                ? ["دعم شخصي", "استراتيجيات التكيّف", "الاستماع التعاطفي"]
+                : currentLang === 'fr'
+                    ? ["Soutien personnalisé", "Stratégies d'adaptation", "Écoute empathique"]
+                    : ["Personalized support", "Coping strategies", "Compassionate listening"];
+        }
+
+        return {
+            insights: insights.slice(0, 5),
+            recommendedTherapistIds: topIds,
+            matchScores,
+            reasoning: t.fallbackReasoning
+        };
+    }
+
+    function displayResults(aiResult) {
+        const t = LANGS[currentLang];
+
+     
+        const insightContainer = document.getElementById('insightTags');
+        insightContainer.innerHTML = '';
+        (aiResult.insights || []).slice(0, 6).forEach(tag => {
+            const span = document.createElement('span');
+            span.className = 'insight-tag';
+            span.textContent = tag;
+            insightContainer.appendChild(span);
+        });
+
+       
+        document.getElementById('resultsSubtitle').textContent = aiResult.reasoning || t.resultsDefault;
+
+        const recommendedIds = aiResult.recommendedTherapistIds || [];
+        const scores = aiResult.matchScores || [95, 88, 80];
+
+        let recommendedTherapists = therapists.filter(th => recommendedIds.map(String).includes(String(th.id)));
+
+        
+        if (recommendedTherapists.length < 3) {
+            const usedIds = new Set(recommendedTherapists.map(t => String(t.id)));
+            const extras  = therapists.filter(t => !usedIds.has(String(t.id)));
+            
+            extras.sort(() => Math.random() - 0.5);
+            while (recommendedTherapists.length < 3 && extras.length) {
+                recommendedTherapists.push(extras.shift());
+            }
+        }
+
+        recommendedTherapists = recommendedTherapists.slice(0, 3);
+
+        const matchList = document.getElementById('matchList');
+        matchList.innerHTML = '';
+
+        recommendedTherapists.forEach((th, idx) => {
+            const score = scores[idx] || 85;
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.innerHTML = `
+                <div class="match-card-inner">
+                    <div class="match-avatar">${th.initials}</div>
+                    <div class="match-info">
+                        <div class="match-name">
+                            ${th.name}
+                            <span class="match-verified"><i class="fas fa-check-circle"></i> ${t.verifiedLabel}</span>
+                        </div>
+                        <div class="match-title">${th.title}</div>
+                        <div class="match-tags">
+                            ${th.tags.map(tag => `<span class="match-tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="match-score-col">
+                        <div class="match-score">${score}%</div>
+                        <div class="match-score-label">${t.matchLabel}</div>
+                        <div class="match-rating">
+                            <i class="fas fa-star"></i> ${th.rating}
+                            <span style="color:var(--text-muted);">(${th.reviews})</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="match-footer">
+                    <div class="match-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${th.city}</span>
+                        <span><i class="fas fa-coins"></i> ${typeof th.fee === "number" ? th.fee.toLocaleString() : th.fee} ${t.sessionFee}</span>
+                        <span><i class="fas fa-language"></i> ${th.languages.join(', ')}</span>
+                    </div>
+                    <button class="btn-book-match" onclick="bookTherapist(${th.id})">
+                        ${t.bookBtn} <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+            matchList.appendChild(card);
+        });
+
+    
+        try {
+            localStorage.setItem('aiAssessmentResults', JSON.stringify({
+                insights: aiResult.insights,
+                recommendedTherapists: recommendedTherapists,
+                language: currentLang,
+                completedAt: new Date().toISOString()
+            }));
+        } catch (e) {
+            console.warn('localStorage not available:', e);
+        }
+
+        showPhase('results');
+    }
+
+    
+    function bookTherapist(therapistId) {
+        const therapist = therapists.find(t => String(t.id) === String(therapistId));
+        if (therapist) {
+            try { localStorage.setItem('selectedTherapist', JSON.stringify(therapist)); } catch(e) {}
+            window.location.href = 'patientbooking.html';
+        }
+    }
+
+    function goToBrowse() {
+        window.location.href = 'ourtherapists.html';
+    }
+
+    loadTherapistsForChat();
+
+</script>
+</body>
+</html>
